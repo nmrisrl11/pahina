@@ -19,7 +19,7 @@ Aligned with the established local-first stack used across **Sulok** and **DayBo
 | **Drag & Drop**          | `@dnd-kit/core`, `@dnd-kit/sortable`, `@dnd-kit/utilities`                                                                                       | Accessible reordering of sections, roles, bullets, and skill groups                        |
 | **PDF Export**           | Native `@media print` + `@page` (`window.print()`)                                                                                               | 100% WYSIWYG, ATS-clean selectable text & real links behind a pluggable exporter interface |
 | **Lint / Format / Test** | OXC (`oxlint`, `oxfmt`), Vitest, Lefthook                                                                                                        | Fast zero-bloat quality gates                                                              |
-| **Deployment**           | Vercel (`pahina.vercel.app`)                                                                                                                     | Static SPA hosting                                                                         |
+| **Deployment**           | Vercel (`pahina-app.vercel.app`)                                                                                                                 | Static SPA hosting                                                                         |
 
 ---
 

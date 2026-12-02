@@ -29,7 +29,7 @@ A Filipino (Tagalog) word meaning **"page"** (from Spanish _página_).
 - Literally means **page** — the core unit of a clean, scannable resume.
 - Pairs naturally with **Sulok** (_corner_) and **DayBook** in the same indie local-first product family.
 - Short (6 letters), phonetic, easy to pronounce globally, and completely free of generic `"ResumeAI / CVPro"` clichés.
-- Clean deployment namespace: **`pahina.vercel.app`** (verified available; backup: `pahina-app.vercel.app`).
+- Clean deployment namespace: **`pahina-app.vercel.app`** (primary permanent origin — matches `sulok-app.vercel.app` and keeps local-first IndexedDB storage stable with \$0 renewal risk).
 
 ---
 
