@@ -3,6 +3,7 @@ pre-commit:
   commands:
     oxlint:
       glob: "*.{js,jsx,mjs,cjs,ts,tsx,mts,cts}"
+      exclude: ".agents/**"
       run: npx --no-install oxlint --deny-warnings -- {staged_files}
     tailwind-lint:
       glob:

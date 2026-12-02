@@ -15,5 +15,12 @@
 		"functions": ["clsx", "cn", "cva"],
 		"preserveWhitespace": true
 	},
-	"ignorePatterns": [".agents/**", "dist/**", "build/**", "package-lock.json", "coverage/**"]
+	"ignorePatterns": [
+		".agents/**",
+		"dist/**",
+		"build/**",
+		"package-lock.json",
+		"skills-lock.json",
+		"coverage/**"
+	]
 }

@@ -132,5 +132,15 @@ export interface ResumeExporter {
   - Zod schema round-trip & malformed JSON import rejection
   - `ats-checker.ts` deterministic rules
   - `resume-repository.ts` CRUD + duplicate + seed behavior (with `fake-indexeddb`)
-- **Pre-commit (Lefthook):** `oxlint --deny-warnings` + `oxfmt --check`
-- **Pre-push (Lefthook):** `tsc -b` + `vitest run`
+- **Pre-commit (Lefthook):** Oxlint, Tailwind Lint, and Oxfmt check staged files.
+- **Pre-push (Lefthook):** `npm run typecheck` and `npm run test`.
+
+### Project Agent Skills
+
+Codex loads the project skills from [`.agents/skills/`](../.agents/skills/). The
+generated [`skills-lock.json`](../skills-lock.json) records the upstream sources,
+revisions, and content hashes, including the custom `sync-and-push` skill.
+
+From the repository root, run `npx skills install` to restore the locked
+revisions, `npx skills check` to check for updates, or `npx skills update` to
+install updates. Oxfmt ignores the generated lockfile.
