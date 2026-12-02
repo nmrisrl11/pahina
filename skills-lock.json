@@ -1,7 +1,14 @@
 {
   "skills": {
+    "break-ui": {
+      "commit": "f2a50de0df80919bea4a498af1c7d2b38bce5ebf",
+      "computedHash": "f089f3663e197fb4e106249df70e815a96e3236520a2e1c0919d1694816baca8",
+      "skillPath": "skills/break-ui/SKILL.md",
+      "source": "emilkowalski/skills",
+      "sourceType": "github"
+    },
     "emil-design-eng": {
-      "commit": "cbf285494554afb6fcf8cf8f6be15c47a404e784",
+      "commit": "f2a50de0df80919bea4a498af1c7d2b38bce5ebf",
       "computedHash": "e1b377ccde1d32743d1d3f7d8626629deb8055c9114d180c184697928cc66cc6",
       "skillPath": "skills/emil-design-eng/SKILL.md",
       "source": "emilkowalski/skills",
@@ -21,6 +28,34 @@
       "source": "anthropics/skills",
       "sourceType": "github"
     },
+    "gestures": {
+      "commit": "f2a50de0df80919bea4a498af1c7d2b38bce5ebf",
+      "computedHash": "fcf2c3e744a191683ce0d47697e248ad0f7e4a36d35f640d6c1dc5c72dc7eb16",
+      "skillPath": "skills/gestures/SKILL.md",
+      "source": "emilkowalski/skills",
+      "sourceType": "github"
+    },
+    "load-project-context": {
+      "commit": "38f5dfd6d5162b104b527d28ca128ea57c9b1ad9",
+      "computedHash": "3c8d14b3340fd7e069e9688efb386dce4072dbead9f8b84f80110496bd63bbc8",
+      "skillPath": "skills/load-project-context/SKILL.md",
+      "source": "nmrisrl11/nmrisrl-skills",
+      "sourceType": "github"
+    },
+    "mobile-native": {
+      "commit": "f2a50de0df80919bea4a498af1c7d2b38bce5ebf",
+      "computedHash": "2f55a258f185314d585cb6a3514a66c15e9cfc8cd45c936284c4fb7374603d7e",
+      "skillPath": "skills/mobile-native/SKILL.md",
+      "source": "emilkowalski/skills",
+      "sourceType": "github"
+    },
+    "remove-animations": {
+      "commit": "f2a50de0df80919bea4a498af1c7d2b38bce5ebf",
+      "computedHash": "22491898575c9eed57fc1add66a072bfb5ed2cc946289c54f41c3d10b6be4204",
+      "skillPath": "skills/remove-animations/SKILL.md",
+      "source": "emilkowalski/skills",
+      "sourceType": "github"
+    },
     "shadcn": {
       "commit": "c1ead5c92572ce6e95dc7bb3221feaf2b3aa59a7",
       "computedHash": "388962d16c7a4f13aaeee0d8f128e50a87df8553d42ef7988c39c0e1c74a40e8",
@@ -29,11 +64,10 @@
       "sourceType": "github"
     },
     "sync-and-push": {
-      "commit": "0d769982eb990431854d00440cde295adcafb8a2",
+      "commit": "38f5dfd6d5162b104b527d28ca128ea57c9b1ad9",
       "computedHash": "8a967bc08fbbfb6b62e566fd9e8e92d7fa2fd5a65fa533562dee7fa554a60a94",
-      "ref": "main",
-      "skillPath": ".agents/skills/sync-and-push/SKILL.md",
-      "source": "nmrisrl11/nmrisrl-v4",
+      "skillPath": "skills/sync-and-push/SKILL.md",
+      "source": "nmrisrl11/nmrisrl-skills",
       "sourceType": "github"
     },
     "vercel-react-best-practices": {

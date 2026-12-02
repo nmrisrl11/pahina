@@ -137,9 +137,11 @@ export interface ResumeExporter {
 
 ### Project Agent Skills
 
-Codex loads the project skills from [`.agents/skills/`](../.agents/skills/). The
-generated [`skills-lock.json`](../skills-lock.json) records the upstream sources,
-revisions, and content hashes, including the custom `sync-and-push` skill.
+Codex loads project skills from [`.agents/skills/`](../.agents/skills/), where
+each skill has its own directory. The generated
+[`skills-lock.json`](../skills-lock.json) records the upstream sources,
+revisions, and content hashes. The `sync-and-push` and `load-project-context`
+skills come from [`nmrisrl11/nmrisrl-skills`](https://github.com/nmrisrl11/nmrisrl-skills).
 
 From the repository root, run `npx skills install` to restore the locked
 revisions, `npx skills check` to check for updates, or `npx skills update` to
