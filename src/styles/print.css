@@ -1,0 +1,82 @@
+@page {
+	size: A4;
+	margin: 15mm 16mm;
+}
+
+@page resume-letter {
+	size: letter;
+	margin: 15mm 16mm;
+}
+
+@page resume-a4-narrow {
+	size: A4;
+	margin: 12mm 14mm;
+}
+
+@page resume-a4-wide {
+	size: A4;
+	margin: 18mm 20mm;
+}
+
+@page resume-letter-narrow {
+	size: letter;
+	margin: 12mm 14mm;
+}
+
+@page resume-letter-wide {
+	size: letter;
+	margin: 18mm 20mm;
+}
+
+@media print {
+	html,
+	body {
+		background: #ffffff !important;
+		-webkit-print-color-adjust: exact;
+		print-color-adjust: exact;
+	}
+
+	[data-print-hide="true"] {
+		display: none !important;
+	}
+
+	[data-resume-sheet="true"] {
+		display: block !important;
+		width: auto !important;
+		min-height: auto !important;
+		margin: 0 !important;
+		padding: 0 !important;
+		box-shadow: none !important;
+		transform: none !important;
+	}
+
+	[data-resume-sheet="true"][data-paper-size="letter"] {
+		page: resume-letter;
+	}
+
+	[data-resume-sheet="true"][data-sheet-margin="narrow"] {
+		page: resume-a4-narrow;
+	}
+
+	[data-resume-sheet="true"][data-sheet-margin="wide"] {
+		page: resume-a4-wide;
+	}
+
+	[data-resume-sheet="true"][data-paper-size="letter"][data-sheet-margin="narrow"] {
+		page: resume-letter-narrow;
+	}
+
+	[data-resume-sheet="true"][data-paper-size="letter"][data-sheet-margin="wide"] {
+		page: resume-letter-wide;
+	}
+
+	[data-resume-sheet="true"] h2 {
+		page-break-after: avoid;
+		break-after: avoid;
+	}
+
+	[data-resume-sheet="true"] .resume-entry {
+		page-break-inside: avoid;
+		break-inside: avoid;
+	}
+}

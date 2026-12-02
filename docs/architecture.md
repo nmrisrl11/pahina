@@ -1,0 +1,136 @@
+# Pahina — Technical Architecture
+
+> Stack choices, directory layout, state & persistence flow, modular PDF exporter boundary, and DX guardrails.
+
+---
+
+## 1. Tech Stack
+
+Aligned with the established local-first stack used across **Sulok** and **DayBook**, trimmed strictly to what a resume typesetting tool needs:
+
+| Layer                    | Technology                                                                                                                                       | Role                                                                                       |
+| :----------------------- | :----------------------------------------------------------------------------------------------------------------------------------------------- | :----------------------------------------------------------------------------------------- |
+| **Core**                 | React 19, TypeScript, Vite                                                                                                                       | Pure client-side SPA (no SSR/server runtime overhead)                                      |
+| **Styling & UI**         | Tailwind CSS v4 (`@tailwindcss/vite`), shadcn/ui (Radix primitives), `lucide-react`                                                              | Neutral monochrome workspace UI + accessible dialogs/popovers/tabs                         |
+| **Fonts**                | `@fontsource-variable/newsreader`, `@fontsource-variable/inter`, `@fontsource-variable/jetbrains-mono`, `@fontsource-variable/plus-jakarta-sans` | Self-hosted variable fonts (offline-safe, zero FOUT on print)                              |
+| **State + History**      | Zustand + `zundo`                                                                                                                                | Active resume editing store with instant `Ctrl+Z` / `Ctrl+Y` undo/redo                     |
+| **Local Database**       | Dexie v4 + `dexie-react-hooks`                                                                                                                   | IndexedDB persistence for multiple resumes and user settings                               |
+| **Validation**           | Zod v4                                                                                                                                           | Schema validation for resumes, forms, JSON import/export, and migrations                   |
+| **Drag & Drop**          | `@dnd-kit/core`, `@dnd-kit/sortable`, `@dnd-kit/utilities`                                                                                       | Accessible reordering of sections, roles, bullets, and skill groups                        |
+| **PDF Export**           | Native `@media print` + `@page` (`window.print()`)                                                                                               | 100% WYSIWYG, ATS-clean selectable text & real links behind a pluggable exporter interface |
+| **Lint / Format / Test** | OXC (`oxlint`, `oxfmt`), Vitest, Lefthook                                                                                                        | Fast zero-bloat quality gates                                                              |
+| **Deployment**           | Vercel (`pahina.vercel.app`)                                                                                                                     | Static SPA hosting                                                                         |
+
+---
+
+## 2. Directory Structure
+
+Feature-organized, repository-backed structure (inspired by Sulok & DayBook, simplified for document editing):
+
+```text
+pahina/
+├── AGENTS.md
+├── docs/
+│   ├── architecture.md
+│   ├── brand.md
+│   ├── data-schema.md
+│   ├── design-system.md
+│   ├── mvp.md
+│   └── roadmap.md
+├── public/
+│   ├── favicon.svg
+│   └── og-image.png
+├── src/
+│   ├── main.tsx
+│   ├── App.tsx
+│   ├── index.css                  # Entrypoint importing src/styles/*.css
+│   ├── styles/
+│   │   ├── tokens.css             # Monochrome light/dark CSS variables + @theme
+│   │   ├── base.css               # Global base element defaults
+│   │   ├── scrollbars.css         # Minimal cross-browser scrollbars
+│   │   └── print.css              # Isolated @page + @media print rules
+│   ├── db/
+│   │   ├── db.ts                  # PahinaDatabase (Dexie class + versioned stores)
+│   │   ├── seed.ts                # First-run sample resume seeding
+│   │   └── repositories/
+│   │       ├── resume-repository.ts
+│   │       └── settings-repository.ts
+│   ├── schemas/
+│   │   ├── resume-schema.ts       # Zod schemas + inferred TS types
+│   │   ├── backup-schema.ts       # Versioned JSON export/import envelope
+│   │   └── settings-schema.ts
+│   ├── stores/
+│   │   ├── editor-store.ts        # Zustand + zundo (active resume, dirty state, undo/redo)
+│   │   └── ui-store.ts            # Active pane, preview zoom, active drawer/dialog
+│   ├── lib/
+│   │   ├── ats-checker.ts         # Pure deterministic ATS health checks
+│   │   ├── exporters/
+│   │   │   ├── types.ts           # ResumeExporter interface
+│   │   │   ├── print-exporter.ts  # v1.0 native @media print implementation
+│   │   │   └── json-exporter.ts   # .json backup download & validated import
+│   │   ├── filename.ts            # Clean PDF/JSON filename generator (e.g. "Israel, Nomer - Resume")
+│   │   └── utils.ts               # cn(), crypto.randomUUID(), debounce
+│   ├── data/
+│   │   └── sample-resume.ts       # Realistic sample resume for first-time visitors
+│   ├── components/
+│   │   └── ui/                    # shadcn/ui primitives
+│   └── features/
+│       ├── workspace/             # Top bar, resume switcher, split-pane layout
+│       ├── editor/                # Section accordions, DnD lists, visibility toggles
+│       ├── preview/               # Scaled A4/Letter desk + isolated ResumeSheet
+│       ├── ats-panel/             # Live ATS Health Checker popover/drawer
+│       └── settings/              # Sheet typography/margin/density controls + theme toggle
+└── vitest.config.ts
+```
+
+---
+
+## 3. Data & State Flow
+
+```text
+User edits field / toggles visibility / drags item
+   │
+   ▼
+Zustand `editor-store` (wrapped with `zundo` temporal middleware)
+   ├── Instant synchronous update -> Live `ResumeSheet` preview re-renders
+   ├── Instant undo/redo stack (`Ctrl+Z` / `Ctrl+Y`, capped at 50 steps)
+   └── Debounced save (~350ms) -> `resumeRepository.save(resume)` -> Dexie (IndexedDB)
+```
+
+### Why Zustand + Dexie (Not Direct Dexie-on-Keystroke)
+
+- Typing into controlled inputs or dragging bullets directly against IndexedDB causes cursor jumps and makes undo/redo painful.
+- Keeping the active resume in **Zustand + `zundo`** gives 0ms typing latency and crisp undo/redo, while **Dexie** serves as the durable local-first store for the resume list, switching/duplicating variants, and page reloads.
+- Switching resumes flushes any pending debounced save first, loads the newly selected resume from `resumeRepository`, and resets the `zundo` history stack cleanly.
+
+---
+
+## 4. Modular PDF Exporter Boundary
+
+To keep v1.0 simple while leaving a clean path for `pdfcn.dev` (`@pdfcn/forme` or `@pdfcn/takumi`) in Phase 2, all export actions go through `src/lib/exporters/types.ts`:
+
+```ts
+export interface ExportOptions {
+	filename: string;
+}
+
+export interface ResumeExporter {
+	readonly id: string;
+	readonly label: string;
+	export(resume: ResumeDocument, options: ExportOptions): Promise<void>;
+}
+```
+
+- **v1.0 (`print-exporter.ts`):** Temporarily sets `document.title` to the clean export filename (so the browser's "Save as PDF" dialog pre-fills e.g. `Israel, Nomer - Resume.pdf`), triggers `window.print()`, and restores `document.title` on `afterprint`.
+- **Future v2 (`pdfcn-exporter.ts`):** Can implement the exact same `ResumeExporter` interface using `@pdfcn/forme` WASM without touching the editor or store.
+
+---
+
+## 5. Testing & DX Guardrails
+
+- **Unit tests (Vitest):**
+  - Zod schema round-trip & malformed JSON import rejection
+  - `ats-checker.ts` deterministic rules
+  - `resume-repository.ts` CRUD + duplicate + seed behavior (with `fake-indexeddb`)
+- **Pre-commit (Lefthook):** `oxlint --deny-warnings` + `oxfmt --check`
+- **Pre-push (Lefthook):** `tsc -b` + `vitest run`

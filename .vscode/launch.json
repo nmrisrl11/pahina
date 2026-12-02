@@ -1,0 +1,20 @@
+{
+	"version": "0.2.0",
+	"configurations": [
+		{
+			"name": "Pahina: Debug in Chrome",
+			"type": "chrome",
+			"request": "launch",
+			"url": "http://127.0.0.1:5173/",
+			"webRoot": "${workspaceFolder}",
+			"preLaunchTask": "Vite: Dev"
+		},
+		{
+			"name": "Pahina: Debug Running Server",
+			"type": "chrome",
+			"request": "launch",
+			"url": "http://localhost:5173/",
+			"webRoot": "${workspaceFolder}"
+		}
+	]
+}

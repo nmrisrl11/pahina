@@ -1,0 +1,20 @@
+@layer base {
+	* {
+		@apply border-border outline-ring/50;
+	}
+
+	body {
+		@apply bg-background font-sans text-foreground;
+	}
+}
+
+[data-resume-sheet="true"] {
+	color-scheme: light;
+	background: var(--sheet-bg);
+	color: var(--sheet-ink);
+}
+
+[data-resume-sheet="true"] h1 {
+	letter-spacing: 0;
+	word-spacing: 0.08em;
+}
