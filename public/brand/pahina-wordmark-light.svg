@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="220" height="64" viewBox="0 0 220 64" fill="none">
+	<rect width="64" height="64" rx="16" fill="#0A0A0A" />
+	<path d="M18 30L31 23V43.5C31 44.6 30.4 45.6 29.4 46.1L19.8 51.2C18.8 51.7 18 51 18 49.9V30Z" fill="#71717A" />
+	<path d="M18 17.5C18 15.6 19.5 14 21.5 14H41.5C45.6 14 48.5 17 48.5 21.2C48.5 25.4 45.6 28.4 41.5 28.4H29.5L18 34.6V17.5Z" fill="#FAFAFA" />
+	<path d="M18 34.6L29.5 28.4" stroke="#0A0A0A" stroke-width="2.5" stroke-linecap="round" />
+	<circle cx="43.5" cy="45.5" r="4" fill="#FAFAFA" />
+	<text x="82" y="43" font-family="Newsreader, Georgia, serif" font-size="34" font-weight="700" letter-spacing="-0.6" fill="#0A0A0A">Pahina</text>
+</svg>

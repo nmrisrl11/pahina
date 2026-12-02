@@ -76,4 +76,23 @@ Pahina should feel:
 
 - **Color Philosophy:** Strict neutral monochrome (zinc/stone grayscale) in both light and dark UI modes. Semantic accents are used _only_ for status cues (e.g., emerald for ATS pass, amber for ATS warning, red for destructive confirmation).
 - **UI Typography:** `Newsreader` (display/editorial serif) + `Inter` (UI sans) + `JetBrains Mono` (metadata/shortcuts/ATS metrics).
-- **Logo Mark Concept:** A minimal single-page mark with a crisp folded top-right corner and two subtle horizontal text rules inside — monochrome `#0A0A0A` on `#FAFAFA` (and inverted in dark mode), clean at `16px` favicon and `512px` app icon sizes.
+- **Logo Mark (Finalized — Ribbon-Fold `P` + Period):** Two interlocking folded paper planes forming a geometric **`P`** paired with a typesetter's full-stop dot (`#FAFAFA` + `#71717A` on `#0A0A0A` dark badge; inverted `#0A0A0A` + `#A1A1AA` on `#FAFAFA` light badge). Visual reference saved at `docs/brand-sheet.png`.
+
+### Brand & Icon Asset Inventory (`public/`)
+
+| Path                                     | Size / Format                 | Usage                                                |
+| :--------------------------------------- | :---------------------------- | :--------------------------------------------------- |
+| `public/favicon.svg`                     | `64×64` SVG                   | Primary modern browser SVG favicon                   |
+| `public/favicon.ico`                     | `16 / 32 / 48` multi-size ICO | Legacy browser & Windows tab favicon                 |
+| `public/apple-touch-icon.png`            | `180×180` PNG                 | iOS home screen icon                                 |
+| `public/icons/favicon-16x16.png`         | `16×16` PNG                   | Small PNG favicon fallback                           |
+| `public/icons/favicon-32x32.png`         | `32×32` PNG                   | Standard PNG favicon fallback                        |
+| `public/icons/icon-192.png`              | `192×192` PNG                 | Web app manifest / Android icon                      |
+| `public/icons/icon-512.png`              | `512×512` PNG                 | High-res PWA / splash icon                           |
+| `public/icons/icon-maskable-512.png`     | `512×512` PNG                 | Full-bleed safe-zone padded maskable PWA icon        |
+| `public/brand/pahina-mark-dark.svg`      | `64×64` SVG                   | Primary dark rounded-square app badge                |
+| `public/brand/pahina-mark-light.svg`     | `64×64` SVG                   | Inverted light rounded-square app badge              |
+| `public/brand/pahina-symbol-dark.svg`    | `64×64` SVG                   | Unboxed standalone symbol for dark surfaces          |
+| `public/brand/pahina-symbol-light.svg`   | `64×64` SVG                   | Unboxed standalone symbol for light surfaces         |
+| `public/brand/pahina-wordmark-light.svg` | `220×64` SVG                  | Horizontal `[mark] Pahina` lockup for light surfaces |
+| `public/brand/pahina-wordmark-dark.svg`  | `220×64` SVG                  | Horizontal `[mark] Pahina` lockup for dark surfaces  |
