@@ -68,20 +68,6 @@
 }
 
 @media screen {
-	/* Portalled menus and popovers sit above this tint and handle outside interaction themselves. */
-	body:has(
-			:is([data-slot="dropdown-menu-content"], [data-slot="popover-content"])[data-state="open"]
-		):not(
-			:has(:is([data-slot="dialog-overlay"], [data-slot="alert-dialog-overlay"])[data-state="open"])
-		)::before {
-		position: fixed;
-		z-index: 40;
-		inset: 0;
-		background: var(--popup-overlay);
-		pointer-events: none;
-		content: "";
-	}
-
 	/* Keep a single tint when the import dialog opens its replacement confirmation. */
 	:is([data-slot="dialog-overlay"], [data-slot="alert-dialog-overlay"]) {
 		transition-property: none;

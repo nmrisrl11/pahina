@@ -41,8 +41,7 @@
 	--background: #fafafa;
 	--surface: #ffffff;
 	--surface-subtle: #f4f4f5;
-	--overlay: rgb(0 0 0 / 26%);
-	--popup-overlay: rgb(0 0 0 / 8%);
+	--overlay: rgb(0 0 0 / 40%);
 	--foreground: #0a0a0a;
 	--muted-foreground: #52525b;
 	--border: #e4e4e7;
@@ -64,8 +63,7 @@
 	--background: #0a0a0a;
 	--surface: #111113;
 	--surface-subtle: #141416;
-	--overlay: rgb(0 0 0 / 36%);
-	--popup-overlay: rgb(0 0 0 / 14%);
+	--overlay: rgb(0 0 0 / 52%);
 	--foreground: #fafafa;
 	--muted-foreground: #a1a1aa;
 	--border: #27272a;
