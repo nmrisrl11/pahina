@@ -28,6 +28,11 @@
 				}
 				if (theme !== "light" && theme !== "dark") theme = "system";
 				const root = document.documentElement;
+				root.toggleAttribute(
+					"data-ios-standalone",
+					navigator.standalone === true ||
+						("standalone" in navigator && matchMedia("(display-mode: standalone)").matches),
+				);
 				root.dataset.theme = theme;
 				const dark =
 					theme === "dark" ||
@@ -84,6 +89,7 @@
 		<title>Pahina — Your career, cleanly typeset.</title>
 	</head>
 	<body>
+		<div class="ios-status-bar" aria-hidden="true"></div>
 		<div id="root"></div>
 		<div id="startup-screen" class="startup-screen" data-print-hide="true">
 			<div class="startup-brand" aria-hidden="true">

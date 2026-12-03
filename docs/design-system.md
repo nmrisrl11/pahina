@@ -153,5 +153,5 @@ The print stylesheet uses named pages for paper and margin presets. The workspac
 - **Page-state actions:** Empty, missing-page, and recovery actions share a 10rem minimum width when space allows.
 - **Responsive split-pane:**
   - Desktop (`>= 1024px`): Left collapsible editor (`44–48%`) + Right live scaled paper preview (`52–56%`) with zoom controls (`Fit`, `75%`, `100%`).
-  - Tablet/Mobile (`< 1024px`): Segmented toggle between `Edit` and `Preview`, compact toolbar actions, and safe-area spacing for installed shortcuts.
+  - Tablet/Mobile (`< 1024px`): Segmented toggle between `Edit` and `Preview` and compact toolbar actions. The iOS Home Screen app reserves a solid status-bar strip above the workspace scroll area.
 - **Instant feedback:** Inline `Saved locally` subtle status indicator; toast notifications only for explicit user actions (duplicated resume, imported JSON, reset to sample).

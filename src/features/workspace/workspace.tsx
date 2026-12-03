@@ -1,6 +1,13 @@
 import { CircleAlertIcon, XIcon } from "lucide-react";
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from "react";
-import { Outlet, useBlocker, useLocation, useMatch, useNavigate } from "react-router";
+import {
+	Outlet,
+	useBlocker,
+	useLocation,
+	useMatch,
+	useNavigate,
+	type BlockerFunction,
+} from "react-router";
 import { useStore } from "zustand";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
@@ -85,7 +92,7 @@ export default function Workspace() {
 	useTheme(theme);
 
 	const blocker = useBlocker(
-		useCallback(({ currentLocation, nextLocation }) => {
+		useCallback<BlockerFunction>(({ currentLocation, nextLocation }) => {
 			if (currentLocation.pathname === nextLocation.pathname) return false;
 			const editor = editorStore.getState();
 			return (
@@ -162,7 +169,10 @@ export default function Workspace() {
 	return (
 		<TooltipProvider delayDuration={400}>
 			<div
-				className={cn("workspace-shell flex min-h-dvh flex-col", editorId && "lg:h-dvh")}
+				className={cn(
+					"workspace-shell flex min-h-(--workspace-height) flex-col",
+					editorId && "lg:h-(--workspace-height)",
+				)}
 				data-resume-print-flow="true"
 			>
 				<a

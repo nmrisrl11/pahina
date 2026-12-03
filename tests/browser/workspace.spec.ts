@@ -29,6 +29,76 @@ test.describe("first visit on mobile", () => {
 		await resumes.getByRole("link").click();
 		await expect(fullName).toHaveValue("Edited sample");
 	});
+
+	test("keeps scrolling content below the installed iPhone status bar", async ({ page }) => {
+		await page.addInitScript(() => Object.defineProperty(navigator, "standalone", { value: true }));
+		await page.goto("/");
+		const library = page.getByRole("link", { name: "Library", exact: true });
+		await expect(library).toBeVisible();
+
+		const statusBar = page.locator(".ios-status-bar");
+		const workspace = page.locator("#root");
+		await expect(statusBar).toBeVisible();
+		const bar = (await statusBar.boundingBox())!;
+		expect((await library.boundingBox())!.y).toBeGreaterThanOrEqual(bar.height);
+		await workspace.evaluate((element) => (element.scrollTop = element.scrollHeight));
+		expect(await workspace.evaluate((element) => element.scrollTop)).toBeGreaterThan(0);
+		expect(await page.evaluate(() => window.scrollY)).toBe(0);
+		expect(
+			await statusBar.evaluate((element) => document.elementFromPoint(20, 10) === element),
+		).toBe(true);
+
+		await library.click();
+		await expect(page.getByRole("heading", { name: "Library" })).toBeVisible();
+		const backup = page.getByRole("button", { name: "Backup", exact: true });
+		expect((await backup.boundingBox())!.y).toBeGreaterThanOrEqual(bar.height);
+	});
+
+	test("keeps touch reordering vertical when a finger drifts out of the list", async ({
+		page,
+		context,
+	}) => {
+		await page.addInitScript(() => Object.defineProperty(navigator, "standalone", { value: true }));
+		await page.goto("/");
+		await page.getByRole("button", { name: "Work Experience", exact: true }).click();
+		const roles = page.getByRole("list", { name: "Role items" });
+		const handles = roles.getByRole("button", { name: /^Reorder / });
+		await handles.nth(1).scrollIntoViewIfNeeded();
+		const label = (await handles.first().getAttribute("aria-label"))!;
+		const dragged = roles.getByRole("button", { name: label, exact: true });
+		const from = (await dragged.boundingBox())!;
+		const to = (await handles.nth(1).boundingBox())!;
+		const x = from.x + from.width / 2;
+		const y = from.y + from.height / 2;
+		const touch = await context.newCDPSession(page);
+		await touch.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x, y }] });
+		await touch.send("Input.dispatchTouchEvent", {
+			type: "touchMove",
+			touchPoints: [{ x: x + 20, y }],
+		});
+		await expect(dragged).not.toHaveAttribute("aria-pressed", "true");
+		await touch.send("Input.dispatchTouchEvent", {
+			type: "touchMove",
+			touchPoints: [{ x, y: y + 12 }],
+		});
+		await expect(dragged).toHaveAttribute("aria-pressed", "true");
+		await touch.send("Input.dispatchTouchEvent", {
+			type: "touchMove",
+			touchPoints: [{ x: 388, y: to.y + to.height / 2 }],
+		});
+		await expect.poll(async () => (await dragged.boundingBox())!.y).toBeGreaterThan(from.y + 20);
+		expect((await dragged.boundingBox())!.x).toBeCloseTo(from.x);
+		await touch.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+		await expect(handles.nth(1)).toHaveAttribute("aria-label", label);
+
+		await dragged.press("Space");
+		const announcements = page.locator('[id^="DndLiveRegion"]');
+		await expect(announcements).toContainText("Position 2 of 2.");
+		await dragged.press("ArrowUp");
+		await expect(announcements).toContainText("Position 1 of 2.");
+		await dragged.press("Space");
+		await expect(handles.first()).toHaveAttribute("aria-label", label);
+	});
 });
 
 test("keeps the normal Tab order on direct resume visits and reloads", async ({

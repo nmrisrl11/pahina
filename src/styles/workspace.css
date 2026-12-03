@@ -1,3 +1,11 @@
+.workspace-shell {
+	--workspace-height: 100dvh;
+}
+
+.ios-status-bar {
+	display: none;
+}
+
 @media screen {
 	.workspace-shell {
 		--workspace-top-inset: env(safe-area-inset-top, 0px);
@@ -12,13 +20,43 @@
 		content: "";
 	}
 
-	@media (display-mode: standalone) {
-		.workspace-shell {
-			/* Leave breathing room below the iOS Home Screen status bar. */
-			--workspace-top-inset: calc(
-				env(safe-area-inset-top, 0px) + min(1rem, env(safe-area-inset-top, 0px))
-			);
+	[data-ios-standalone] {
+		--ios-status-bar-height: env(safe-area-inset-top, 0px);
+	}
+
+	@media (orientation: portrait) {
+		[data-ios-standalone] {
+			/* The Home Screen status-bar blur can extend below the reported safe area. */
+			--ios-status-bar-height: calc(env(safe-area-inset-top, 0px) + 1.75rem);
 		}
+	}
+
+	[data-ios-standalone] body {
+		padding-top: var(--ios-status-bar-height);
+	}
+
+	[data-ios-standalone] .ios-status-bar {
+		position: fixed;
+		z-index: 1;
+		inset: 0 0 auto;
+		display: block;
+		height: var(--ios-status-bar-height);
+		background: var(--surface);
+	}
+
+	[data-ios-standalone] #root {
+		height: calc(100dvh - var(--ios-status-bar-height));
+		overflow-y: auto;
+		overscroll-behavior-y: none;
+	}
+
+	[data-ios-standalone] .workspace-shell {
+		--workspace-top-inset: var(--ios-status-bar-height);
+		--workspace-height: 100%;
+	}
+
+	[data-ios-standalone] .workspace-shell::before {
+		content: none;
 	}
 }
 

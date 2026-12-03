@@ -15,10 +15,11 @@ it.each([
 	"applies %s before React renders when system dark is %s",
 	(stored, system, preference, dark) => {
 		expect(script).toBeDefined();
-		const root = { dataset: {}, classList: { toggle: vi.fn() } };
+		const root = { dataset: {}, classList: { toggle: vi.fn() }, toggleAttribute: vi.fn() };
 		const meta = { content: "" };
 		runInNewContext(script!, {
 			document: { documentElement: root, querySelector: () => meta },
+			navigator: {},
 			localStorage: {
 				getItem(key: string) {
 					expect(key).toBe("pahina:theme:v1");
@@ -29,6 +30,7 @@ it.each([
 			matchMedia: () => ({ matches: system }),
 		});
 		expect(root.dataset).toEqual({ theme: preference });
+		expect(root.toggleAttribute).toHaveBeenCalledWith("data-ios-standalone", false);
 		expect(root.classList.toggle).toHaveBeenCalledWith("dark", dark);
 		expect(meta.content).toBe(dark ? "#0a0a0a" : "#fafafa");
 	},

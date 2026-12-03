@@ -9,6 +9,7 @@ import {
 	type CollisionDetection,
 	type DragEndEvent,
 	type KeyboardCoordinateGetter,
+	type Modifier,
 } from "@dnd-kit/core";
 import { SortableContext, useSortable, verticalListSortingStrategy } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
@@ -50,7 +51,16 @@ const collideInList: CollisionDetection = (args) => {
 		(container) => dragData(container)?.scope === scope,
 	);
 	const collision = { ...args, droppableContainers };
-	return args.pointerCoordinates ? pointerWithin(collision) : closestCenter(collision);
+	if (!args.pointerCoordinates) return closestCenter(collision);
+
+	// Follow the finger vertically while keeping the hit test in the dragged row's column.
+	return pointerWithin({
+		...collision,
+		pointerCoordinates: {
+			x: args.collisionRect.left + args.collisionRect.width / 2,
+			y: args.pointerCoordinates.y,
+		},
+	});
 };
 
 const moveWithKeyboard: KeyboardCoordinateGetter = (event, { context }) => {
@@ -110,7 +120,10 @@ const accessibility = {
 	},
 };
 
-const pointerOptions = { activationConstraint: { distance: 6 } };
+const restrictToVerticalAxis: Modifier = ({ transform }) => ({ ...transform, x: 0 });
+const modifiers = [restrictToVerticalAxis];
+const autoScroll = { threshold: { x: 0.02, y: 0.08 } };
+const pointerOptions = { activationConstraint: { distance: { y: 6 } } };
 const keyboardOptions = { coordinateGetter: moveWithKeyboard, scrollBehavior: "auto" } as const;
 
 export function EditorDragContext({ children }: { children: ReactNode }) {
@@ -137,6 +150,8 @@ export function EditorDragContext({ children }: { children: ReactNode }) {
 	return (
 		<DndContext
 			sensors={sensors}
+			modifiers={modifiers}
+			autoScroll={autoScroll}
 			collisionDetection={collideInList}
 			accessibility={accessibility}
 			onDragPending={() => {
