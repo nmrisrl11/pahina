@@ -3,16 +3,35 @@ import { useStore } from "zustand";
 import { Accordion } from "@/components/ui/accordion";
 import { Button } from "@/components/ui/button";
 import { ContactSection, contactPanelId } from "@/features/editor/contact-section";
+import {
+	EducationSection,
+	ExperienceSection,
+	SkillsSection,
+} from "@/features/editor/core-sections";
 import { SummarySection } from "@/features/editor/summary-section";
+import {
+	coreSectionTitles,
+	type CoreSectionType,
+	type ResumeSectionConfig,
+} from "@/schemas/resume-schema";
 import { editorStore } from "@/stores/editor-store";
 
 const openByDefault = [contactPanelId];
+const coreEditors = {
+	summary: SummarySection,
+	experience: ExperienceSection,
+	skills: SkillsSection,
+	education: EducationSection,
+};
+const coreTypes = Object.keys(coreSectionTitles) as CoreSectionType[];
+const missingCore = Object.fromEntries(
+	coreTypes.map((type) => [type, { id: "", title: coreSectionTitles[type], type, visible: false }]),
+) as Record<CoreSectionType, ResumeSectionConfig>;
 
 export function ResumeEditor({ onRename }: { onRename: () => void }) {
 	const title = useStore(editorStore, ({ draft }) => draft?.title);
 	const sections = useStore(editorStore, ({ draft }) => draft?.sectionOrder);
 	const busy = useStore(editorStore, (state) => state.isTransitioning);
-	const summary = sections?.find(({ type }) => type === "summary");
 
 	return (
 		<section
@@ -41,7 +60,11 @@ export function ResumeEditor({ onRename }: { onRename: () => void }) {
 				<legend className="sr-only">Resume editor</legend>
 				<Accordion type="multiple" defaultValue={openByDefault} className="border-t">
 					<ContactSection />
-					{summary && <SummarySection section={summary} />}
+					{coreTypes.map((type) => {
+						const Editor = coreEditors[type];
+						const section = sections?.find((item) => item.type === type) ?? missingCore[type];
+						return <Editor key={type} section={section} />;
+					})}
 				</Accordion>
 			</fieldset>
 		</section>

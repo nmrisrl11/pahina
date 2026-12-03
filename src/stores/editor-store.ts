@@ -5,7 +5,11 @@ import { createBlankResume } from "@/data/sample-resume";
 import { resumeRepository } from "@/db/repositories/resume-repository";
 import { settingsRepository } from "@/db/repositories/settings-repository";
 import { seedInitialResume } from "@/db/seed";
-import { isCoreSectionType } from "@/schemas/resume-schema";
+import {
+	coreSectionTitles,
+	isCoreSectionType,
+	type CoreSectionType,
+} from "@/schemas/resume-schema";
 import type {
 	BulletItem,
 	CustomEntryItem,
@@ -71,6 +75,7 @@ interface EditorState {
 	): void;
 	editOptionalSections(edit: OptionalSectionEdit, typingKey?: string): void;
 	toggleSection(sectionId: string): void;
+	showCoreSection(type: CoreSectionType): void;
 }
 
 function patch<T extends object>(current: T, changes: Partial<T>): T {
@@ -246,6 +251,26 @@ export function createEditorStore() {
 							sectionOrder: editItemList(draft.sectionOrder, { type: "toggle", id }),
 						}),
 					),
+				showCoreSection: (type) =>
+					changeDraft((draft) => {
+						if (draft.sectionOrder.some((section) => section.type === type)) return draft;
+						const order = Object.keys(coreSectionTitles);
+						const sectionOrder = [
+							...draft.sectionOrder,
+							{
+								id: crypto.randomUUID(),
+								type,
+								title: coreSectionTitles[type],
+								visible: true,
+							},
+						];
+						const rank = (value: string) => {
+							const index = order.indexOf(value);
+							return index < 0 ? order.length : index;
+						};
+						sectionOrder.sort((left, right) => rank(left.type) - rank(right.type));
+						return { ...draft, sectionOrder };
+					}),
 			}),
 			{
 				limit: 50,

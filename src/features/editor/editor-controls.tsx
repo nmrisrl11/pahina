@@ -43,6 +43,7 @@ type EditorFieldProps = Pick<
 	multiline?: boolean;
 	description?: ReactNode;
 	validate?: (value: string) => string | undefined;
+	onBlur?: () => void;
 };
 
 export const EditorField = memo(function EditorField({
@@ -53,6 +54,7 @@ export const EditorField = memo(function EditorField({
 	multiline,
 	description,
 	validate,
+	onBlur,
 	...inputOptions
 }: EditorFieldProps) {
 	const [touched, setTouched] = useState(false);
@@ -65,7 +67,13 @@ export const EditorField = memo(function EditorField({
 		value,
 		onChange: (event: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) =>
 			update(event.target.value),
-		onBlur: validate ? () => setTouched(true) : undefined,
+		onBlur:
+			validate || onBlur
+				? () => {
+						if (validate) setTouched(true);
+						onBlur?.();
+					}
+				: undefined,
 		"data-editor-field": true,
 		"aria-invalid": Boolean(error),
 		"aria-describedby": describedBy,

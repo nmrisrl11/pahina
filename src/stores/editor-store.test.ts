@@ -24,6 +24,35 @@ async function initializedEditor() {
 }
 
 describe("editor store", () => {
+	it("restores an omitted core section ahead of optional sections as one undoable edit", async () => {
+		const editor = await initializedEditor();
+		const actions = editor.getState();
+		const resume = createBlankResume();
+		resume.sectionOrder = resume.sectionOrder.filter(({ type }) => type !== "education");
+		resume.sectionOrder.push({
+			id: "projects",
+			type: "projects",
+			title: "Projects",
+			visible: true,
+		});
+		await actions.importResumes([resume], "replace");
+
+		actions.showCoreSection("education");
+		actions.showCoreSection("education");
+		expect(actions.getActiveResume()?.sectionOrder.map(({ type }) => type)).toEqual([
+			"summary",
+			"experience",
+			"skills",
+			"education",
+			"projects",
+		]);
+		expect(editor.temporal.getState().pastStates).toHaveLength(1);
+		actions.undo();
+		expect(actions.getActiveResume()?.sectionOrder.some(({ type }) => type === "education")).toBe(
+			false,
+		);
+		await actions.flush();
+	});
 	it("groups typing, preserves unrelated references, and persists undo and redo", async () => {
 		const editor = await initializedEditor();
 		const actions = editor.getState();
