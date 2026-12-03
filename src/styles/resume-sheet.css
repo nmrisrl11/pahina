@@ -1,0 +1,133 @@
+.resume-sheet {
+	--resume-width: 210mm;
+	--resume-height: 297mm;
+	--resume-margin-y: 15mm;
+	--resume-margin-x: 16mm;
+	--resume-font-size: 9.75pt;
+	--resume-line-height: 1.5;
+	--resume-section-gap: 12pt;
+	--resume-entry-gap: 6pt;
+	--resume-heading-font: var(--font-sheet-heading);
+
+	box-sizing: border-box;
+	width: var(--resume-width);
+	min-height: var(--resume-height);
+	padding: var(--resume-margin-y) var(--resume-margin-x);
+	font-family: var(--font-sans);
+	font-size: var(--resume-font-size);
+	line-height: var(--resume-line-height);
+	overflow-wrap: anywhere;
+}
+
+.resume-sheet[data-paper-size="letter"] {
+	--resume-width: 8.5in;
+	--resume-height: 11in;
+}
+
+.resume-sheet[data-sheet-margin="narrow"] {
+	--resume-margin-y: 12mm;
+	--resume-margin-x: 14mm;
+}
+
+.resume-sheet[data-sheet-margin="wide"] {
+	--resume-margin-y: 18mm;
+	--resume-margin-x: 20mm;
+}
+
+.resume-sheet[data-sheet-density="compact"] {
+	--resume-font-size: 9.25pt;
+	--resume-line-height: 1.42;
+	--resume-section-gap: 9pt;
+	--resume-entry-gap: 4pt;
+}
+
+.resume-sheet[data-sheet-density="airy"] {
+	--resume-font-size: 10.25pt;
+	--resume-line-height: 1.56;
+	--resume-section-gap: 15pt;
+	--resume-entry-gap: 8pt;
+}
+
+.resume-sheet[data-sheet-preset="editorial-serif"] {
+	--resume-heading-font: var(--font-display);
+}
+
+.resume-sheet[data-sheet-preset="classic-clean"] {
+	--resume-heading-font: var(--font-sans);
+}
+
+.resume-sheet :is(h1, h2, h3) {
+	font-family: var(--resume-heading-font);
+	line-height: 1.22;
+	color: var(--sheet-ink);
+}
+
+.resume-sheet h1 {
+	font-size: 25pt;
+	font-weight: 700;
+}
+
+.resume-sheet h2 {
+	padding-bottom: 2.5pt;
+	margin-bottom: 4pt;
+	border-bottom: 1px solid var(--sheet-rule);
+	font-size: 11pt;
+	font-weight: 700;
+}
+
+.resume-sheet h3 {
+	font-size: 1em;
+	font-weight: 600;
+}
+
+.resume-sheet strong {
+	color: var(--sheet-ink);
+	font-weight: 600;
+}
+
+.resume-sheet a {
+	color: inherit;
+	text-decoration: underline;
+	text-underline-offset: 0.12em;
+}
+
+.resume-sheet > .resume-section + .resume-section,
+.resume-sheet > .resume-header + .resume-section {
+	margin-top: var(--resume-section-gap);
+}
+
+.resume-sheet .resume-entry + .resume-entry {
+	margin-top: var(--resume-entry-gap);
+}
+
+.resume-sheet .resume-headline {
+	margin-top: 2pt;
+	font-weight: 600;
+}
+
+.resume-sheet .resume-contact {
+	margin-top: 4pt;
+}
+
+.resume-sheet .resume-details {
+	margin-top: 1.5pt;
+}
+
+.resume-sheet :is(.resume-contact, .resume-details) {
+	font-size: 0.92em;
+	color: var(--sheet-ink-muted);
+}
+
+.resume-sheet :is(.resume-copy, .resume-bullets, .resume-skills) {
+	color: var(--sheet-ink-secondary);
+	white-space: pre-line;
+}
+
+.resume-sheet .resume-entry > * + :is(.resume-copy, .resume-bullets) {
+	margin-top: 2pt;
+}
+
+.resume-sheet .resume-bullets {
+	padding-left: 1.15em;
+	list-style: disc outside;
+}

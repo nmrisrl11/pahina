@@ -3,6 +3,7 @@
 @import "shadcn/tailwind.css";
 @import "./styles/tokens.css";
 @import "./styles/base.css";
+@import "./styles/resume-sheet.css";
 @import "./styles/scrollbars.css";
 @import "./styles/workspace.css";
 @import "./styles/print.css";

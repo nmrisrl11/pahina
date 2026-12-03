@@ -1,4 +1,5 @@
 import { getResumeLinkHref } from "@/lib/resume-link";
+import { stripInlineBold } from "@/lib/resume-text";
 import {
 	coreSectionTitles,
 	isCoreSectionType,
@@ -54,7 +55,7 @@ function exceedsWordLimit(text: string, limit: number) {
 }
 
 function exceedsCharacterLimit(text: string, limit: number) {
-	const displayed = text.replace(/\*\*([^*]+)\*\*/gu, "$1").trim();
+	const displayed = stripInlineBold(text).trim();
 	let length = 0;
 	for (const _character of displayed) {
 		if (++length > limit) return true;
