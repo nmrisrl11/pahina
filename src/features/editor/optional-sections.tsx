@@ -217,7 +217,7 @@ function OptionalPanel({
 					actions={
 						<>
 							{handle}
-							<DropdownMenu>
+							<DropdownMenu modal={false}>
 								<DropdownMenuTrigger asChild>
 									<Button
 										ref={removal.trigger}
@@ -356,7 +356,7 @@ export function AddOptionalSection({
 	const focus = useEditorFocus();
 	const adding = useRef(false);
 	return (
-		<DropdownMenu>
+		<DropdownMenu modal={false}>
 			<DropdownMenuTrigger asChild>
 				<Button id={addSectionId} variant="outline" className="self-start">
 					<PlusIcon data-icon="inline-start" />

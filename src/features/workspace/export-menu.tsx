@@ -62,15 +62,17 @@ export function ExportMenu({
 					className="ml-auto disabled:bg-muted disabled:text-muted-foreground disabled:opacity-100"
 					aria-busy={preparing}
 				>
-					<DownloadIcon data-icon="inline-start" />
-					{preparing ? "Preparing…" : "Export"}
-					<ChevronDownIcon data-icon="inline-end" />
+					<DownloadIcon data-icon="inline-start" className="min-[360px]:max-sm:hidden" />
+					<span className="sr-only min-[360px]:not-sr-only">
+						{preparing ? "Preparing…" : "Export"}
+					</span>
+					<ChevronDownIcon data-icon="inline-end" className="max-[359px]:hidden" />
 				</Button>
 			</DropdownMenuTrigger>
 			<span role="status" className="sr-only">
 				{preparing ? "Preparing download…" : ""}
 			</span>
-			<DropdownMenuContent align="end" className="min-w-52">
+			<DropdownMenuContent align="end" className="w-52">
 				<DropdownMenuGroup>
 					<DropdownMenuItem disabled={preparing} onSelect={() => void download("pdf")}>
 						<DownloadIcon />

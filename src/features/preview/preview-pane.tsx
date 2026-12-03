@@ -120,7 +120,7 @@ const PreviewDocument = memo(function PreviewDocument({
 				className="flex flex-wrap items-center justify-between gap-3 border-b bg-surface px-4 py-2.5 sm:px-6"
 				data-print-hide="true"
 			>
-				<div className="flex items-baseline gap-2">
+				<div className="flex min-w-0 flex-wrap items-baseline gap-x-2 gap-y-1">
 					<h2 id="preview-heading" className="text-sm font-medium">
 						Preview
 					</h2>
@@ -141,7 +141,7 @@ const PreviewDocument = memo(function PreviewDocument({
 					type="single"
 					size="sm"
 					variant="outline"
-					className="**:aria-checked:border-ring"
+					className="max-w-full flex-wrap **:aria-checked:border-ring"
 					aria-label="Preview zoom"
 					value={String(zoom)}
 					onValueChange={(value) => {

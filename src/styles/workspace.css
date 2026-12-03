@@ -1,26 +1,73 @@
-.workspace-toolbar {
-	padding-top: env(safe-area-inset-top, 0px);
+@media screen {
+	.workspace-shell {
+		--workspace-top-inset: env(safe-area-inset-top, 0px);
+		padding-left: env(safe-area-inset-left, 0px);
+		padding-right: env(safe-area-inset-right, 0px);
+	}
+
+	.workspace-shell::before {
+		flex: none;
+		height: var(--workspace-top-inset);
+		background: var(--surface);
+		content: "";
+	}
+
+	@media (display-mode: standalone) {
+		.workspace-shell {
+			/* Leave breathing room below the iOS Home Screen status bar. */
+			--workspace-top-inset: calc(
+				env(safe-area-inset-top, 0px) + min(1rem, env(safe-area-inset-top, 0px))
+			);
+		}
+	}
 }
 
 .workspace-toolbar-inner {
 	padding-block: 0.625rem;
-	padding-inline: max(1rem, env(safe-area-inset-left, 0px))
-		max(1rem, env(safe-area-inset-right, 0px));
+	padding-inline: 1rem;
 }
 
 .workspace-footer {
 	padding-bottom: calc(0.625rem + env(safe-area-inset-bottom, 0px));
 }
 
+.workspace-toolbar-actions button {
+	min-height: 2.25rem;
+	min-width: 2.25rem;
+}
+
+@media (width < 360px) {
+	.workspace-toolbar-actions button:has(> .sr-only),
+	.workspace-toolbar-actions [data-size="icon"] {
+		width: 2.25rem;
+		padding-inline: 0;
+	}
+}
+
+@media screen {
+	:is([data-slot="dialog-content"], [data-slot="alert-dialog-content"]) {
+		--dialog-inline-space: calc(
+			env(safe-area-inset-left, 0px) + env(safe-area-inset-right, 0px) + min(2rem, 8vw)
+		);
+		top: calc(50% + (env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)) / 2);
+		left: calc(50% + (env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px)) / 2);
+		width: calc(100% - var(--dialog-inline-space));
+		max-height: calc(
+			100dvh - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px) - min(2rem, 8dvh)
+		);
+		grid-template-columns: minmax(0, 1fr);
+	}
+}
+
 .resume-library {
 	padding-block: clamp(1.5rem, 5vh, 3.5rem);
-	padding-inline: max(1rem, env(safe-area-inset-left, 0px))
-		max(1rem, env(safe-area-inset-right, 0px));
+	padding-inline: 1rem;
 }
 
 .workspace-shell .workspace-recovery {
 	min-height: 0;
 	flex: 1;
+	padding: 2rem 1rem;
 }
 
 .resume-preview-scroll {

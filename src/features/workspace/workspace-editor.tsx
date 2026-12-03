@@ -26,8 +26,7 @@ function SampleBanner({ onError }: { onError: (error: unknown) => void }) {
 		>
 			<InfoIcon className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
 			<AlertDescription className="flex-1">
-				You&apos;re viewing a sample resume. Edit freely or start a blank page — everything stays on
-				your device.
+				You’re viewing a sample resume. Edit it or start a new one.
 			</AlertDescription>
 			<Button
 				variant="ghost"

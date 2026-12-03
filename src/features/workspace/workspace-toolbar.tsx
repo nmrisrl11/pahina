@@ -93,11 +93,13 @@ function ResumeSwitcher({
 					id={triggerId}
 					variant="outline"
 					disabled={disabled}
-					className="max-w-full min-w-0 shrink sm:max-w-54"
+					className="min-w-[min(100%,6rem)] grow basis-0 sm:max-w-54"
 					aria-label={title ? `Resume switcher: ${title}` : "Resume switcher"}
 				>
-					<FileTextIcon data-icon="inline-start" />
-					<span className="truncate">{title ?? "Resume switcher"}</span>
+					<FileTextIcon data-icon="inline-start" className="max-[359px]:hidden" />
+					<span dir="auto" className="truncate">
+						{title ?? "Resume switcher"}
+					</span>
 					<ChevronDownIcon data-icon="inline-end" />
 				</Button>
 			</DropdownMenuTrigger>
@@ -218,16 +220,14 @@ function SaveStatus() {
 			{status === "saved" && (
 				<>
 					<CheckIcon className="size-3.5" />
-					<span>
-						Saved<span className="sr-only min-[390px]:not-sr-only"> locally</span>
-					</span>
+					<span className="sr-only min-[390px]:not-sr-only">Saved locally</span>
 				</>
 			)}
 			{status === "saving" && "Saving…"}
 			{status === "error" && (
 				<>
 					<CircleAlertIcon className="size-3.5 text-danger" />
-					Unsaved changes
+					<span className="sr-only min-[390px]:not-sr-only">Unsaved changes</span>
 				</>
 			)}
 		</span>
@@ -247,12 +247,12 @@ export const WorkspaceToolbar = memo(function WorkspaceToolbar({
 	const busy = useStore(editorStore, (state) => state.isTransitioning);
 	return (
 		<header className="workspace-toolbar border-b bg-surface" data-print-hide="true">
-			<div className="workspace-toolbar-inner grid gap-x-4 gap-y-2 lg:flex lg:items-center lg:justify-between">
-				<div className="flex min-w-0 items-center gap-2 sm:gap-3">
+			<div className="workspace-toolbar-inner grid gap-x-4 gap-y-2 lg:flex lg:flex-wrap lg:items-center lg:justify-between">
+				<div className="flex min-w-0 flex-wrap items-center gap-2 sm:gap-3 lg:min-w-[min(100%,20rem)] lg:flex-1">
 					<Button asChild variant="ghost" className="shrink-0 pointer-coarse:min-h-11">
 						<LibraryLink>
 							<ArrowLeftIcon data-icon="inline-start" />
-							Library
+							<span className="sr-only min-[360px]:not-sr-only">Library</span>
 						</LibraryLink>
 					</Button>
 					<ResumeSwitcher
@@ -263,11 +263,12 @@ export const WorkspaceToolbar = memo(function WorkspaceToolbar({
 					/>
 					<SaveStatus />
 				</div>
-				<div className="flex min-w-0 flex-wrap items-center gap-x-1 gap-y-1.5 md:gap-x-2">
+				<div className="workspace-toolbar-actions flex min-w-0 flex-wrap items-center gap-x-0.5 gap-y-1.5 min-[360px]:gap-x-1 md:gap-x-2">
 					<HistoryControls disabled={busy} />
 					<AtsPanel disabled={busy} />
 					<LayoutControls disabled={busy} />
 					<BackupMenu
+						compact
 						disabled={busy}
 						includeCurrent={canPrint}
 						onError={onError}

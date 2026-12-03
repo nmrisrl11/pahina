@@ -121,10 +121,11 @@ export function ResumeTitle({ resumeId, busy }: { resumeId?: string; busy: boole
 			<h2
 				id="resume-heading"
 				tabIndex={-1}
+				dir="auto"
 				className={
 					request
 						? "sr-only"
-						: "min-w-0 font-display text-4xl leading-tight wrap-anywhere sm:text-5xl"
+						: "min-w-0 font-display text-2xl leading-tight wrap-anywhere sm:text-3xl xl:text-4xl"
 				}
 			>
 				{title}

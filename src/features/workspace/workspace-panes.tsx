@@ -20,7 +20,7 @@ export function WorkspacePanes({ onError }: { onError: (error: unknown) => void 
 			data-resume-print-flow="true"
 		>
 			<div className="border-b bg-surface px-4 py-2.5 lg:hidden" data-print-hide="true">
-				<TabsList aria-label="Workspace view" className="w-full">
+				<TabsList aria-label="Workspace view" className="w-full pointer-coarse:h-11">
 					<TabsTrigger value="edit">Edit</TabsTrigger>
 					<TabsTrigger value="preview">Preview</TabsTrigger>
 				</TabsList>

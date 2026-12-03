@@ -58,7 +58,19 @@ export function InlineRemove({
 			<AlertTitle id={titleId} className="wrap-anywhere">
 				Remove {label}?
 			</AlertTitle>
-			<div className="flex flex-wrap justify-end gap-2">
+			<div
+				className="flex flex-wrap justify-end gap-2"
+				onMouseDown={(event) => {
+					// Safari moves focus to the sortable row before clicking a button.
+					if (
+						event.button === 0 &&
+						event.target instanceof Element &&
+						event.target.closest("button")
+					) {
+						event.preventDefault();
+					}
+				}}
+			>
 				<Button
 					type="button"
 					ref={cancelRef}

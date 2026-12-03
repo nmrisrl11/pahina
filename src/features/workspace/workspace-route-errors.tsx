@@ -38,11 +38,10 @@ function RetryRoute({ storage, editor }: { storage: boolean; editor: boolean }) 
 			: "Try opening the workspace again.";
 	return (
 		<WorkspaceRecovery title={title} description={description}>
-			<div className="flex flex-wrap justify-center gap-2">
+			<div className="flex w-full flex-wrap justify-center gap-2">
 				<Button
 					type="button"
-					size="lg"
-					className="touch-manipulation aria-disabled:opacity-50 pointer-coarse:min-h-11"
+					className="page-state-action touch-manipulation aria-disabled:opacity-50"
 					aria-disabled={retrying}
 					onClick={() => {
 						if (retrying) return;
@@ -55,9 +54,8 @@ function RetryRoute({ storage, editor }: { storage: boolean; editor: boolean }) 
 				{canExportDraft && (
 					<Button
 						type="button"
-						size="lg"
 						variant="outline"
-						className="touch-manipulation pointer-coarse:min-h-11"
+						className="page-state-action touch-manipulation"
 						onClick={() => {
 							try {
 								exportActiveResume();

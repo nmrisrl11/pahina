@@ -1,4 +1,11 @@
-import { CheckIcon, InfoIcon, ShieldCheckIcon, TriangleAlertIcon } from "lucide-react";
+import {
+	ArrowRightIcon,
+	CheckIcon,
+	FileSearchIcon,
+	InfoIcon,
+	ShieldCheckIcon,
+	TriangleAlertIcon,
+} from "lucide-react";
 import { useDeferredValue, useMemo, useRef } from "react";
 import { useStore } from "zustand";
 import { useShallow } from "zustand/react/shallow";
@@ -77,7 +84,7 @@ function AtsFindings({
 										key={noteKey(note)}
 										className="flex min-w-0 flex-wrap items-center justify-between gap-x-1.5 gap-y-1 py-1.5"
 									>
-										<span className="min-w-32 flex-1 text-sm wrap-anywhere text-muted-foreground">
+										<span className="min-w-[min(100%,8rem)] flex-1 text-sm wrap-anywhere text-muted-foreground">
 											{note.message}
 										</span>
 										{action && (
@@ -160,7 +167,7 @@ export function AtsPanel({ disabled }: { disabled: boolean }) {
 			variant="outline"
 			size="sm"
 			disabled={disabled || !content}
-			className="rounded-full"
+			className="rounded-full max-[359px]:px-1.5"
 			aria-label={`ATS Check, ${countText}`}
 		>
 			<ShieldCheckIcon data-icon="inline-start" className={warning ? "text-warn" : "text-pass"} />
@@ -177,14 +184,26 @@ export function AtsPanel({ disabled }: { disabled: boolean }) {
 			<div className="border-b pb-3">
 				<Button
 					type="button"
-					variant="outline"
-					className="pointer-coarse:min-h-11"
+					variant="secondary"
+					className="w-full gap-2.5 px-3 py-2.5 text-left"
+					aria-labelledby="ats-keywords-action"
+					aria-describedby="ats-keywords-description"
 					onClick={() => {
 						navigating.current = true;
 						uiStore.getState().setOverlay({ type: "job-keywords" });
 					}}
 				>
-					Match job keywords
+					<FileSearchIcon aria-hidden="true" className="text-muted-foreground" />
+					<span className="flex min-w-0 flex-1 flex-col gap-0.5">
+						<span id="ats-keywords-action">Match job keywords</span>
+						<span
+							id="ats-keywords-description"
+							className="text-xs font-normal text-muted-foreground"
+						>
+							Compare your resume with a job description.
+						</span>
+					</span>
+					<ArrowRightIcon aria-hidden="true" className="text-muted-foreground" />
 				</Button>
 			</div>
 			<AtsFindings findings={findings} onAction={act} />

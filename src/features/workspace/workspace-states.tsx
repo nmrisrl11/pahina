@@ -27,17 +27,17 @@ export function EmptyWorkspace({ onCreateBlank, onCreateSample }: EmptyWorkspace
 			<EmptyHeader className="page-state-copy">
 				<h2 className="page-state-heading">No resumes yet</h2>
 				<EmptyDescription className="page-state-description">
-					Start a resume here, or restore one from Backup.
+					Have a backup? Import it from the Backup menu.
 				</EmptyDescription>
 			</EmptyHeader>
-			<EmptyContent className="gap-1">
+			<EmptyContent className="gap-2">
 				<Button type="button" className="page-state-action" disabled={busy} onClick={onCreateBlank}>
 					New blank
 				</Button>
 				<Button
 					type="button"
-					variant="link"
-					className="underline pointer-coarse:min-h-11"
+					variant="outline"
+					className="page-state-action"
 					disabled={busy}
 					onClick={onCreateSample}
 				>
@@ -70,7 +70,7 @@ export function WorkspaceRecovery({
 			aria-labelledby="recovery-heading"
 			data-print-hide="true"
 		>
-			<div className="mx-auto flex max-w-md flex-col items-center gap-4">
+			<div className="mx-auto flex w-full max-w-md min-w-0 flex-col items-center gap-4">
 				<span
 					className="grid size-9 place-items-center rounded-full border text-danger"
 					aria-hidden="true"

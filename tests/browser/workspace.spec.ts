@@ -206,3 +206,40 @@ test("restores keyboard focus after dismissing library dialogs", async ({ page }
 	await expect(importDialog).toBeHidden();
 	await expect(backup).toBeFocused();
 });
+
+test.describe("narrow workspace", () => {
+	test.use({ viewport: { width: 320, height: 640 }, isMobile: true, hasTouch: true });
+
+	test("keeps the editor actions, including Export, on a single row", async ({ page }) => {
+		await page.goto("/");
+		const history = page.getByRole("group", { name: "Edit history" });
+		const exportButton = page.getByRole("button", { name: "Export", exact: true });
+		await expect(exportButton).toBeVisible();
+		const [historyBounds, exportBounds] = await Promise.all([
+			history.boundingBox(),
+			exportButton.boundingBox(),
+		]);
+		expect(historyBounds).not.toBeNull();
+		expect(exportBounds).not.toBeNull();
+		expect(Math.abs(historyBounds!.y - exportBounds!.y)).toBeLessThan(8);
+		await exportButton.tap();
+		await expect(page.getByRole("menuitem", { name: "Download PDF" })).toBeVisible();
+	});
+
+	test("keeps long dialog actions inside the viewport at 200% text size", async ({ page }) => {
+		await page.goto("/");
+		await page.locator("html").evaluate((root) => {
+			root.style.fontSize = "200%";
+		});
+		await page.getByRole("button", { name: "Backup", exact: true }).click();
+		await page.getByRole("menuitem", { name: "Import JSON" }).click();
+		const dialog = page.getByRole("dialog", { name: "Import JSON" });
+		await expect(dialog).toBeVisible();
+		const { clientWidth, scrollWidth } = await dialog.evaluate((element) => ({
+			clientWidth: element.clientWidth,
+			scrollWidth: element.scrollWidth,
+		}));
+		expect(scrollWidth).toBe(clientWidth);
+		await expect(dialog.getByRole("button", { name: "Replace workspace…" })).toBeVisible();
+	});
+});

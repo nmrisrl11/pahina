@@ -75,7 +75,9 @@ function ResumeRow({ resume, busy, fallbackId, openDialog, onDuplicate }: RowPro
 					<FileTextIcon className="size-4" />
 				</span>
 				<span className="min-w-0">
-					<span className="block text-sm font-medium wrap-anywhere">{title}</span>
+					<span dir="auto" className="block text-sm font-medium wrap-anywhere">
+						{title}
+					</span>
 					{(isSample || !Number.isNaN(date.getTime())) && (
 						<span className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted-foreground">
 							{isSample && (
@@ -107,6 +109,7 @@ function ResumeRow({ resume, busy, fallbackId, openDialog, onDuplicate }: RowPro
 				</DropdownMenuTrigger>
 				<DropdownMenuContent
 					align="end"
+					className="w-max"
 					onCloseAutoFocus={(event) => {
 						const overlay = uiStore.getState().overlay;
 						if (overlay?.type === "rename" || overlay?.type === "delete") event.preventDefault();
@@ -213,7 +216,7 @@ export function ResumeLibrary() {
 					{Boolean(resumes?.length) && (
 						<Button
 							type="button"
-							className="page-state-action"
+							className="min-h-11 rounded-md px-3.5"
 							disabled={busy}
 							onClick={createBlank}
 						>
@@ -290,7 +293,10 @@ export function ResumeLibrary() {
 				)}
 				{resumes && (
 					<p role="status" className="sr-only">
-						{search && `${matches?.length ?? 0} matching resumes`}
+						{search &&
+							(matches?.length === 1
+								? "1 matching resume"
+								: `${(matches?.length ?? 0).toLocaleString()} matching resumes`)}
 					</p>
 				)}
 				{Boolean(resumes?.length) && matches?.length === 0 && (
@@ -302,6 +308,7 @@ export function ResumeLibrary() {
 							<Button
 								type="button"
 								variant="outline"
+								className="page-state-action"
 								onClick={() => {
 									uiStore.getState().setLibraryQuery("");
 									searchInput.current?.focus();

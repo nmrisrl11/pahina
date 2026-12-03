@@ -71,7 +71,7 @@ function DeleteDialog({
 				<AlertDialogHeader>
 					<AlertDialogTitle>Delete resume?</AlertDialogTitle>
 					<AlertDialogDescription className="wrap-anywhere">
-						“{title}” will be removed from this browser.
+						“<bdi>{title}</bdi>” will be removed from this browser.
 					</AlertDialogDescription>
 				</AlertDialogHeader>
 				<FieldError>{error}</FieldError>
@@ -146,7 +146,7 @@ function RenameDialog({
 					<DialogDescription>The title appears in the Library.</DialogDescription>
 				</DialogHeader>
 				<form
-					className="grid gap-4"
+					className="grid grid-cols-1 gap-4"
 					onSubmit={(event) => {
 						void rename(event);
 					}}
@@ -191,6 +191,8 @@ function ImportDialog({
 	const [busy, setBusy] = useState(false);
 	const [replace, setReplace] = useState(false);
 	const [error, setError] = useState<MaybeError>();
+	const [fileName, setFileName] = useState("");
+	const fileInput = useRef<HTMLInputElement>(null);
 	const replaceTrigger = useRef<HTMLButtonElement>(null);
 	const fileVersion = useRef(0);
 
@@ -199,6 +201,7 @@ function ImportDialog({
 		setError(undefined);
 		setParsed(undefined);
 		setReading(Boolean(file));
+		setFileName(file?.name ?? "");
 		if (!file) return;
 
 		const result = await readJsonBackup(file);
@@ -253,15 +256,40 @@ function ImportDialog({
 						<FieldLabel htmlFor="import-backup">Backup file</FieldLabel>
 						<Input
 							id="import-backup"
+							ref={fileInput}
 							type="file"
 							accept=".json,application/json"
 							disabled={busy}
+							hidden
+							className="hidden"
 							aria-invalid={issues.length > 0}
 							aria-describedby={issues.length ? "backup-issues" : undefined}
 							onChange={(event) => {
 								void readFile(event.target.files?.[0]);
 							}}
 						/>
+						<div className="flex min-w-0 flex-wrap items-center gap-2">
+							<Button
+								type="button"
+								variant="outline"
+								className="pointer-coarse:min-h-11"
+								disabled={busy}
+								aria-describedby={fileName ? "backup-file-name" : undefined}
+								aria-invalid={issues.length > 0}
+								onClick={() => fileInput.current?.click()}
+							>
+								Choose file
+							</Button>
+							{fileName && (
+								<span
+									id="backup-file-name"
+									dir="auto"
+									className="min-w-0 text-sm wrap-anywhere text-muted-foreground"
+								>
+									{fileName}
+								</span>
+							)}
+						</div>
 						{issues.length > 0 && (
 							<div id="backup-issues" className="wrap-anywhere">
 								<FieldError

@@ -147,7 +147,7 @@ export function EditorPanel({
 			value={sectionId}
 			className="min-w-0 border-b"
 		>
-			<div className="flex min-w-0 items-center gap-1 [&>h3]:min-w-0 [&>h3]:flex-1">
+			<div className="flex min-w-0 flex-wrap items-center justify-end gap-x-1 [&>h3]:min-w-[min(100%,6rem)] [&>h3]:flex-1">
 				<AccordionTrigger className="min-w-0 gap-2 px-1.5 py-3.5">
 					<span className="min-w-0 wrap-anywhere">{title}</span>
 				</AccordionTrigger>

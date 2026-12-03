@@ -39,6 +39,7 @@
 
 .page-state-action {
 	min-height: 2.75rem;
+	min-inline-size: min(10rem, 100%);
 	padding-inline: 0.875rem;
 	border-radius: 0.5rem;
 }

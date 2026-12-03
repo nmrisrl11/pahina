@@ -106,14 +106,9 @@ export function LayoutControls({ disabled }: { disabled: boolean }) {
 			}}
 		>
 			<PopoverTrigger asChild>
-				<Button
-					variant="ghost"
-					size="sm"
-					className="pointer-coarse:min-h-11"
-					disabled={disabled || !appearance}
-				>
+				<Button variant="ghost" size="sm" aria-label="Layout" disabled={disabled || !appearance}>
 					<SlidersHorizontalIcon data-icon="inline-start" />
-					Layout
+					<span className="sr-only sm:not-sr-only">Layout</span>
 				</Button>
 			</PopoverTrigger>
 			<PopoverContent

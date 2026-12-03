@@ -54,21 +54,30 @@ function ItemRow<Item extends ListItem>({
 }: ItemRowProps<Item>) {
 	const removal = useInlineRemove();
 	const header = (handle: ReactNode) => (
-		<div className="flex min-w-0 items-center gap-1">
+		<div className="flex min-w-0 flex-wrap items-center gap-1">
 			{handle}
 			{collapsible ? (
 				<CollapsibleTrigger asChild>
 					<Button
 						variant="ghost"
-						className="group min-w-0 flex-1 justify-start"
+						className="group min-w-[min(100%,5rem)] flex-1 justify-start"
 						data-editor-row-trigger
+						title={label}
 					>
 						<ChevronDownIcon data-icon="inline-start" className="group-aria-expanded:rotate-180" />
-						<span className="truncate">{label}</span>
+						<span dir="auto" className="truncate">
+							{label}
+						</span>
 					</Button>
 				</CollapsibleTrigger>
 			) : (
-				<div className="min-w-0 flex-1 truncate text-sm font-medium">{label}</div>
+				<div
+					dir="auto"
+					className="min-w-[min(100%,5rem)] flex-1 truncate text-sm font-medium"
+					title={label}
+				>
+					{label}
+				</div>
 			)}
 			{!item.visible && <span className="text-xs text-muted-foreground">Hidden</span>}
 			<VisibilityButton
@@ -76,7 +85,7 @@ function ItemRow<Item extends ListItem>({
 				visible={item.visible}
 				onToggle={() => edit({ type: "toggle", id: item.id })}
 			/>
-			<DropdownMenu>
+			<DropdownMenu modal={false}>
 				<DropdownMenuTrigger asChild>
 					<Button
 						ref={removal.trigger}

@@ -36,11 +36,13 @@ export function WorkspaceBrand() {
 
 export function BackupMenu({
 	disabled,
+	compact = false,
 	includeCurrent = false,
 	onError,
 	openDialog,
 }: Pick<WorkspaceContext, "onError" | "openDialog"> & {
 	disabled: boolean;
+	compact?: boolean;
 	includeCurrent?: boolean;
 }) {
 	const open = useStore(uiStore, (state) => state.overlay?.type === "backup");
@@ -54,9 +56,9 @@ export function BackupMenu({
 			}}
 		>
 			<DropdownMenuTrigger asChild>
-				<Button id={triggerId} variant="ghost" size="sm" disabled={disabled}>
+				<Button id={triggerId} variant="ghost" size="sm" disabled={disabled} aria-label="Backup">
 					<DatabaseBackupIcon data-icon="inline-start" />
-					Backup
+					<span className={compact ? "sr-only sm:not-sr-only" : undefined}>Backup</span>
 				</Button>
 			</DropdownMenuTrigger>
 			<DropdownMenuContent
