@@ -40,7 +40,7 @@ type EditorFieldProps = Pick<
 	label: string;
 	value: string;
 	update: (value: string) => void;
-	multiline?: boolean;
+	multiline?: boolean | "long";
 	description?: ReactNode;
 	validate?: (value: string) => string | undefined;
 	onBlur?: () => void;
@@ -83,7 +83,11 @@ export const EditorField = memo(function EditorField({
 	return (
 		<Field className="min-w-0 gap-1.5" data-invalid={Boolean(error)}>
 			<FieldLabel htmlFor={id}>{label}</FieldLabel>
-			{multiline ? <Textarea {...props} /> : <Input {...inputOptions} {...props} />}
+			{multiline ? (
+				<Textarea className={multiline === "long" ? "max-h-72 min-h-24" : undefined} {...props} />
+			) : (
+				<Input {...inputOptions} {...props} />
+			)}
 			{description && (
 				<FieldDescription id={descriptionId} className="text-xs">
 					{description}

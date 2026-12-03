@@ -36,7 +36,7 @@ export function SummarySection({ section }: { section: ResumeSectionConfig }) {
 					label="Professional summary"
 					value={summary}
 					update={setSummary}
-					multiline
+					multiline="long"
 					description={counter}
 				/>
 			</FieldGroup>
