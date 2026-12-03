@@ -19,7 +19,7 @@ afterEach(() => {
 });
 
 it("uses the candidate's name order and produces filesystem-safe backup and resume names", () => {
-	const resume = createSampleResume();
+	const resume = createSampleResume("developer");
 	resume.basics.fullName = "  Mara / Reyes: Dela Cruz  ";
 	expect(resumeExportFilename(resume, "pdf")).toBe("Mara Reyes Dela Cruz - Resume.pdf");
 	expect(resumeExportFilename(resume, "docx")).toBe("Mara Reyes Dela Cruz - Resume.docx");
@@ -37,7 +37,7 @@ it("uses the candidate's name order and produces filesystem-safe backup and resu
 
 describe("plain-text exporter", () => {
 	it("preserves visible section order and link destinations and strips bullet markup", () => {
-		const resume = createSampleResume();
+		const resume = createSampleResume("developer");
 		resume.basics.fullName = "Léa María Nguyễn";
 		resume.basics.links.push({
 			id: "hidden",
@@ -86,7 +86,7 @@ describe("plain-text exporter", () => {
 
 describe("Word exporter", () => {
 	it("writes native Word headings, bullets, and links without hidden entries", async () => {
-		const resume = createSampleResume();
+		const resume = createSampleResume("developer");
 		resume.basics.fullName = "Léa María Nguyễn";
 		resume.appearance.paperSize = "letter";
 		resume.summary = "Accessibility in Hà Nội and 中文.";
@@ -110,7 +110,7 @@ describe("Word exporter", () => {
 
 describe("JSON exporter", () => {
 	it("round-trips one resume, a workspace, and a bare resume", async () => {
-		const sample = createSampleResume();
+		const sample = createSampleResume("developer");
 		sample.appearance.paperSize = "letter";
 		sample.experience[0].visible = false;
 		const time = new Date("2026-12-03T12:00:00Z");
@@ -144,7 +144,7 @@ describe("JSON exporter", () => {
 		vi.spyOn(URL, "createObjectURL").mockReturnValue("blob:backup");
 		const revoke = vi.spyOn(URL, "revokeObjectURL").mockImplementation(() => {});
 
-		downloadJsonBackup([createSampleResume()], "Resume.json");
+		downloadJsonBackup([createSampleResume("developer")], "Resume.json");
 		expect(link).toMatchObject({ href: "blob:backup", download: "Resume.json" });
 		expect(link.click).toHaveBeenCalledOnce();
 		expect(link.remove).toHaveBeenCalledOnce();
@@ -157,11 +157,13 @@ describe("browser print adapter", () => {
 	it("sets the print title and restores it after print or cancellation", async () => {
 		const document = { title: "Pahina" };
 		const browser = Object.assign(new EventTarget(), {
-			print: vi.fn(() => expect(document.title).toBe("Mara Reyes - Resume")),
+			print: vi.fn(() => expect(document.title).toBe("Jordan Santos - Resume")),
 		});
 		vi.stubGlobal("document", document);
 		vi.stubGlobal("window", browser);
-		await printExporter.export(createSampleResume(), { filename: "Mara Reyes - Resume.pdf" });
+		await printExporter.export(createSampleResume("developer"), {
+			filename: "Jordan Santos - Resume.pdf",
+		});
 
 		expect(browser.print).toHaveBeenCalledOnce();
 		browser.dispatchEvent(new Event("afterprint"));
@@ -179,7 +181,7 @@ describe("browser print adapter", () => {
 		vi.stubGlobal("window", browser);
 
 		await expect(
-			printExporter.export(createSampleResume(), { filename: "Resume.pdf" }),
+			printExporter.export(createSampleResume("developer"), { filename: "Resume.pdf" }),
 		).rejects.toThrow("Print unavailable");
 		expect(document.title).toBe("Pahina");
 	});

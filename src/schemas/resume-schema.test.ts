@@ -1,14 +1,37 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
+import { sampleProfileIds } from "@/data/sample-profiles";
 import { createBlankResume, createSampleResume } from "@/data/sample-resume";
 import { backupEnvelopeSchema, parseBackupJson } from "@/schemas/backup-schema";
 import { resumeDocumentSchema } from "@/schemas/resume-schema";
 
 describe("resume schema", () => {
 	it("round-trips blank and sample resumes", () => {
-		for (const resume of [createBlankResume(), createSampleResume()]) {
+		const samples = sampleProfileIds.map((profileId) => createSampleResume(profileId));
+		for (const resume of [createBlankResume(), ...samples]) {
 			const json = JSON.stringify(resume);
 			expect(resumeDocumentSchema.parse(JSON.parse(json))).toEqual(resume);
 			expect(parseBackupJson(json)).toEqual({ success: true, data: [resume] });
+		}
+	});
+
+	it("selects a different complete sample for each random bucket", () => {
+		const random = vi.spyOn(Math, "random");
+		try {
+			const headlines = sampleProfileIds.map((profileId, index) => {
+				random.mockReturnValue((index + 0.5) / sampleProfileIds.length);
+				const expected = createSampleResume(profileId);
+				const sample = createSampleResume();
+				expect(sample).toMatchObject({
+					title: "Sample resume",
+					isSample: true,
+					basics: expected.basics,
+					experience: expected.experience,
+				});
+				return sample.basics.headline;
+			});
+			expect(new Set(headlines).size).toBe(sampleProfileIds.length);
+		} finally {
+			random.mockRestore();
 		}
 	});
 
@@ -61,7 +84,7 @@ describe("backup JSON", () => {
 	const metadata = { app: "pahina", exportVersion: 1, exportedAt: "2026-12-03T10:00:00.000Z" };
 
 	it("round-trips a workspace envelope with hidden content and appearance settings", () => {
-		const sample = createSampleResume();
+		const sample = createSampleResume("developer");
 		sample.basics.links[0].visible = false;
 		sample.appearance.paperSize = "letter";
 		const resumes = [sample, createBlankResume()];

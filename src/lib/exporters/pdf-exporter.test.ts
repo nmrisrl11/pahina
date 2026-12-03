@@ -58,7 +58,7 @@ it.each(["success", "failure", "timeout"] as const)(
 		vi.stubGlobal("document", { createElement: () => link, body: { append: vi.fn() } });
 		const create = vi.spyOn(URL, "createObjectURL").mockReturnValue("blob:resume");
 		const revoke = vi.spyOn(URL, "revokeObjectURL").mockImplementation(() => {});
-		const resume = createSampleResume();
+		const resume = createSampleResume("developer");
 		resume.experience[0].visible = false;
 		const exporting = pdfExporter.export(resume, { filename: "Resume.pdf" });
 

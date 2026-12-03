@@ -75,7 +75,7 @@ describe("resume repository", () => {
 
 	it("leaves existing data intact when an invalid or duplicate replacement fails", async () => {
 		const original = await resumeRepository.create(createBlankResume("Local"));
-		const incoming = createSampleResume();
+		const incoming = createSampleResume("developer");
 		await settingsRepository.update({ lastActiveResumeId: original.id });
 
 		await expect(
@@ -103,13 +103,25 @@ describe("workspace initialization and settings", () => {
 		expect((await settingsRepository.get()).theme).toBe("dark");
 	});
 
-	it("seeds exactly once when startup calls overlap", async () => {
+	it("seeds one sample across overlapping startup calls and keeps it on reopen", async () => {
+		const random = vi.spyOn(Math, "random").mockReturnValue(0);
 		const results = await Promise.all([seedInitialResume(), seedInitialResume()]);
 		const [sample] = await resumeRepository.list();
 
 		expect(results).toEqual([sample, undefined]);
-		expect(sample).toMatchObject({ isSample: true, title: "Sample resume" });
+		expect(sample).toMatchObject({
+			isSample: true,
+			title: "Sample resume",
+			basics: { headline: "Front-end Developer" },
+		});
 		expect((await settingsRepository.get()).lastActiveResumeId).toBe(sample.id);
+
+		random.mockReturnValue(0.99);
+		db.close();
+		await db.open();
+
+		expect(await seedInitialResume()).toBeUndefined();
+		expect(await resumeRepository.list()).toEqual([sample]);
 	});
 
 	it("keeps an intentionally empty workspace after the database reopens", async () => {

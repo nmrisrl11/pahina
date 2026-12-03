@@ -26,7 +26,7 @@ describe("ATS check", () => {
 	});
 
 	it("applies the exact summary and visible role bullet thresholds", () => {
-		const resume = createSampleResume();
+		const resume = createSampleResume("developer");
 		const role = resume.experience[0];
 		resume.summary = "word ".repeat(75);
 		role.bullets = Array.from({ length: 8 }, (_, index) => ({
@@ -52,7 +52,7 @@ describe("ATS check", () => {
 	});
 
 	it("checks visible projects and custom bullets through their section settings", () => {
-		const resume = createSampleResume();
+		const resume = createSampleResume("developer");
 		resume.sectionOrder.push(
 			{ id: "projects", type: "projects", title: "Projects", visible: true },
 			{ id: "custom", type: "custom", title: "Awards", visible: true },
@@ -95,7 +95,7 @@ describe("ATS check", () => {
 	});
 
 	it("distinguishes page overflow, standard headings, and the print template check", () => {
-		const resume = createSampleResume();
+		const resume = createSampleResume("developer");
 		const warnings = (pages?: Parameters<typeof checkAts>[1]) =>
 			checkAts(resume, pages).filter(({ severity }) => severity === "warning");
 		expect(warnings()).toEqual([]);

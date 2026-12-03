@@ -1,4 +1,10 @@
 import {
+	sampleProfileIds,
+	sampleProfiles,
+	type SampleProfile,
+	type SampleProfileId,
+} from "@/data/sample-profiles";
+import {
 	coreSectionTitles,
 	type CoreSectionType,
 	type ResumeDocument,
@@ -43,90 +49,49 @@ export function createBlankResume(title = "Untitled resume"): ResumeDocument {
 	};
 }
 
-export function createSampleResume(): ResumeDocument {
+export function createSampleResume(
+	profileId: SampleProfileId = sampleProfileIds[
+		Math.floor(Math.random() * sampleProfileIds.length)
+	],
+): ResumeDocument {
+	const profile: SampleProfile = sampleProfiles[profileId];
+	const sample = createBlankResume("Sample resume");
+
 	return {
-		...createBlankResume("Sample resume"),
+		...sample,
 		isSample: true,
 		basics: {
-			fullName: "Mara Reyes",
-			headline: "Front-end Developer",
-			location: "Quezon City, Philippines",
-			phone: "",
-			email: "mara.reyes@example.com",
-			links: [{ id: "portfolio", label: "Portfolio", url: "https://example.com", visible: true }],
+			...sample.basics,
+			...profile.basics,
+			links: profile.portfolio
+				? [{ id: "portfolio", label: "Portfolio", url: profile.portfolio, visible: true }]
+				: [],
 		},
-		summary:
-			"Front-end developer who builds accessible tools for operations teams. Experienced in React, TypeScript, and working with designers to turn complex workflows into clear, responsive interfaces.",
-		experience: [
-			{
-				id: "harborfield",
-				role: "Front-end Developer",
-				company: "Harborfield Studio",
-				employmentType: "Full-time",
-				location: "Quezon City, Philippines",
-				startDate: "Jul 2023",
-				endDate: "Present",
+		summary: profile.summary,
+		experience: profile.experience.map(({ location, bullets, ...entry }, index) => {
+			const id = `experience-${index + 1}`;
+			return {
+				...entry,
+				id,
+				location: location ?? profile.basics.location,
 				visible: true,
-				bullets: [
-					{
-						id: "inventory",
-						text: "Rebuilt an inventory dashboard in **React and TypeScript**, cutting load time from 4 seconds to 2 seconds.",
-						visible: true,
-					},
-					{
-						id: "accessibility",
-						text: "Partnered with design to add keyboard navigation and consistent focus states across eight workflows.",
-						visible: true,
-					},
-				],
-			},
-			{
-				id: "cedarline",
-				role: "Junior Web Developer",
-				company: "Cedarline Digital",
-				employmentType: "Full-time",
-				location: "Makati, Philippines",
-				startDate: "Aug 2021",
-				endDate: "Jun 2023",
-				visible: true,
-				bullets: [
-					{
-						id: "components",
-						text: "Built reusable form components for three client portals and documented common validation patterns.",
-						visible: true,
-					},
-					{
-						id: "tests",
-						text: "Added **Playwright** coverage for account setup and checkout flows.",
-						visible: true,
-					},
-				],
-			},
-		],
-		skills: [
-			{
-				id: "frontend",
-				category: "Front-end",
-				items: ["React", "TypeScript", "HTML", "CSS"],
-				visible: true,
-			},
-			{
-				id: "testing",
-				category: "Testing and Tools",
-				items: ["Vitest", "Playwright", "Git", "Vite"],
-				visible: true,
-			},
-		],
-		education: [
-			{
-				id: "degree",
-				institution: "Polytechnic University of the Philippines",
-				degree: "BS in Information Technology",
-				location: "Manila, Philippines",
-				startDate: "2017",
-				endDate: "2021",
-				visible: true,
-			},
-		],
+				bullets: bullets.map((text, bulletIndex) => ({
+					id: `${id}-bullet-${bulletIndex + 1}`,
+					text,
+					visible: true,
+				})),
+			};
+		}),
+		skills: profile.skills.map(({ category, items }, index) => ({
+			id: `skill-${index + 1}`,
+			category,
+			items: [...items],
+			visible: true,
+		})),
+		education: profile.education.map((entry, index) => ({
+			...entry,
+			id: `education-${index + 1}`,
+			visible: true,
+		})),
 	};
 }

@@ -5,21 +5,21 @@ import { ResumeSheet } from "@/features/preview/resume-sheet";
 
 describe("ResumeSheet", () => {
 	it("prints name, contact, and core headings in a single linear order", () => {
-		const html = renderToStaticMarkup(<ResumeSheet resume={createSampleResume()} />);
+		const html = renderToStaticMarkup(<ResumeSheet resume={createSampleResume("developer")} />);
 
 		expect(
 			html
 				.match(/<h[12](?: [^>]+)?>(.*?)<\/h[12]>/gu)
 				?.map((heading) => heading.replace(/<[^>]+>/gu, "")),
-		).toEqual(["Mara Reyes", "Summary", "Work Experience", "Technical Skills", "Education"]);
-		expect(html).toContain('<a href="mailto:mara.reyes@example.com">');
+		).toEqual(["Jordan Santos", "Summary", "Work Experience", "Technical Skills", "Education"]);
+		expect(html).toContain('<a href="mailto:jordan.santos@example.com">');
 		expect(html).toContain('<a href="https://example.com/">Portfolio</a>');
 		expect(html).toContain("<ul");
 		expect(html).toContain("<strong>React and TypeScript</strong>");
 	});
 
 	it("keeps the configured optional order and omits hidden and empty content", () => {
-		const resume = createSampleResume();
+		const resume = createSampleResume("developer");
 		resume.sectionOrder[0].visible = false;
 		resume.experience[0].bullets[0].visible = false;
 		resume.experience[1].visible = false;
@@ -56,7 +56,7 @@ describe("ResumeSheet", () => {
 	});
 
 	it("preserves editable text while escaping markup and ignoring unsafe links", () => {
-		const resume = createSampleResume();
+		const resume = createSampleResume("developer");
 		resume.summary = "<img onerror=example>";
 		resume.basics.links.push({
 			id: "bad",
