@@ -13,6 +13,7 @@
 	--color-card-foreground: var(--foreground);
 	--color-popover: var(--surface);
 	--color-popover-foreground: var(--foreground);
+	--color-overlay: var(--overlay);
 	--color-primary: var(--primary);
 	--color-primary-foreground: var(--primary-foreground);
 	--color-secondary: var(--surface-subtle);
@@ -40,6 +41,7 @@
 	--background: #fafafa;
 	--surface: #ffffff;
 	--surface-subtle: #f4f4f5;
+	--overlay: rgb(0 0 0 / 18%);
 	--foreground: #0a0a0a;
 	--muted-foreground: #52525b;
 	--border: #e4e4e7;
@@ -61,6 +63,7 @@
 	--background: #0a0a0a;
 	--surface: #111113;
 	--surface-subtle: #141416;
+	--overlay: rgb(0 0 0 / 28%);
 	--foreground: #fafafa;
 	--muted-foreground: #a1a1aa;
 	--border: #27272a;
