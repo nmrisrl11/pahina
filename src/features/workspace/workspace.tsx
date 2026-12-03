@@ -1,0 +1,317 @@
+import { CircleAlertIcon, FilePlus2Icon, InfoIcon, UploadIcon, XIcon } from "lucide-react";
+import { lazy, Suspense, useCallback, useEffect, useRef, useState } from "react";
+import { useStore } from "zustand";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import { Button } from "@/components/ui/button";
+import {
+	Empty,
+	EmptyContent,
+	EmptyDescription,
+	EmptyHeader,
+	EmptyMedia,
+	EmptyTitle,
+} from "@/components/ui/empty";
+import { TooltipProvider } from "@/components/ui/tooltip";
+import { exportActiveResume, printActiveResume } from "@/features/workspace/workspace-commands";
+import { WorkspacePanes } from "@/features/workspace/workspace-panes";
+import { WorkspaceToolbar } from "@/features/workspace/workspace-toolbar";
+import { useKeyboardShortcuts } from "@/hooks/use-keyboard-shortcuts";
+import { useTheme } from "@/hooks/use-theme";
+import { ResumeSaveConflictError } from "@/db/repositories/resume-repository";
+import { editorStore } from "@/stores/editor-store";
+import { uiStore } from "@/stores/ui-store";
+
+const WorkspaceDialogs = lazy(() => import("@/features/workspace/workspace-dialogs"));
+let bootPromise: Promise<void> | undefined;
+
+function startWorkspace() {
+	bootPromise ??= Promise.all([
+		editorStore.getState().initialize(),
+		uiStore.getState().loadPreferences(),
+	])
+		.then(() => undefined)
+		.catch((error: unknown) => {
+			bootPromise = undefined;
+			throw error;
+		});
+	return bootPromise;
+}
+
+function SampleBanner({ onError }: { onError: (error: unknown) => void }) {
+	const isSample = useStore(editorStore, (state) => state.metadata?.isSample);
+	const dismissed = useStore(uiStore, (state) => state.hasDismissedSampleBanner);
+	if (!isSample || dismissed) return null;
+
+	return (
+		<Alert
+			className="flex items-start gap-2.5 rounded-none border-x-0 border-t-0 bg-surface-subtle px-4 sm:px-6"
+			role="note"
+			data-print-hide="true"
+		>
+			<InfoIcon className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
+			<AlertDescription className="flex-1">
+				You&apos;re viewing a sample resume. Edit freely or start a blank page — everything stays on
+				your device.
+			</AlertDescription>
+			<Button
+				variant="ghost"
+				size="icon-sm"
+				className="-my-1 shrink-0"
+				aria-label="Dismiss sample notice"
+				onClick={() => {
+					void uiStore.getState().dismissSampleBanner().catch(onError);
+				}}
+			>
+				<XIcon />
+			</Button>
+		</Alert>
+	);
+}
+
+function SaveError({ onError }: { onError: (error: unknown) => void }) {
+	const error = useStore(editorStore, (state) => state.saveError);
+	if (!error) return null;
+
+	return (
+		<Alert
+			variant="destructive"
+			className="rounded-none border-x-0 px-4 sm:px-6"
+			data-print-hide="true"
+		>
+			<CircleAlertIcon />
+			<AlertTitle>Changes are unsaved</AlertTitle>
+			<AlertDescription className="flex flex-wrap items-center gap-2">
+				<span>{error.message}</span>
+				{!(error instanceof ResumeSaveConflictError) && (
+					<Button
+						variant="outline"
+						size="sm"
+						onClick={() => {
+							void editorStore.getState().flush().catch(onError);
+						}}
+					>
+						Retry save
+					</Button>
+				)}
+				<Button
+					variant="outline"
+					size="sm"
+					onClick={() => {
+						try {
+							exportActiveResume();
+						} catch (cause) {
+							onError(cause);
+						}
+					}}
+				>
+					Export draft
+				</Button>
+			</AlertDescription>
+		</Alert>
+	);
+}
+
+function EmptyWorkspace({
+	onError,
+	onImport,
+}: {
+	onError: (error: unknown) => void;
+	onImport: () => void;
+}) {
+	const busy = useStore(editorStore, (state) => state.isTransitioning);
+	return (
+		<Empty className="mx-auto max-w-lg flex-1" data-print-hide="true">
+			<EmptyHeader>
+				<EmptyMedia variant="icon">
+					<FilePlus2Icon />
+				</EmptyMedia>
+				<EmptyTitle>No pages yet</EmptyTitle>
+				<EmptyDescription>Start from a clean sheet or import a JSON backup.</EmptyDescription>
+			</EmptyHeader>
+			<EmptyContent className="flex-row flex-wrap justify-center">
+				<Button
+					disabled={busy}
+					onClick={() => {
+						void editorStore.getState().createResume().catch(onError);
+					}}
+				>
+					New blank
+				</Button>
+				<Button id="empty-workspace-import" variant="outline" disabled={busy} onClick={onImport}>
+					<UploadIcon data-icon="inline-start" />
+					Import JSON
+				</Button>
+			</EmptyContent>
+		</Empty>
+	);
+}
+
+export default function Workspace() {
+	const [attempt, setAttempt] = useState(0);
+	const [boot, setBoot] = useState<"loading" | "ready" | "error">("loading");
+	const [notice, setNotice] = useState<{ message: string; error: boolean }>();
+	const resumeId = useStore(editorStore, (state) => state.metadata?.id);
+	const theme = useStore(uiStore, (state) => state.theme);
+	const dialog = useStore(uiStore, (state) => {
+		const overlay = state.overlay;
+		return overlay?.type === "rename" || overlay?.type === "delete" || overlay?.type === "import"
+			? overlay
+			: null;
+	});
+	const focusReturn = useRef<string>(undefined);
+	useTheme(theme);
+
+	useEffect(() => {
+		let mounted = true;
+		void startWorkspace().then(
+			() => {
+				if (mounted) setBoot("ready");
+			},
+			() => {
+				if (mounted) setBoot("error");
+			},
+		);
+		return () => {
+			mounted = false;
+		};
+	}, [attempt]);
+
+	useEffect(() => {
+		const flushOnHide = () => {
+			const editor = editorStore.getState();
+			if (document.visibilityState === "hidden" && editor.saveStatus === "saving") {
+				void editor.flush().catch(() => {
+					// The editor store surfaces the error if the user returns to the workspace.
+				});
+			}
+		};
+
+		document.addEventListener("visibilitychange", flushOnHide);
+		return () => document.removeEventListener("visibilitychange", flushOnHide);
+	}, []);
+
+	const onError = useCallback((cause: unknown) => {
+		setNotice({
+			error: true,
+			message: cause instanceof Error ? cause.message : "The operation failed. Try again.",
+		});
+	}, []);
+	const openDialog = useCallback(
+		(type: "rename" | "delete" | "import", triggerId: string, id?: string) => {
+			focusReturn.current = triggerId;
+			const { setOverlay } = uiStore.getState();
+			if (type === "import") setOverlay({ type });
+			else if (id) setOverlay({ type, resumeId: id });
+		},
+		[],
+	);
+	const closeDialog = useCallback(() => uiStore.getState().setOverlay(null), []);
+	const restoreFocus = useCallback((event: Event) => {
+		event.preventDefault();
+		const target = focusReturn.current && document.getElementById(focusReturn.current);
+		if (target instanceof HTMLButtonElement && !target.disabled) target.focus();
+		else document.getElementById("resume-switcher")?.focus();
+	}, []);
+	const print = useCallback(() => {
+		void printActiveResume().catch(onError);
+	}, [onError]);
+	useKeyboardShortcuts({ print, ready: boot === "ready" });
+
+	if (boot !== "ready") {
+		return (
+			<main className="grid min-h-dvh place-items-center px-4" data-print-hide="true">
+				{boot === "error" ? (
+					<Alert variant="destructive" className="max-w-md">
+						<CircleAlertIcon />
+						<AlertTitle>Could not open local storage</AlertTitle>
+						<AlertDescription>
+							<Button
+								variant="outline"
+								size="sm"
+								onClick={() => {
+									setBoot("loading");
+									setAttempt((value) => value + 1);
+								}}
+							>
+								Try again
+							</Button>
+						</AlertDescription>
+					</Alert>
+				) : (
+					<p role="status" className="text-sm text-muted-foreground">
+						Opening local resumes…
+					</p>
+				)}
+			</main>
+		);
+	}
+
+	return (
+		<TooltipProvider delayDuration={400}>
+			<div className="workspace-shell flex min-h-dvh flex-col lg:h-dvh">
+				<WorkspaceToolbar
+					onError={onError}
+					openDialog={openDialog}
+					print={print}
+					canPrint={false}
+				/>
+				<SampleBanner onError={onError} />
+				<SaveError onError={onError} />
+				{notice && (
+					<Alert
+						role={notice.error ? "alert" : "status"}
+						variant={notice.error ? "destructive" : "default"}
+						className="flex items-center gap-3 rounded-none border-x-0 px-4 sm:px-6"
+						data-print-hide="true"
+					>
+						<AlertDescription className="flex-1">{notice.message}</AlertDescription>
+						<Button
+							variant="ghost"
+							size="icon-sm"
+							aria-label="Dismiss message"
+							onClick={() => setNotice(undefined)}
+						>
+							<XIcon />
+						</Button>
+					</Alert>
+				)}
+				<main className="flex min-h-0 flex-1 flex-col">
+					{resumeId ? (
+						<WorkspacePanes
+							onError={onError}
+							onRename={() => openDialog("rename", "editor-rename", resumeId)}
+						/>
+					) : (
+						<EmptyWorkspace
+							onError={onError}
+							onImport={() => openDialog("import", "empty-workspace-import")}
+						/>
+					)}
+				</main>
+				<footer
+					className="workspace-footer border-t bg-surface px-4 py-2.5 text-xs text-muted-foreground sm:px-6"
+					data-print-hide="true"
+				>
+					Local-first · Your data never leaves this browser.
+				</footer>
+			</div>
+			{dialog && (
+				<Suspense fallback={null}>
+					<WorkspaceDialogs
+						kind={dialog.type}
+						id={"resumeId" in dialog ? dialog.resumeId : undefined}
+						title={editorStore.getState().draft?.title ?? ""}
+						onClose={closeDialog}
+						restoreFocus={restoreFocus}
+						onImported={(count) =>
+							setNotice({
+								error: false,
+								message: `${count} ${count === 1 ? "resume" : "resumes"} imported.`,
+							})
+						}
+					/>
+				</Suspense>
+			)}
+		</TooltipProvider>
+	);
+}

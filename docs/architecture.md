@@ -49,6 +49,7 @@ pahina/
 │   │   ├── tokens.css             # Monochrome light/dark CSS variables + @theme
 │   │   ├── base.css               # Global base element defaults
 │   │   ├── scrollbars.css         # Minimal cross-browser scrollbars
+│   │   ├── workspace.css          # Workspace safe areas, paper surface, and reduced motion
 │   │   └── print.css              # Isolated @page + @media print rules
 │   ├── db/
 │   │   ├── db.ts                  # PahinaDatabase (Dexie class + versioned stores)
@@ -77,6 +78,9 @@ pahina/
 │   │   └── sample-resume.ts       # Realistic sample resume for first-time visitors
 │   ├── components/
 │   │   └── ui/                    # shadcn/ui primitives
+│   ├── hooks/
+│   │   ├── use-keyboard-shortcuts.ts
+│   │   └── use-theme.ts
 │   └── features/
 │       ├── workspace/             # Top bar, resume switcher, split-pane layout
 │       ├── editor/                # Section accordions, DnD lists, visibility toggles

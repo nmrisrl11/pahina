@@ -30,7 +30,7 @@
 | :---- | :---------------------------------------------------- | :------- |
 | **1** | Domain Schemas, Sample Data & Local Persistence       | Complete |
 | **2** | Editor State, Undo/Redo, ATS Checker & Exporters      | Complete |
-| **3** | shadcn/ui Primitives, Workspace Shell & Settings      | Pending  |
+| **3** | shadcn/ui Primitives, Workspace Shell & Settings      | Complete |
 | **4** | Live Paper Preview & ATS-Safe `ResumeSheet`           | Pending  |
 | **5** | Structured Editor, Drag-and-Drop & ATS Health Panel   | Pending  |
 | **6** | Performance, Anti-FOUC, SEO, Caching & Release Polish | Pending  |
@@ -154,7 +154,7 @@
 4. **Responsive Split-Pane & Shortcuts:**
    - Desktop (`>= 1024px`): Left editor (`44–48%`) + Right live preview (`52–56%`).
    - Tablet/Mobile (`< 1024px`): Segmented `Edit` | `Preview` switcher in the top bar.
-   - Global keyboard shortcuts: `Ctrl+Z` / `Cmd+Z` (undo), `Ctrl+Shift+Z` / `Ctrl+Y` (redo), `Ctrl+P` / `Cmd+P` (routes through `printExporter` for clean PDF filename).
+   - Global keyboard shortcuts support undo and redo while preserving text input undo. The print shortcut and button use `printExporter` once the resume sheet is mounted in Phase 4.
 
 ### Exit Criteria
 
