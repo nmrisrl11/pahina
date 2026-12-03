@@ -26,14 +26,14 @@
 
 ## Phase Status
 
-| Phase | Scope                                                 | Status           |
-| :---- | :---------------------------------------------------- | :--------------- |
-| **1** | Domain Schemas, Sample Data & Local Persistence       | Complete         |
-| **2** | Editor State, Undo/Redo, ATS Checker & Exporters      | Complete         |
-| **3** | shadcn/ui Primitives, Workspace Shell & Settings      | Complete         |
-| **4** | Live Paper Preview & ATS-Safe `ResumeSheet`           | Complete         |
-| **5** | Structured Editor, Drag-and-Drop & ATS Health Panel   | Complete         |
-| **6** | Performance, Anti-FOUC, SEO, Caching & Release Polish | Preview verified |
+| Phase | Scope                                                 | Status              |
+| :---- | :---------------------------------------------------- | :------------------ |
+| **1** | Domain Schemas, Sample Data & Local Persistence       | Complete            |
+| **2** | Editor State, Undo/Redo, ATS Checker & Exporters      | Complete            |
+| **3** | shadcn/ui Primitives, Workspace Shell & Settings      | Complete            |
+| **4** | Live Paper Preview & ATS-Safe `ResumeSheet`           | Complete            |
+| **5** | Structured Editor, Drag-and-Drop & ATS Health Panel   | Complete            |
+| **6** | Performance, Anti-FOUC, SEO, Caching & Release Polish | Production deployed |
 
 ---
 
@@ -255,7 +255,7 @@
 1. **Zero FOUC & Document Metadata (`index.html`):**
    - Inline tiny pre-paint script in `<head>` to apply `.dark` from lightweight `localStorage` theme mirror before first paint (synced with Dexie `settingsRepository`).
    - Complete icon links (`favicon.svg`, `favicon.ico`, `favicon-16x16.png`, `favicon-32x32.png`, `apple-touch-icon.png`, `site.webmanifest`).
-   - Full SEO & social metadata: title (`Pahina — Your career, cleanly typeset.`), description, keywords, canonical URL (`https://pahina-app.vercel.app/`), OpenGraph, and Twitter Card tags.
+   - Static SEO metadata includes the title, description, canonical URL, social cards, and Google Search Console verification tag.
 2. **SEO & Web Manifest Files (`public/`):**
    - `site.webmanifest` pointing to `icons/icon-192.png`, `icons/icon-512.png`, and `icons/icon-maskable-512.png`.
    - `robots.txt`, `sitemap.xml`, and `llms.txt` tailored to `https://pahina-app.vercel.app/`.
@@ -273,6 +273,6 @@
 - The workspace was exercised in Chromium and WebKit at desktop, tablet, and phone widths. The checks covered first paint, keyboard reordering, saved edits, backup restore, and exports.
 - Chromium produced 54 native print PDFs to verify the paper, margin, density, and typography combinations. Separate fixtures covered tagged direct PDFs and long, mixed-script resumes.
 - The [protected Vercel preview](https://pahina-28u1g8niu-nmrisrl.vercel.app/) built with Node.js 24 and `npm ci`. The hosted checks covered the sample resume, PDF download, metadata, cache headers, and missing paths.
-- The local production preview transferred about 416 kB on the cold first visit. The first direct PDF export fetched about 4.3 MB of additional assets. The browser produced the resume file locally.
+- The first production audit measured about 425 kB on a cold desktop visit and 3.81 MB for the first direct PDF export. Warm visits reused the assets and revalidated the HTML. The browser produced the resume file locally.
 - Direct PDF preserved Vietnamese and Chinese text in both PDF readers used during testing. One reader inserted spaces around Vietnamese characters in the browser-print PDF.
-- Production promotion and a physical phone smoke test are still open.
+- GitHub Actions deployed the production site. The physical phone smoke test remains open.
