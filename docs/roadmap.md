@@ -24,12 +24,13 @@ Inspired by the proven local-first patterns in **Sulok** and **DayBook**:
 
 - Implement a second `ResumeExporter` adapter (`src/lib/exporters/pdfcn-exporter.ts`) using **`pdfcn.dev`** (`@pdfcn/forme` or `@pdfcn/takumi` Rust/WASM engine) if 1-click direct `.pdf` download (bypassing the browser Print dialog) is desired.
 - **Validation gate before enabling:** Exported PDF must pass the same OCR & ATS checks as the v1.0 `@media print` engine (100% linear text extraction, clean `h1` word spacing, clickable hyperlinks, and exact A4/Letter pagination).
+- Verify exact Unicode text extraction, including names with accented characters and body text with mixed scripts. The browser-side Forme probe extracted accented Latin text. Its standard fonts lacked Chinese glyphs, and page breaks differed from the print preview.
 
 ---
 
 ## Phase 4 — Quality-of-Life & Job-Hunting Tools
 
-- **Markdown / Plain-Text Export:** 1-click copy as clean plain text or Markdown (useful for pasting into job portals like JobStreet, LinkedIn, or plain-text application forms).
+- **Markdown Export:** Export visible content with headings, bullets, and links for editing in Markdown tools. Word and plain-text downloads are available in the Export menu.
 - **Job Description Keyword Matcher (Local-Only):** Paste a job description locally in the browser and highlight which keywords already appear in your visible resume vs. which ones are missing (pure client-side tokenization, zero external API calls).
 - **Cover Letter Sheet:** Companion single-page cover letter sharing the exact same header, typography preset, and ink tokens as the active resume.
 - **Snapshot History:** Named point-in-time snapshots inside Dexie (e.g., `"Before 2026 Q4 refresh"`) with visual diffing.

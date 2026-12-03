@@ -1,7 +1,15 @@
 import { Fragment, memo, type ReactNode } from "react";
 import { InlineRichText } from "@/features/preview/inline-rich-text";
-import { getResumeLinkHref } from "@/lib/resume-link";
-import { stripInlineBold } from "@/lib/resume-text";
+import {
+	documentCustom,
+	documentEducation,
+	documentExperience,
+	documentHeader,
+	documentProjects,
+	documentSkills,
+	type DocumentEntry,
+	type DocumentLink,
+} from "@/lib/resume-document";
 import type {
 	BulletItem,
 	CustomEntryItem,
@@ -12,54 +20,24 @@ import type {
 	SkillGroupItem,
 } from "@/schemas/resume-schema";
 
-function joinDetails(details: (string | undefined)[], separator = " · ") {
-	return details
-		.map((detail) => detail?.trim())
-		.filter(Boolean)
-		.join(separator);
-}
-
-function ResumeLink({ href, label }: { href: string; label?: string }) {
-	return (
-		<a href={href}>
-			{label?.trim() || href.replace(/^(?:https:\/\/|mailto:)/iu, "").replace(/\/$/u, "")}
-		</a>
-	);
+function ResumeLink({ href, text }: DocumentLink) {
+	return <a href={href}>{text}</a>;
 }
 
 export const SheetHeader = memo(function SheetHeader({ basics }: { basics: ResumeBasics }) {
-	const { fullName, headline, email, phone, location } = basics;
-	const links = basics.links.flatMap((link) => {
-		const href = link.visible ? getResumeLinkHref(link.url) : undefined;
-		return href ? [{ ...link, href }] : [];
-	});
-	const contact: { key: string; label: ReactNode }[] = [];
-
-	if (location.trim()) contact.push({ key: "location", label: location.trim() });
-	if (phone.trim()) contact.push({ key: "phone", label: phone.trim() });
-	if (email.trim()) {
-		const href = getResumeLinkHref(`mailto:${email.trim()}`);
-		contact.push({
-			key: "email",
-			label: href ? <ResumeLink href={href} label={email} /> : email.trim(),
-		});
-	}
-	for (const { id, href, label } of links) {
-		contact.push({ key: `link-${id}`, label: <ResumeLink href={href} label={label} /> });
-	}
-
-	if (!fullName.trim() && !headline.trim() && contact.length === 0) return null;
+	const { name, headline, contact } = documentHeader(basics);
+	if (!name && !headline && contact.length === 0) return null;
 
 	return (
 		<header className="resume-entry resume-header" data-resume-block="entry">
-			{fullName.trim() && <h1>{fullName.trim()}</h1>}
-			{headline.trim() && <p className="resume-headline">{headline.trim()}</p>}
+			{name && <h1>{name}</h1>}
+			{headline && <p className="resume-headline">{headline}</p>}
 			{contact.length > 0 && (
 				<p className="resume-contact">
-					{contact.map(({ key, label }, index) => (
+					{contact.map(({ key, text, href }, index) => (
 						<Fragment key={key}>
 							{index > 0 && <span> · </span>}
-							{label}
+							{href ? <ResumeLink href={href} text={text} /> : text}
 						</Fragment>
 					))}
 				</p>
@@ -93,13 +71,7 @@ export const SheetSummary = memo(function SheetSummary({
 	) : null;
 });
 
-function visibleBullets(bullets: BulletItem[]) {
-	return bullets.filter(({ visible, text }) => visible && stripInlineBold(text).trim());
-}
-
 function BulletList({ bullets }: { bullets: BulletItem[] }) {
-	if (!bullets.length) return null;
-
 	return (
 		<ul className="resume-bullets">
 			{bullets.map(({ id, text }) => (
@@ -111,21 +83,24 @@ function BulletList({ bullets }: { bullets: BulletItem[] }) {
 	);
 }
 
-function Entry({
-	title,
-	details,
-	children,
-}: {
-	title: ReactNode;
-	details?: string;
-	children?: ReactNode;
-}) {
+function EntrySection({ title, entries }: { title: string; entries: DocumentEntry[] }) {
+	if (!entries.length) return null;
 	return (
-		<div className="resume-entry" data-resume-block="entry">
-			{title && <h3>{title}</h3>}
-			{details && <p className="resume-details">{details}</p>}
-			{children}
-		</div>
+		<SheetSection title={title}>
+			{entries.map(({ id, heading, details, link, body, bullets }) => (
+				<div key={id} className="resume-entry" data-resume-block="entry">
+					{(heading || link) && <h3>{heading || (link && <ResumeLink {...link} />)}</h3>}
+					{details && <p className="resume-details">{details}</p>}
+					{heading && link && (
+						<p className="resume-details">
+							<ResumeLink {...link} />
+						</p>
+					)}
+					{body && <p className="resume-copy">{body}</p>}
+					{bullets && bullets.length > 0 && <BulletList bullets={bullets} />}
+				</div>
+			))}
+		</SheetSection>
 	);
 }
 
@@ -136,28 +111,7 @@ export const SheetExperience = memo(function SheetExperience({
 	title: string;
 	items: ExperienceItem[];
 }) {
-	const entries = items.flatMap((item) => {
-		if (!item.visible) return [];
-		const heading = joinDetails([item.role, item.company]);
-		const details = joinDetails([
-			item.employmentType,
-			item.location,
-			joinDetails([item.startDate, item.endDate], " – "),
-		]);
-		const bullets = visibleBullets(item.bullets);
-		return heading || details || bullets.length ? [{ id: item.id, heading, details, bullets }] : [];
-	});
-	if (!entries.length) return null;
-
-	return (
-		<SheetSection title={title}>
-			{entries.map(({ id, heading, details, bullets }) => (
-				<Entry key={id} title={heading} details={details}>
-					<BulletList bullets={bullets} />
-				</Entry>
-			))}
-		</SheetSection>
-	);
+	return <EntrySection title={title} entries={documentExperience(items)} />;
 });
 
 export const SheetSkills = memo(function SheetSkills({
@@ -167,25 +121,19 @@ export const SheetSkills = memo(function SheetSkills({
 	title: string;
 	items: SkillGroupItem[];
 }) {
-	const entries = items.flatMap((item) => {
-		if (!item.visible) return [];
-		const category = item.category.trim();
-		const skills = joinDetails(item.items, ", ");
-		return category || skills ? [{ id: item.id, category, skills }] : [];
-	});
-	if (!entries.length) return null;
-
+	const groups = documentSkills(items);
+	if (!groups.length) return null;
 	return (
 		<SheetSection title={title}>
-			{entries.map(({ id, category, skills }) => (
+			{groups.map(({ id, category, items }) => (
 				<p className="resume-entry resume-skills" data-resume-block="entry" key={id}>
 					{category && (
 						<strong>
 							{category}
-							{skills ? ": " : ""}
+							{items ? ": " : ""}
 						</strong>
 					)}
-					{skills}
+					{items}
 				</p>
 			))}
 		</SheetSection>
@@ -199,27 +147,7 @@ export const SheetEducation = memo(function SheetEducation({
 	title: string;
 	items: EducationItem[];
 }) {
-	const entries = items.flatMap((item) => {
-		if (!item.visible) return [];
-		const heading = joinDetails([item.degree, item.institution]);
-		const details = joinDetails([
-			item.location,
-			joinDetails([item.startDate, item.endDate], " – "),
-		]);
-		const notes = item.notes?.trim();
-		return heading || details || notes ? [{ id: item.id, heading, details, notes }] : [];
-	});
-	if (!entries.length) return null;
-
-	return (
-		<SheetSection title={title}>
-			{entries.map(({ id, heading, details, notes }) => (
-				<Entry key={id} title={heading} details={details}>
-					{notes && <p className="resume-copy">{notes}</p>}
-				</Entry>
-			))}
-		</SheetSection>
-	);
+	return <EntrySection title={title} entries={documentEducation(items)} />;
 });
 
 export const SheetProjects = memo(function SheetProjects({
@@ -229,33 +157,7 @@ export const SheetProjects = memo(function SheetProjects({
 	title: string;
 	items: ProjectItem[];
 }) {
-	const entries = items.flatMap((item) => {
-		if (!item.visible) return [];
-		const href = item.url && getResumeLinkHref(item.url);
-		const name = item.name.trim();
-		const summary = item.summary.trim();
-		const bullets = visibleBullets(item.highlights);
-		return name || href || summary || bullets.length
-			? [{ id: item.id, name, href, label: item.urlLabel, summary, bullets }]
-			: [];
-	});
-	if (!entries.length) return null;
-
-	return (
-		<SheetSection title={title}>
-			{entries.map(({ id, name, href, label, summary, bullets }) => (
-				<Entry key={id} title={name || (href ? <ResumeLink href={href} label={label} /> : null)}>
-					{name && href && (
-						<p className="resume-details">
-							<ResumeLink href={href} label={label} />
-						</p>
-					)}
-					{summary && <p className="resume-copy">{summary}</p>}
-					<BulletList bullets={bullets} />
-				</Entry>
-			))}
-		</SheetSection>
-	);
+	return <EntrySection title={title} entries={documentProjects(items)} />;
 });
 
 export const SheetCustom = memo(function SheetCustom({
@@ -265,22 +167,5 @@ export const SheetCustom = memo(function SheetCustom({
 	title: string;
 	items: CustomEntryItem[];
 }) {
-	const entries = items.flatMap((item) => {
-		if (!item.visible) return [];
-		const heading = item.title.trim();
-		const details = joinDetails([item.subtitle, item.date]);
-		const bullets = visibleBullets(item.bullets);
-		return heading || details || bullets.length ? [{ id: item.id, heading, details, bullets }] : [];
-	});
-	if (!entries.length) return null;
-
-	return (
-		<SheetSection title={title}>
-			{entries.map(({ id, heading, details, bullets }) => (
-				<Entry key={id} title={heading} details={details}>
-					<BulletList bullets={bullets} />
-				</Entry>
-			))}
-		</SheetSection>
-	);
+	return <EntrySection title={title} entries={documentCustom(items)} />;
 });

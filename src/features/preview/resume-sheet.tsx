@@ -8,28 +8,15 @@ import {
 	SheetSkills,
 	SheetSummary,
 } from "@/features/preview/sheet-sections";
-import {
-	coreSectionTitles,
-	isCoreSectionType,
-	type ResumeContent,
-	type ResumeSectionConfig,
-} from "@/schemas/resume-schema";
+import { documentSectionTitle } from "@/lib/resume-document";
+import type { ResumeContent, ResumeSectionConfig } from "@/schemas/resume-schema";
 
 export type ResumeSheetContent = Omit<ResumeContent, "title">;
-
-const optionalTitles = {
-	projects: "Projects",
-	certifications: "Certifications",
-	languages: "Languages",
-	custom: "Additional Information",
-};
 
 function renderSection(section: ResumeSectionConfig, resume: ResumeSheetContent) {
 	if (!section.visible) return null;
 	const { id, type } = section;
-	const title =
-		section.title.trim() ||
-		(isCoreSectionType(type) ? coreSectionTitles[type] : optionalTitles[type]);
+	const title = documentSectionTitle(section);
 
 	switch (type) {
 		case "summary":

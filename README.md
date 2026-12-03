@@ -21,7 +21,7 @@ _Pahina_ (pa-HI-na) means “page” in Filipino. The name reflects the app’s 
 | Live paper preview         | Choose A4 or Letter, a typography preset, density, and margins. Review the result at Fit, 75%, or 100% zoom.                                                                              |
 | ATS Health Checker         | Review missing contact information, invalid links, nonstandard headings, long summaries and bullets, and estimated page overflow. Findings can take you to the relevant field or preview. |
 | Local autosave and history | Save drafts in IndexedDB and undo or redo edits in the active resume.                                                                                                                     |
-| Export and backup          | Save the active resume as a PDF through the browser’s print dialog. Download JSON for one resume or the whole workspace and import an existing backup.                                    |
+| Export and backup          | Download the visible resume as editable Word or plain text. Save a PDF through the browser’s print dialog. Export or restore JSON backups from the Backup menu.                           |
 | Responsive workspace       | Edit beside the preview on desktop and switch between Edit and Preview on smaller screens. The workspace supports light, dark, and system themes.                                         |
 
 ## Use Pahina
@@ -29,7 +29,7 @@ _Pahina_ (pa-HI-na) means “page” in Filipino. The name reflects the app’s 
 1. Open Pahina and use the **Resume Switcher** to choose the sample, start a **New blank** resume, or **Duplicate & tailor** an existing one.
 2. Fill in your sections. Use the eye controls to hide details you want to keep for another application.
 3. Open **Layout** to adjust paper size, typography, density, and margins. Check **ATS** for actionable feedback before exporting.
-4. Select **Export PDF**, review the browser’s print preview, then choose **Save as PDF**. The in-app page count is an estimate. The browser determines the final pagination.
+4. Open **Export** and choose **Word (.docx)** or **Plain text (.txt)** to edit a copy outside Pahina. Choose **Print / save as PDF** to review the browser’s preview and save a PDF. The in-app page count is an estimate. The renderer determines the final pagination.
 5. Use **Backup → Export JSON** for the active resume or **Backup → Export all** for every resume in the workspace.
 
 ### Keyboard shortcuts
@@ -78,15 +78,15 @@ Open [localhost:5173](http://localhost:5173) or the address printed by Vite. The
 
 ## Tech stack
 
-| Layer                      | Technology                                                                              |
-| -------------------------- | --------------------------------------------------------------------------------------- |
-| Application and build      | React 19, TypeScript, Vite 8                                                            |
-| UI and styling             | Tailwind CSS v4, shadcn/ui, Radix UI, Lucide, and self-hosted Fontsource variable fonts |
-| Editing and history        | Zustand and zundo                                                                       |
-| Persistence and validation | IndexedDB through Dexie v4, with Zod v4 schemas                                         |
-| Reordering                 | dnd-kit pointer and keyboard sensors                                                    |
-| PDF output                 | Browser printing with `@page` and `@media print`                                        |
-| Development tools          | Vitest, fake-indexeddb, Oxlint, Oxfmt, Tailwind Lint, and Lefthook                      |
+| Layer                      | Technology                                                                                              |
+| -------------------------- | ------------------------------------------------------------------------------------------------------- |
+| Application and build      | React 19, TypeScript, Vite 8                                                                            |
+| UI and styling             | Tailwind CSS v4, shadcn/ui, Radix UI, Lucide, and self-hosted Fontsource variable fonts                 |
+| Editing and history        | Zustand and zundo                                                                                       |
+| Persistence and validation | IndexedDB through Dexie v4, with Zod v4 schemas                                                         |
+| Reordering                 | dnd-kit pointer and keyboard sensors                                                                    |
+| Document export            | Browser printing with `@page` and `@media print`, native Word documents with docx, and UTF-8 plain text |
+| Development tools          | Vitest, fake-indexeddb, Oxlint, Oxfmt, Tailwind Lint, and Lefthook                                      |
 
 The editor updates a Zustand draft for immediate feedback and saves through repository modules to IndexedDB. The live preview and PDF share a semantic, single-column resume sheet with standard headings, real list items, and links.
 

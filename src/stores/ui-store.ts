@@ -13,7 +13,7 @@ export type EditorFocusTarget = {
 	selectText?: boolean;
 };
 type WorkspaceOverlay =
-	| { type: "resume-switcher" | "layout" | "backup" | "ats" | "theme" }
+	| { type: "resume-switcher" | "layout" | "backup" | "export" | "ats" | "theme" }
 	| { type: "import" }
 	| { type: "delete"; resumeId: string };
 

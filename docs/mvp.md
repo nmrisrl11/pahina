@@ -15,7 +15,7 @@
   - `Layout` popover with paper silhouettes for `A4` and `Letter`, type samples, line spacing, and margin guides
   - `Backup` menu (`Export JSON`, `Export All`, `Import JSON`)
   - Theme toggle (`Light` / `Dark` for app UI only)
-  - Primary CTA: **`Export PDF`**
+  - `Export` menu for browser PDF printing, editable Word documents, and UTF-8 plain text
 
 ### Split-Pane Workspace
 
@@ -61,7 +61,7 @@ A pure, deterministic checklist (zero AI/API calls) that runs live against the v
 | :------------------------ | :------------------------------------------------------------------------------------------------------- |
 | `Ctrl+Z` / `Cmd+Z`        | Undo last resume edit (when not overriding native input undo unexpectedly, or via `zundo` state history) |
 | `Ctrl+Shift+Z` / `Ctrl+Y` | Redo                                                                                                     |
-| `Ctrl+P` / `Cmd+P`        | Triggers clean `Export PDF` flow (sets document title for clean filename, prints sheet only)             |
+| `Ctrl+P` / `Cmd+P`        | Prints the resume sheet with a suggested PDF filename                                                    |
 
 ---
 
@@ -82,5 +82,5 @@ A pure, deterministic checklist (zero AI/API calls) that runs live against the v
 2. User can duplicate the resume, toggle specific roles/bullets/skills off, reorder items via drag-and-drop, and undo/redo edits seamlessly.
 3. Reloading the browser restores all resumes and active settings from Dexie with zero data loss.
 4. Exporting JSON produces a clean, Zod-valid `.json` file; importing it on a fresh browser session restores the exact resume(s).
-5. Clicking **Export PDF** produces a clean, 100% ATS-linear, selectable-text PDF with clickable hyperlinks, clean `h1` spacing, and zero editor chrome leaked into the printout.
+5. **Export → Print / save as PDF** prints the resume sheet with selectable text and clickable hyperlinks in single-column reading order. Word and plain-text exports follow the same visible section order.
 6. `oxlint --deny-warnings`, `oxfmt --check`, `tsc -b`, and `vitest run` all pass cleanly.

@@ -18,7 +18,7 @@ export function sanitizeExportStem(input: string): string {
 
 export function resumeExportFilename(
 	resume: Pick<ResumeContent, "basics" | "title">,
-	extension: "pdf" | "json",
+	extension: "pdf" | "json" | "docx" | "txt",
 ): string {
 	const name = sanitizeExportStem(resume.basics.fullName);
 	const namePrefix = Array.from(name)

@@ -10,7 +10,6 @@ import {
 	FileTextIcon,
 	PencilIcon,
 	PlusIcon,
-	PrinterIcon,
 	Redo2Icon,
 	Trash2Icon,
 	Undo2Icon,
@@ -35,6 +34,7 @@ import { resumeRepository } from "@/db/repositories/resume-repository";
 import { AtsPanel } from "@/features/ats-panel/ats-panel";
 import { LayoutControls } from "@/features/settings/layout-controls";
 import { ThemeMenu } from "@/features/settings/theme-menu";
+import { ExportMenu } from "@/features/workspace/export-menu";
 import { exportActiveResume, exportWorkspace } from "@/features/workspace/workspace-commands";
 import { editorStore } from "@/stores/editor-store";
 import { uiStore } from "@/stores/ui-store";
@@ -321,15 +321,7 @@ export const WorkspaceToolbar = memo(function WorkspaceToolbar({
 					<LayoutControls disabled={busy} />
 					<BackupMenu disabled={busy} onError={onError} openDialog={openDialog} />
 					<ThemeMenu onError={onError} />
-					<Button
-						size="sm"
-						disabled={busy || !canPrint}
-						onClick={print}
-						className="ml-auto disabled:bg-muted disabled:text-muted-foreground disabled:opacity-100"
-					>
-						<PrinterIcon data-icon="inline-start" />
-						Export PDF
-					</Button>
+					<ExportMenu disabled={busy} canPrint={canPrint} print={print} onError={onError} />
 				</div>
 			</div>
 		</header>

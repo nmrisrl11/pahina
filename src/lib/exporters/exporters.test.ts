@@ -1,3 +1,5 @@
+import { createRequire } from "node:module";
+import { Packer } from "docx";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { createBlankResume, createSampleResume } from "@/data/sample-resume";
 import {
@@ -6,6 +8,8 @@ import {
 	serializeJsonBackup,
 } from "@/lib/exporters/json-exporter";
 import { printExporter } from "@/lib/exporters/print-exporter";
+import { serializeResumeText } from "@/lib/exporters/text-exporter";
+import { createWordDocument } from "@/lib/exporters/word-exporter";
 import { resumeExportFilename, workspaceBackupFilename } from "@/lib/filename";
 
 afterEach(() => {
@@ -18,6 +22,8 @@ it("uses the candidate's name order and produces filesystem-safe backup and resu
 	const resume = createSampleResume();
 	resume.basics.fullName = "  Mara / Reyes: Dela Cruz  ";
 	expect(resumeExportFilename(resume, "pdf")).toBe("Mara Reyes Dela Cruz - Resume.pdf");
+	expect(resumeExportFilename(resume, "docx")).toBe("Mara Reyes Dela Cruz - Resume.docx");
+	expect(resumeExportFilename(resume, "txt")).toBe("Mara Reyes Dela Cruz - Resume.txt");
 	expect(resumeExportFilename({ ...createBlankResume("CON"), title: "CON" }, "json")).toBe(
 		"_CON.json",
 	);
@@ -27,6 +33,79 @@ it("uses the candidate's name order and produces filesystem-safe backup and resu
 	expect(workspaceBackupFilename(new Date("2026-12-03T12:00:00Z"))).toBe(
 		"Pahina Backup - 2026-12-03.json",
 	);
+});
+
+describe("plain-text exporter", () => {
+	it("preserves visible section order and link destinations and strips bullet markup", () => {
+		const resume = createSampleResume();
+		resume.basics.fullName = "Léa María Nguyễn";
+		resume.basics.links.push({
+			id: "hidden",
+			label: "Hidden link",
+			url: "https://example.com/hidden",
+			visible: false,
+		});
+		resume.basics.links.push({
+			id: "invalid",
+			label: "Invalid link",
+			url: "http://example.com/invalid",
+			visible: true,
+		});
+		resume.experience[0].bullets[1].visible = false;
+		resume.experience[1].visible = false;
+		resume.sectionOrder[2].visible = false;
+		resume.sectionOrder.push({ id: "projects", type: "projects", title: "", visible: true });
+		resume.projects.push({
+			id: "portfolio",
+			name: "",
+			url: "https://example.com/new",
+			summary: "",
+			highlights: [],
+			visible: true,
+		});
+		const text = serializeResumeText(resume);
+		expect(text.startsWith("Léa María Nguyễn\n")).toBe(true);
+		expect(text).toContain("Portfolio (https://example.com/)");
+		expect(text).toContain("- Rebuilt an inventory dashboard in React and TypeScript");
+		expect(text).toMatch(
+			/Summary[\s\S]+Work Experience[\s\S]+Education[\s\S]+Projects\nexample.com\/new \(https:\/\/example.com\/new\)/u,
+		);
+		for (const hidden of [
+			"Hidden link",
+			"Invalid link",
+			"Partnered with design",
+			"Junior Web Developer",
+			"Technical Skills",
+			"**",
+		]) {
+			expect(text).not.toContain(hidden);
+		}
+		expect(serializeResumeText(createBlankResume())).toBe("");
+	});
+});
+
+describe("Word exporter", () => {
+	it("writes native Word headings, bullets, and links without hidden entries", async () => {
+		const resume = createSampleResume();
+		resume.basics.fullName = "Léa María Nguyễn";
+		resume.appearance.paperSize = "letter";
+		resume.summary = "Accessibility in Hà Nội and 中文.";
+		resume.experience[0].bullets[1].visible = false;
+		resume.experience[1].visible = false;
+		const require = createRequire(import.meta.url);
+		const zip = createRequire(require.resolve("docx"))("jszip") as typeof import("jszip");
+		const archive = await zip.loadAsync(await Packer.toArrayBuffer(createWordDocument(resume)));
+		const document = await archive.file("word/document.xml")?.async("string");
+		const links = await archive.file("word/_rels/document.xml.rels")?.async("string");
+		expect(document).toContain("Léa María Nguyễn");
+		expect(document).toContain("Accessibility in Hà Nội and 中文.");
+		expect(document).toContain('w:val="Heading1"');
+		expect(document).toContain("<w:numPr>");
+		expect(document).toContain('w:w="12240"');
+		expect(document).not.toContain("Partnered with design");
+		expect(document).not.toContain("Junior Web Developer");
+		expect(links).toContain('Target="https://example.com/"');
+	});
 });
 
 describe("JSON exporter", () => {
