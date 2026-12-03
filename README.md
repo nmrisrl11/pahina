@@ -16,7 +16,7 @@ _Pahina_ (pa-HI-na) means “page” in Filipino. The name reflects the app’s 
 | Feature                    | What you can do                                                                                                                                                                           |
 | -------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Structured editing         | Edit contact information, a summary, work experience, skills, and education. Add projects, certifications, languages, or a custom section.                                                |
-| Resume variants            | Start from the labeled sample or a blank resume. Duplicate a resume for a job application, rename it inline, and switch between saved versions.                                           |
+| Library                    | Find resumes by last edit, start a blank resume, and rename, duplicate, or delete saved resumes.                                                                                          |
 | Tailoring controls         | Hide individual entries or bullets and reorder items with a mouse, touch, or keyboard. The app also offers Move up and Move down menu actions.                                            |
 | Live paper preview         | Choose A4 or Letter, a typography preset, density, and margins. Review the result at Fit, 75%, or 100% zoom.                                                                              |
 | ATS Health Checker         | Review missing contact information, invalid links, nonstandard headings, long summaries and bullets, and estimated page overflow. Findings can take you to the relevant field or preview. |
@@ -26,13 +26,13 @@ _Pahina_ (pa-HI-na) means “page” in Filipino. The name reflects the app’s 
 
 ## Use Pahina
 
-On your first visit, Pahina picks an editable sample at random from five fictional resumes across different fields and career stages. Your workspace keeps that sample and any edits between visits. When the workspace is empty, choose **New blank** or **Try a sample**.
+On your first visit, Pahina opens an editable sample in the resume editor. It picks at random from five fictional resumes across different fields and career stages. Your workspace keeps that sample and any edits between visits. When the workspace is empty, choose **New blank** or **Try a sample**.
 
-1. Open [Pahina](https://pahina-app.vercel.app/) and use the **Resume Switcher** to choose the sample, start a **New blank** resume, or **Duplicate & tailor** an existing one.
+1. Open [Pahina](https://pahina-app.vercel.app/) and try editing the sample. Use **Library** in the editor to return to `/`. Later visits to the homepage open the Library, where resumes are sorted by last edit. Start a **New blank** resume or use a row menu to rename, duplicate, or delete a resume.
 2. Fill in your sections. Use the eye controls to hide details you want to keep for another application.
 3. Open **Layout** to adjust paper size, typography, density, and margins. Check **ATS** for actionable feedback before exporting.
 4. Open **Export → Download PDF** to save a PDF directly. Choose **Print / save as PDF** to use the browser’s print layout or if the download reports unsupported text. The in-app page count is an estimate. Choose **Word (.docx)** or **Plain text (.txt)** to edit a copy outside Pahina.
-5. Use **Backup → Export JSON** for the active resume or **Backup → Export all** for every resume in the workspace.
+5. Use **Backup → Export JSON** in the editor for the active resume or **Backup → Export all** for every resume in the workspace.
 
 ### Keyboard shortcuts
 
@@ -77,8 +77,11 @@ Open [localhost:5173](http://localhost:5173) or the address printed by Vite. The
 | `npm run format:check` | Check formatting with Oxfmt                      |
 | `npm run typecheck`    | Run TypeScript project checks                    |
 | `npm run test`         | Run the Vitest suite                             |
+| `npm run test:browser` | Build and run the Chromium browser tests         |
 | `npm run build`        | Type-check and build the static app into `dist/` |
 | `npm run preview`      | Serve the production build locally               |
+
+To set up the browser tests, run `npx playwright install chromium` once, then run `npm run test:browser`.
 
 Inside a Git checkout, `npm ci` installs the Lefthook hooks through the `prepare` script. Pre-commit checks staged files. Pre-push runs type checking and tests in parallel. If you change the editor or print styles, also check that the exported PDF preserves readable text, clickable links, and the intended section order.
 

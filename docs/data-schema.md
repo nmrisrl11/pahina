@@ -161,7 +161,7 @@ Settings store the theme, active resume ID, preview zoom, sample banner dismissa
 ### Repository Contract (`src/db/repositories/resume-repository.ts`)
 
 - `list()` — returns all resumes sorted by `updatedAt DESC`
-- `listSummaries()` returns only IDs and titles, sorted by most recently updated first for the workspace switcher.
+- `listSummaries()` returns IDs, titles, edit timestamps, and sample flags. The library and workspace switcher use the summaries in most-recently-edited order.
 - `getById(id)` — returns single `ResumeDocument | undefined`
 - `getMostRecent()` reads the latest resume directly from the timestamp index.
 - `create(input)` — validates via Zod, assigns UUID + timestamps, inserts

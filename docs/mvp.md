@@ -6,9 +6,15 @@
 
 ## 1. Core Workspace UX
 
+### Library
+
+- On the first visit to `/`, Pahina opens a labeled, editable sample in the editor. On later visits to `/`, the **Library** lists titles, last edit dates, and the sample label, with the most recently edited resume first.
+- Use **New blank** or a row’s **Rename**, **Duplicate & tailor**, and **Delete** actions. **Backup** imports JSON and exports the library. Imports made here stay in the library so the user can pick a resume.
+- Open a resume at `/#/resume/<id>`. The editor’s **Library** link returns to `/` after pending edits save. If saving fails, the editor offers recovery actions.
+
 ### Top Utility Bar (`data-print-hide="true"`)
 
-- **Left:** Pahina brand mark + **Resume Switcher** dropdown (list all local resumes, `New blank`, `Duplicate & tailor`, `Rename`, `Delete`) + quiet `Saved locally` status.
+- **Left:** **Library** link, **Resume Switcher** dropdown (list all local resumes, `New blank`, `Duplicate & tailor`, `Rename`, `Delete`) and a quiet `Saved locally` status.
 - **Center/Right:**
   - `Undo` / `Redo` icon buttons (with `Ctrl+Z` / `Ctrl+Y` tooltips)
   - `ATS Check` pill showing live status count (e.g., `ATS · All clear` or `ATS · 2 notes`)
@@ -76,7 +82,7 @@ A pure, deterministic checklist (zero AI/API calls) that runs live against the v
 
 ## 5. v1.0 Acceptance Criteria
 
-1. First-time user opens Pahina -> sees a realistic sample resume with live A4 preview and zero login walls.
+1. First-time user opens Pahina and can edit a labeled sample with a live A4 preview. **Library** returns them to `/`.
 2. User can duplicate the resume, toggle specific roles/bullets/skills off, reorder items via drag-and-drop, and undo/redo edits seamlessly.
 3. Reloading the browser restores all resumes and active settings from Dexie with zero data loss.
 4. Exporting JSON produces a clean, Zod-valid `.json` file; importing it on a fresh browser session restores the exact resume(s).

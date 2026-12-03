@@ -137,8 +137,9 @@
 ### Target Files
 
 - `src/components/ui/*` (via `npx shadcn@latest add ...`)
-- `src/features/workspace/*` (Top utility bar, resume switcher, sample banner, split-pane layout, empty state)
-- `src/features/settings/*` (Layout popover, backup menu, theme toggle)
+- `src/features/library/*` (Saved resume summaries, row actions, and Library navigation)
+- `src/features/workspace/*` (Top utility bar, resume switcher, backup menu, sample banner, split-pane layout, empty state)
+- `src/features/settings/*` (Layout popover, theme menu)
 - `src/hooks/use-theme.ts`, `src/hooks/use-keyboard-shortcuts.ts`
 - `src/App.tsx`
 
@@ -147,7 +148,7 @@
 1. **shadcn/ui Primitives:**
    - Add only the primitives actually used (e.g., `button`, `input`, `textarea`, `label`, `dialog`, `dropdown-menu`, `popover`, `tabs`, `tooltip`, `separator`, `badge`, `collapsible`). Keep components strictly aligned with the neutral monochrome tokens in `src/styles/tokens.css`.
 2. **Top Utility Bar (`data-print-hide="true"`):**
-   - Left: Pahina brand mark + Resume Switcher dropdown (`New blank`, `Duplicate & tailor`, `Rename`, `Delete`) + quiet `Saved locally` status indicator.
+   - Left: **Library** link, Resume Switcher dropdown (`New blank`, `Duplicate & tailor`, `Rename`, `Delete`), and a quiet `Saved locally` status indicator.
    - Center/Right: `Undo` / `Redo` icon buttons with shortcut tooltips, `ATS Check` status pill, `Layout` popover (`A4`/`Letter`, 3 font presets, 3 densities, 3 margins), `Backup` menu (`Export JSON`, `Export All`, `Import JSON`), App UI Theme toggle (`Light`/`Dark`/`System`), and primary **`Export`** menu.
 3. **Sample Data Banner & Privacy Footer:**
    - Dismissible sample banner using exact brand copy from `docs/brand.md`.
@@ -159,7 +160,7 @@
 
 ### Exit Criteria
 
-- Workspace boots from Dexie (seeding sample resume on first load), persists theme and active resume across reloads, and handles switching/duplicating/renaming/deleting cleanly.
+- The first visit opens an editable sample from Dexie. Later homepage visits open the Library at `/`. A bookmarked resume opens by ID in the same browser. Theme and saved resume data persist across reloads.
 - All Lucide icons use the `*Icon` suffix, WCAG AA contrast is preserved, and no editor chrome appears in `@media print`.
 
 ---

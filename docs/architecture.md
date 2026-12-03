@@ -11,6 +11,7 @@ Aligned with the established local-first stack used across **Sulok** and **DayBo
 | Layer                    | Technology                                                                                                                                       | Role                                                                      |
 | :----------------------- | :----------------------------------------------------------------------------------------------------------------------------------------------- | :------------------------------------------------------------------------ |
 | **Core**                 | React 19, TypeScript, Vite                                                                                                                       | Pure client-side SPA (no SSR/server runtime overhead)                     |
+| **Routing**              | React Router Data Mode                                                                                                                           | Library and editor routes, pending-save protection, and route recovery    |
 | **Styling & UI**         | Tailwind CSS v4 (`@tailwindcss/vite`), shadcn/ui (Radix primitives), `lucide-react`                                                              | Neutral monochrome workspace UI + accessible dialogs/popovers/tabs        |
 | **Fonts**                | `@fontsource-variable/newsreader`, `@fontsource-variable/inter`, `@fontsource-variable/jetbrains-mono`, `@fontsource-variable/plus-jakarta-sans` | Self-hosted variable fonts, loaded before native printing                 |
 | **State + History**      | Zustand + `zundo`                                                                                                                                | Active resume editing store with instant `Ctrl+Z` / `Ctrl+Y` undo/redo    |
@@ -18,7 +19,7 @@ Aligned with the established local-first stack used across **Sulok** and **DayBo
 | **Validation**           | Zod v4                                                                                                                                           | Schema validation for resumes, forms, JSON import/export, and migrations  |
 | **Drag & Drop**          | `@dnd-kit/core`, `@dnd-kit/sortable`, `@dnd-kit/utilities`                                                                                       | Accessible reordering of sections, roles, bullets, and skill groups       |
 | **PDF Export**           | Native `@media print` + `@page` (`window.print()`) and Forme in a Web Worker                                                                     | Selectable text, linear reading order, and links in both PDF workflows    |
-| **Lint / Format / Test** | OXC (`oxlint`, `oxfmt`), Vitest, Lefthook                                                                                                        | Fast zero-bloat quality gates                                             |
+| **Lint / Format / Test** | OXC (`oxlint`, `oxfmt`), Vitest, Playwright, Lefthook                                                                                            | Code checks, browser regressions, and Git hooks                           |
 | **Deployment**           | Vercel (`pahina-app.vercel.app`)                                                                                                                 | Static SPA hosting with immutable build assets and revalidated entry HTML |
 
 ---
@@ -88,11 +89,14 @@ pahina/
 │   │   ├── use-keyboard-shortcuts.ts
 │   │   └── use-theme.ts
 │   └── features/
-│       ├── workspace/             # Top bar, resume switcher, split-pane layout
+│       ├── library/               # Saved resume list and Library navigation
+│       ├── workspace/             # Routes, editor toolbar, dialogs, and recovery states
 │       ├── editor/                # Section accordions, DnD lists, visibility toggles
 │       ├── preview/               # Scaled A4/Letter desk + isolated ResumeSheet
 │       ├── ats-panel/             # Live ATS Health Checker and editor navigation
 │       └── settings/              # Sheet typography/margin/density controls + theme toggle
+├── tests/browser/               # Chromium tests against the production build
+├── playwright.config.ts
 └── vitest.config.ts
 ```
 
@@ -158,7 +162,9 @@ If startup is still pending after 160 ms, the page shows the animated Pahina spl
 
 ### Build and browser caching
 
-Vite groups React and shared workspace dependencies into two vendor chunks. Exporters and workspace dialogs load on demand. Tailwind scans the application source so documentation changes do not add utility CSS. Vercel revalidates the HTML entry point, caches content-hashed assets and versioned PDF font subsets for one year, and uses shorter lifetimes for icons and public metadata. GitHub Actions caches npm downloads by lockfile and uses `npm ci` for installs. The build job caches the generated TrueType fonts by lockfile, preparation script, and license inputs.
+React Router Data Mode renders the Library at `/` and loads the editor on demand at `/#/resume/<id>`. The Library reads resume summaries through the repository. The editor route opens the full document and uses a route blocker to flush pending edits before navigating away. Returning to the Library uses client-side navigation and removes the root fragment from the current history entry. Resume IDs in the fragment stay in the browser, so the routes use the existing static HTML entry point.
+
+Vite groups React, shared workspace dependencies, and editor drag-and-drop separately. On the first visit to `/`, the workspace loader opens the newly seeded sample and loads the editor. Returning visitors who open the library load the editor and drag-and-drop code when they open a resume. Workspace dialogs and document exporters load on demand. Tailwind scans the application source so documentation changes do not add utility CSS. Vercel revalidates the HTML entry point, caches content-hashed assets and versioned PDF font subsets for one year, and uses shorter lifetimes for icons and public metadata. GitHub Actions caches npm downloads by lockfile and uses `npm ci` for installs. The build job caches the generated TrueType fonts by lockfile, preparation script, and license inputs.
 
 Vite builds the standalone `404.html` alongside `index.html`. Both pages reference content-hashed stylesheets under `/assets/`. Vercel serves the custom 404 for unmatched page requests. The 404 renders with JavaScript disabled.
 
