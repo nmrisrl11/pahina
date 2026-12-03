@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+		<meta name="theme-color" content="#fafafa" />
+		<title>Pahina UI audit</title>
+		<style>
+			[data-audit-toggle] {
+				position: fixed;
+				z-index: 60;
+				inset: auto auto calc(0.5rem + env(safe-area-inset-bottom)) 50%;
+				width: max-content;
+				max-width: calc(100% - 1rem);
+				translate: -50% 0;
+				padding: 0.2rem;
+				border: 1px solid #a1a1aa;
+				border-radius: 0.5rem;
+				background: #e4e4e7;
+				color: #18181b;
+				font:
+					0.75rem/1.3 system-ui,
+					sans-serif;
+			}
+			[data-audit-toggle] a {
+				display: inline-block;
+				padding: 0.4rem;
+				border-radius: 0.35rem;
+			}
+			[data-audit-toggle] a[aria-current="true"] {
+				background: white;
+			}
+			body:has([role="dialog"], [role="alertdialog"], [role="menu"]) [data-audit-toggle] {
+				display: none;
+			}
+		</style>
+	</head>
+	<body>
+		<div id="root"><p role="status">Loading audit data…</p></div>
+		<nav aria-label="UI audit data" data-audit-toggle data-print-hide="true">
+			<a href="?data=demo">Demo data</a>
+			<a href="?data=worst">Worst case</a>
+			<a href="?data=empty">Empty</a>
+			<a href="?data=one">One</a>
+			<a href="?data=many">1,284 rows</a>
+		</nav>
+		<script type="module" src="/src/dev/ui-audit.ts"></script>
+	</body>
+</html>

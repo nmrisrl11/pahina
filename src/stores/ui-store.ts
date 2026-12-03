@@ -14,6 +14,7 @@ function initialTheme(): WorkspaceTheme {
 
 function mirrorTheme(theme: WorkspaceTheme) {
 	if (typeof window === "undefined") return;
+	if (import.meta.env.DEV && globalThis.location?.pathname === "/dev/ui-audit.html") return;
 	try {
 		// Keep this key in sync with the first-paint script in index.html.
 		window.localStorage.setItem("pahina:theme:v1", theme);
