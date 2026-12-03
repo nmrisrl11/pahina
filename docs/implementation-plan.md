@@ -280,3 +280,4 @@
 - The first production audit measured about 425 kB on a cold desktop visit and 3.81 MB for the first direct PDF export. Warm visits reused the assets and revalidated the HTML. The browser produced the resume file locally.
 - Direct PDF preserved Vietnamese and Chinese text in both PDF readers used during testing. One reader inserted spaces around Vietnamese characters in the browser-print PDF.
 - GitHub Actions deployed the production site. The physical phone smoke test remains open.
+- The v1 closeout checks the Library and job keyword matcher on a physical phone, then runs `break-ui` as the final UI pass. Verify saved edits, backup restore, and representative exports before calling v1 complete.

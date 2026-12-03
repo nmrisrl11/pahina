@@ -9,6 +9,7 @@
 ### Library
 
 - On the first visit to `/`, Pahina opens a labeled, editable sample in the editor. On later visits to `/`, the **Library** lists titles, last edit dates, and the sample label, with the most recently edited resume first.
+- **Search resumes** filters by title. Switch between **Last edited** and **Title A–Z**. The Library keeps the current search and sort when you open a resume and return in the same tab.
 - Use **New blank** or a row’s **Rename**, **Duplicate & tailor**, and **Delete** actions. **Backup** imports JSON and exports the library. Imports made here stay in the library so the user can pick a resume.
 - Open a resume at `/#/resume/<id>`. The editor’s **Library** link returns to `/` after pending edits save. If saving fails, the editor offers recovery actions.
 
@@ -58,6 +59,11 @@ A pure, deterministic checklist (zero AI/API calls) that runs live against the v
 | **Estimated page overflow**                | Warning       | Estimated rendered sheet exceeds 2 pages (or barely spills 1–2 lines onto a new page)                   |
 | **Standard headings check**                | Pass / Info   | Confirms standard ATS headings (`Summary`, `Work Experience`, `Technical Skills`, `Education`) are used |
 | **Linear reading order & selectable text** | Pass (Always) | The template uses selectable text and places visible content in single-column reading order             |
+
+### Job Keywords
+
+- From **ATS Check**, choose **Match job keywords** and paste a job description. The matcher lists terms found in visible resume content and terms that are missing.
+- It skips common filler words and URLs, compares whole terms case-insensitively, and keeps common technical punctuation. It shows up to 30 terms by frequency. The pasted text lives in the current editor’s memory.
 
 ---
 

@@ -119,6 +119,8 @@ Zustand `editor-store` (wrapped with `zundo` temporal middleware)
 - Typing into controlled inputs or dragging bullets directly against IndexedDB causes cursor jumps and makes undo/redo painful.
 - **Zustand + `zundo`** updates the draft synchronously and tracks undo and redo. **Dexie** persists the resume list and variants across reloads.
 - Switching resumes flushes pending changes, loads the selection from `resumeRepository`, and clears the undo history. Autosave checks the last saved snapshot before writing. A conflicting write or deletion leaves the draft in memory for recovery.
+- The Library filters and sorts resume summaries on the client. Its search and sort live in the UI store for the current page session.
+- The job keyword matcher uses the visible document structure shared by the preview and exporters. Pasted job text lives in the editor component for the active resume, outside IndexedDB and backup data.
 
 ---
 

@@ -31,6 +31,6 @@ Inspired by the proven local-first patterns in **Sulok** and **DayBook**:
 ## Phase 4 — Quality-of-Life & Job-Hunting Tools
 
 - **Markdown Export:** Export visible content with headings, bullets, and links for editing in Markdown tools. Word and plain-text downloads are available in the Export menu.
-- **Job Description Keyword Matcher (Local-Only):** Paste a job description locally in the browser and highlight which keywords already appear in your visible resume vs. which ones are missing (pure client-side tokenization, zero external API calls).
+- **Job description keyword matcher (implemented in v1):** Compare a pasted job description with visible resume content from **ATS Check**. The comparison runs locally in the browser.
 - **Cover Letter Sheet:** Companion single-page cover letter sharing the exact same header, typography preset, and ink tokens as the active resume.
 - **Snapshot History:** Named point-in-time snapshots inside Dexie (e.g., `"Before 2026 Q4 refresh"`) with visual diffing.

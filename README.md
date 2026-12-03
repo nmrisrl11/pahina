@@ -16,10 +16,11 @@ _Pahina_ (pa-HI-na) means “page” in Filipino. The name reflects the app’s 
 | Feature                    | What you can do                                                                                                                                                                           |
 | -------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Structured editing         | Edit contact information, a summary, work experience, skills, and education. Add projects, certifications, languages, or a custom section.                                                |
-| Library                    | Find resumes by last edit, start a blank resume, and rename, duplicate, or delete saved resumes.                                                                                          |
+| Library                    | Search resume titles, sort by last edit or title, and rename, duplicate, or delete saved resumes.                                                                                         |
 | Tailoring controls         | Hide individual entries or bullets and reorder items with a mouse, touch, or keyboard. The app also offers Move up and Move down menu actions.                                            |
 | Live paper preview         | Choose A4 or Letter, a typography preset, density, and margins. Review the result at Fit, 75%, or 100% zoom.                                                                              |
 | ATS Health Checker         | Review missing contact information, invalid links, nonstandard headings, long summaries and bullets, and estimated page overflow. Findings can take you to the relevant field or preview. |
+| Job keyword matching       | Compare a pasted job description with the visible content in your resume. Review terms that appear and terms that are missing.                                                            |
 | Local autosave and history | Save drafts in IndexedDB and undo or redo edits in the active resume.                                                                                                                     |
 | Export and backup          | Download PDF, Word, or plain text, or print from the Export menu. Save and restore JSON backups from the Backup menu.                                                                     |
 | Responsive workspace       | Edit beside the preview on desktop and switch between Edit and Preview on smaller screens. The workspace supports light, dark, and system themes.                                         |
@@ -28,9 +29,9 @@ _Pahina_ (pa-HI-na) means “page” in Filipino. The name reflects the app’s 
 
 On your first visit, Pahina opens an editable sample in the resume editor. It picks at random from five fictional resumes across different fields and career stages. Your workspace keeps that sample and any edits between visits. When the workspace is empty, choose **New blank** or **Try a sample**.
 
-1. Open [Pahina](https://pahina-app.vercel.app/) and try editing the sample. Use **Library** in the editor to return to `/`. Later visits to the homepage open the Library, where resumes are sorted by last edit. Start a **New blank** resume or use a row menu to rename, duplicate, or delete a resume.
+1. Open [Pahina](https://pahina-app.vercel.app/) and try editing the sample. Use **Library** in the editor to return to `/`. On later homepage visits, use **Search resumes** to find a title or switch from **Last edited** to **Title A–Z**. Start a **New blank** resume or use a row menu to rename, duplicate, or delete a resume.
 2. Fill in your sections. Use the eye controls to hide details you want to keep for another application.
-3. Open **Layout** to adjust paper size, typography, density, and margins. Check **ATS** for actionable feedback before exporting.
+3. Open **Layout** to adjust paper size, typography, density, and margins. Check **ATS** for feedback before exporting. Choose **Match job keywords** within ATS to compare a job description with your resume.
 4. Open **Export → Download PDF** to save a PDF directly. Choose **Print / save as PDF** to use the browser’s print layout or if the download reports unsupported text. The in-app page count is an estimate. Choose **Word (.docx)** or **Plain text (.txt)** to edit a copy outside Pahina.
 5. Use **Backup → Export JSON** in the editor for the active resume or **Backup → Export all** for every resume in the workspace.
 
@@ -52,6 +53,8 @@ Pahina has no account, server-side resume storage, or resume telemetry. Saved da
 **Backup → Import JSON** validates the file before changing the workspace. **Merge resumes** adds imported resumes alongside existing ones, including a copy when IDs match. **Replace workspace** replaces the stored resumes after confirmation. JSON backups contain the full resume data, including hidden content. Keep them somewhere you trust.
 
 Document exports are generated in the browser. The first use of an exporter can fetch its code or fonts from the app’s host. Resume content stays on the device.
+
+The matcher keeps the pasted job description in memory while you work on the active resume. It clears when you switch resumes, leave the editor, or reload the page.
 
 If the editor stops unexpectedly, choose **Restart editor** to return to your workspace. **Export draft** is available when there are unsaved edits to recover.
 
