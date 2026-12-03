@@ -1,13 +1,15 @@
 import { useLiveQuery } from "dexie-react-hooks";
 import {
+	ArrowDownUpIcon,
 	CopyIcon,
 	EllipsisIcon,
 	FileTextIcon,
 	PencilIcon,
 	PlusIcon,
+	SearchIcon,
 	Trash2Icon,
 } from "lucide-react";
-import { useEffect, useLayoutEffect, useRef } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef } from "react";
 import { Link, useLocation, useNavigate, useOutletContext } from "react-router";
 import { useStore } from "zustand";
 import { Button } from "@/components/ui/button";
@@ -16,9 +18,14 @@ import {
 	DropdownMenuContent,
 	DropdownMenuGroup,
 	DropdownMenuItem,
+	DropdownMenuRadioGroup,
+	DropdownMenuRadioItem,
 	DropdownMenuSeparator,
 	DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { Empty, EmptyContent, EmptyHeader, EmptyTitle } from "@/components/ui/empty";
+import { Field, FieldLabel } from "@/components/ui/field";
+import { Input } from "@/components/ui/input";
 import { resumeRepository, type ResumeSummary } from "@/db/repositories/resume-repository";
 import { ThemeMenu } from "@/features/settings/theme-menu";
 import { BackupMenu, WorkspaceBrand } from "@/features/workspace/workspace-controls";
@@ -32,6 +39,12 @@ import { editorStore } from "@/stores/editor-store";
 import { uiStore } from "@/stores/ui-store";
 
 const editedDate = new Intl.DateTimeFormat(undefined, { dateStyle: "medium" });
+const titleOrder = new Intl.Collator(undefined, { sensitivity: "base", numeric: true });
+const searchId = "library-search";
+
+function searchableTitle(value: string) {
+	return value.normalize("NFC").toLowerCase();
+}
 
 type RowProps = Pick<WorkspaceContext, "openDialog"> & {
 	resume: ResumeSummary;
@@ -101,7 +114,9 @@ function ResumeRow({ resume, busy, fallbackId, openDialog, onDuplicate }: RowPro
 				>
 					<DropdownMenuGroup>
 						<DropdownMenuItem
-							onSelect={() => openDialog({ type: "rename", resumeId: id, title, triggerId })}
+							onSelect={() =>
+								openDialog({ type: "rename", resumeId: id, title, triggerId, fallbackId: searchId })
+							}
 						>
 							<PencilIcon /> Rename
 						</DropdownMenuItem>
@@ -129,6 +144,21 @@ function ResumeRow({ resume, busy, fallbackId, openDialog, onDuplicate }: RowPro
 export function ResumeLibrary() {
 	const resumes = useLiveQuery(() => resumeRepository.listSummaries());
 	const busy = useStore(editorStore, (state) => state.isTransitioning);
+	const query = useStore(uiStore, (state) => state.libraryQuery);
+	const sort = useStore(uiStore, (state) => state.librarySort);
+	const searchInput = useRef<HTMLInputElement>(null);
+	const search = searchableTitle(query.trim());
+	const sortLabel = sort === "title" ? "Title A–Z" : "Last edited";
+	const ordered = useMemo(
+		() =>
+			resumes && sort === "title"
+				? [...resumes].sort((a, b) => titleOrder.compare(a.title, b.title))
+				: resumes,
+		[resumes, sort],
+	);
+	const matches = search
+		? ordered?.filter(({ title }) => searchableTitle(title).includes(search))
+		: ordered;
 	const { openDialog, onError, focusLibrary } = useOutletContext<WorkspaceContext>();
 	const { key } = useLocation();
 	const navigate = useNavigate();
@@ -205,9 +235,87 @@ export function ResumeLibrary() {
 					/>
 				)}
 				{Boolean(resumes?.length) && (
+					<div className="flex min-w-0 items-center gap-2">
+						<Field className="min-w-0 flex-1 sm:max-w-xs">
+							<FieldLabel htmlFor={searchId} className="sr-only">
+								Search resumes
+							</FieldLabel>
+							<div className="relative">
+								<SearchIcon
+									aria-hidden="true"
+									className="pointer-events-none absolute inset-s-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
+								/>
+								<Input
+									id={searchId}
+									ref={searchInput}
+									type="search"
+									placeholder="Search resumes"
+									autoComplete="off"
+									className="ps-9 pointer-coarse:min-h-11"
+									value={query}
+									onChange={(event) => uiStore.getState().setLibraryQuery(event.target.value)}
+								/>
+							</div>
+						</Field>
+						<DropdownMenu>
+							<DropdownMenuTrigger asChild>
+								<Button
+									type="button"
+									variant="outline"
+									className="pointer-coarse:min-h-11"
+									aria-label={`Sort resumes, ${sortLabel}`}
+								>
+									<ArrowDownUpIcon data-icon="inline-start" />
+									{sortLabel}
+								</Button>
+							</DropdownMenuTrigger>
+							<DropdownMenuContent align="end">
+								<DropdownMenuRadioGroup value={sort}>
+									<DropdownMenuRadioItem
+										value="edited"
+										onSelect={() => uiStore.getState().setLibrarySort("edited")}
+									>
+										Last edited
+									</DropdownMenuRadioItem>
+									<DropdownMenuRadioItem
+										value="title"
+										onSelect={() => uiStore.getState().setLibrarySort("title")}
+									>
+										Title A–Z
+									</DropdownMenuRadioItem>
+								</DropdownMenuRadioGroup>
+							</DropdownMenuContent>
+						</DropdownMenu>
+					</div>
+				)}
+				{resumes && (
+					<p role="status" className="sr-only">
+						{search && `${matches?.length ?? 0} matching resumes`}
+					</p>
+				)}
+				{Boolean(resumes?.length) && matches?.length === 0 && (
+					<Empty className="border border-dashed">
+						<EmptyHeader>
+							<EmptyTitle>No matching resumes</EmptyTitle>
+						</EmptyHeader>
+						<EmptyContent>
+							<Button
+								type="button"
+								variant="outline"
+								onClick={() => {
+									uiStore.getState().setLibraryQuery("");
+									searchInput.current?.focus();
+								}}
+							>
+								Clear search
+							</Button>
+						</EmptyContent>
+					</Empty>
+				)}
+				{Boolean(matches?.length) && (
 					<ul className="divide-y border-y" aria-label="Saved resumes">
-						{resumes?.map((resume, index) => {
-							const fallback = resumes[index + 1] ?? resumes[index - 1];
+						{matches?.map((resume, index) => {
+							const fallback = matches[index + 1] ?? matches[index - 1];
 							return (
 								<ResumeRow
 									key={resume.id}

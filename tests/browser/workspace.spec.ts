@@ -70,6 +70,40 @@ test("returns from a missing resume to the canonical Library address", async ({ 
 	await expect(page).toHaveURL("/");
 });
 
+test("searches and sorts resumes without losing the Library view on return", async ({ page }) => {
+	await page.goto("/");
+	const library = page.getByRole("link", { name: "Library", exact: true });
+	const rows = page.getByRole("list", { name: "Saved resumes" }).getByRole("link");
+	await library.click();
+	await page.getByRole("button", { name: "Actions for Sample resume" }).click();
+	await page.getByRole("menuitem", { name: "Rename" }).click();
+	await page.getByRole("textbox", { name: "Resume title" }).fill("Alpha application");
+	await page.getByRole("button", { name: "Save title" }).click();
+	await expect(rows.first()).toContainText("Alpha application");
+
+	await page.getByRole("button", { name: "New blank" }).click();
+	await library.click();
+	await expect(rows.first()).toContainText("Untitled resume");
+	await page.getByRole("button", { name: "Sort resumes, Last edited" }).press("Enter");
+	await page.getByRole("menuitemradio", { name: "Title A–Z" }).press("Enter");
+	await expect(rows.first()).toContainText("Alpha application");
+
+	const search = page.getByRole("searchbox", { name: "Search resumes" });
+	await search.fill("  uNTITLED  ");
+	await expect(rows).toHaveCount(1);
+	await rows.first().click();
+	await library.click();
+	await expect(search).toHaveValue("  uNTITLED  ");
+	await expect(page.getByRole("button", { name: "Sort resumes, Title A–Z" })).toBeVisible();
+	await expect(rows).toHaveCount(1);
+
+	await search.fill("no matches here");
+	await expect(page.getByText("No matching resumes")).toBeVisible();
+	await page.getByRole("button", { name: "Clear search" }).click();
+	await expect(search).toBeFocused();
+	await expect(rows).toHaveCount(2);
+});
+
 test("keeps the editor open when Back would leave an unsaved draft", async ({ page }) => {
 	await page.addInitScript(() => {
 		let failSaves = false;

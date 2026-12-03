@@ -36,6 +36,8 @@ type WorkspaceOverlay =
 export type ResumeTitleEdit = { resumeId: string; triggerId: string };
 
 interface UiState {
+	libraryQuery: string;
+	librarySort: "edited" | "title";
 	mode: "edit" | "preview";
 	previewZoom: PreviewZoom;
 	theme: WorkspaceTheme;
@@ -44,6 +46,8 @@ interface UiState {
 	pageEstimate: AtsPageEstimate | null;
 	editorFocus: EditorFocusTarget | null;
 	resumeTitleEdit: ResumeTitleEdit | null;
+	setLibraryQuery(query: string): void;
+	setLibrarySort(sort: UiState["librarySort"]): void;
 	setMode(mode: UiState["mode"]): void;
 	setOverlay(overlay: WorkspaceOverlay | null): void;
 	setPageEstimate(estimate: AtsPageEstimate | null): void;
@@ -61,6 +65,8 @@ export function createUiStore() {
 	let zoomVersion = 0;
 	let themeVersion = 0;
 	return createStore<UiState>()((set) => ({
+		libraryQuery: "",
+		librarySort: "edited",
 		mode: "edit",
 		previewZoom: defaultAppSettings.previewZoom,
 		theme: initialTheme(),
@@ -69,6 +75,8 @@ export function createUiStore() {
 		pageEstimate: null,
 		editorFocus: null,
 		resumeTitleEdit: null,
+		setLibraryQuery: (libraryQuery) => set({ libraryQuery }),
+		setLibrarySort: (librarySort) => set({ librarySort }),
 		setMode: (mode) => set({ mode }),
 		setOverlay: (overlay) => set({ overlay }),
 		requestEditorFocus: (editorFocus) => set({ editorFocus, mode: "edit", overlay: null }),
