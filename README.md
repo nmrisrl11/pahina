@@ -1,0 +1,112 @@
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="public/brand/pahina-symbol-dark.svg" />
+  <img src="public/brand/pahina-symbol-light.svg" alt="Pahina’s folded-paper mark" width="64" height="64" />
+</picture>
+
+# Pahina
+
+**Your career, cleanly typeset.**
+
+Pahina is a local-first resume builder designed for applicant tracking systems (ATS). Write a resume in a structured editor, tailor copies for different roles, and export a clean PDF with selectable text and clickable links. Your resumes and preferences are stored in your browser’s IndexedDB, with JSON backups for moving or restoring your work.
+
+_Pahina_ (pa-HI-na) means “page” in Filipino. The name reflects the app’s focus on a single-column resume with readable typography and predictable paper dimensions.
+
+## Features
+
+| Feature                    | What you can do                                                                                                                                                                           |
+| -------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Structured editing         | Edit contact information, a summary, work experience, skills, and education. Add projects, certifications, languages, or a custom section.                                                |
+| Resume variants            | Start from the labeled sample or a blank resume. Duplicate a resume for a job application, rename it inline, and switch between saved versions.                                           |
+| Tailoring controls         | Hide individual entries or bullets and reorder items with a mouse, touch, or keyboard. The app also offers Move up and Move down menu actions.                                            |
+| Live paper preview         | Choose A4 or Letter, a typography preset, density, and margins. Review the result at Fit, 75%, or 100% zoom.                                                                              |
+| ATS Health Checker         | Review missing contact information, invalid links, nonstandard headings, long summaries and bullets, and estimated page overflow. Findings can take you to the relevant field or preview. |
+| Local autosave and history | Save drafts in IndexedDB and undo or redo edits in the active resume.                                                                                                                     |
+| Export and backup          | Save the active resume as a PDF through the browser’s print dialog. Download JSON for one resume or the whole workspace and import an existing backup.                                    |
+| Responsive workspace       | Edit beside the preview on desktop and switch between Edit and Preview on smaller screens. The workspace supports light, dark, and system themes.                                         |
+
+## Use Pahina
+
+1. Open Pahina and use the **Resume Switcher** to choose the sample, start a **New blank** resume, or **Duplicate & tailor** an existing one.
+2. Fill in your sections. Use the eye controls to hide details you want to keep for another application.
+3. Open **Layout** to adjust paper size, typography, density, and margins. Check **ATS** for actionable feedback before exporting.
+4. Select **Export PDF**, review the browser’s print preview, then choose **Save as PDF**. The in-app page count is an estimate. The browser determines the final pagination.
+5. Use **Backup → Export JSON** for the active resume or **Backup → Export all** for every resume in the workspace.
+
+### Keyboard shortcuts
+
+| Action                     | Shortcut                                                                |
+| -------------------------- | ----------------------------------------------------------------------- |
+| Undo a resume edit         | `Ctrl` / `Cmd` + `Z`                                                    |
+| Redo a resume edit         | `Ctrl` / `Cmd` + `Shift` + `Z`, or `Ctrl` + `Y`                         |
+| Open PDF export            | `Ctrl` / `Cmd` + `P`                                                    |
+| Reorder from a drag handle | `Space` to pick up, `↑` / `↓` to move, `Space` to drop, `Esc` to cancel |
+
+Text fields keep their native undo history while focused.
+
+## Privacy and backups
+
+Pahina has no account, server-side resume storage, or resume telemetry. Saved data belongs to the current browser profile and site origin. Use a JSON backup before clearing site data, moving to a different browser, or changing the app’s host or port.
+
+**Backup → Import JSON** validates the file before changing the workspace. **Merge resumes** adds imported resumes alongside existing ones, including a copy when IDs match. **Replace workspace** replaces the stored resumes after confirmation. JSON backups contain the full resume data, including hidden content. Keep them somewhere you trust.
+
+## Run locally
+
+Use Git and Node.js 24 with npm. Clone the repository and start the Vite development server.
+
+```bash
+git clone https://github.com/nmrisrl11/pahina.git
+cd pahina
+npm ci
+npm run dev
+```
+
+Open [localhost:5173](http://localhost:5173) or the address printed by Vite. The app runs locally without API keys or a database server.
+
+### Development commands
+
+| Command                | Purpose                                          |
+| ---------------------- | ------------------------------------------------ |
+| `npm run dev`          | Start the dev server with hot updates            |
+| `npm run lint:all`     | Run Oxlint and Tailwind Lint                     |
+| `npm run format:check` | Check formatting with Oxfmt                      |
+| `npm run typecheck`    | Run TypeScript project checks                    |
+| `npm run test`         | Run the Vitest suite                             |
+| `npm run build`        | Type-check and build the static app into `dist/` |
+| `npm run preview`      | Serve the production build locally               |
+
+`npm ci` installs the Lefthook Git hooks through the `prepare` script. Pre-commit checks staged files, and pre-push runs type checking and tests. If you change the editor or print styles, also check that the exported PDF preserves readable text, clickable links, and the intended section order.
+
+## Tech stack
+
+| Layer                      | Technology                                                                              |
+| -------------------------- | --------------------------------------------------------------------------------------- |
+| Application and build      | React 19, TypeScript, Vite 8                                                            |
+| UI and styling             | Tailwind CSS v4, shadcn/ui, Radix UI, Lucide, and self-hosted Fontsource variable fonts |
+| Editing and history        | Zustand and zundo                                                                       |
+| Persistence and validation | IndexedDB through Dexie v4, with Zod v4 schemas                                         |
+| Reordering                 | dnd-kit pointer and keyboard sensors                                                    |
+| PDF output                 | Browser printing with `@page` and `@media print`                                        |
+| Development tools          | Vitest, fake-indexeddb, Oxlint, Oxfmt, Tailwind Lint, and Lefthook                      |
+
+The editor updates a Zustand draft for immediate feedback and saves through repository modules to IndexedDB. The live preview and PDF share a semantic, single-column resume sheet with standard headings, real list items, and links.
+
+## Documentation
+
+| Guide                                              | What it covers                                                            |
+| -------------------------------------------------- | ------------------------------------------------------------------------- |
+| [MVP specification](docs/mvp.md)                   | Workspace behavior, ATS checks, and acceptance criteria                   |
+| [Architecture](docs/architecture.md)               | Repository structure, state and persistence flow, and exporter boundaries |
+| [Data schema](docs/data-schema.md)                 | Resume fields, persistence, and versioned JSON backups                    |
+| [Design system](docs/design-system.md)             | Colors, typography, layout presets, and ATS-safe print rules              |
+| [Brand foundation](docs/brand.md)                  | Name, slogan, voice, and visual assets                                    |
+| [Implementation plan](docs/implementation-plan.md) | Completed phases and remaining release work                               |
+| [Post-MVP roadmap](docs/roadmap.md)                | Offline installation, device sync, and future export options              |
+| [Repository instructions](AGENTS.md)               | Project conventions for contributors and coding agents                    |
+
+The core editing and export workflow is implemented. Release preparation and the planned Vercel deployment are tracked in the implementation plan.
+
+## Ownership and license
+
+Pahina is created and maintained by [Nomer Icban Israel (`nmrisrl11`)](https://github.com/nmrisrl11).
+
+The repository currently has no project-wide license file. Third-party packages and fonts carry their own license terms.
