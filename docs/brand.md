@@ -66,7 +66,8 @@ Pahina should feel:
 | Duplicate for tailoring   | `Duplicate & tailor`                                                                                   |
 | Visibility toggle tooltip | `Hide on this resume` / `Show on this resume`                                                          |
 | Sample data banner        | `You're viewing a sample resume. Edit freely or start a blank page — everything stays on your device.` |
-| Empty resume list         | `No pages yet. Try the editor with a fictional resume.`                                                |
+| Empty workspace heading   | `No pages yet`                                                                                         |
+| Empty workspace message   | `Start a resume here, or restore one from Backup.`                                                     |
 | Save status indicator     | `Saved locally`                                                                                        |
 | Privacy footer note       | `Local-first · Your data never leaves this browser.`                                                   |
 

@@ -1,21 +1,14 @@
-import { CircleAlertIcon, FilePlus2Icon, InfoIcon, UploadIcon, XIcon } from "lucide-react";
+import { CircleAlertIcon, InfoIcon, XIcon } from "lucide-react";
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from "react";
 import { useStore } from "zustand";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
-import {
-	Empty,
-	EmptyContent,
-	EmptyDescription,
-	EmptyHeader,
-	EmptyMedia,
-	EmptyTitle,
-} from "@/components/ui/empty";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { settingsRepository } from "@/db/repositories/settings-repository";
 import { useEditorFocus } from "@/features/editor/editor-controls";
 import { exportActiveResume, printActiveResume } from "@/features/workspace/workspace-commands";
 import { WorkspacePanes } from "@/features/workspace/workspace-panes";
+import { EmptyWorkspace, WorkspaceRecovery } from "@/features/workspace/workspace-states";
 import { WorkspaceToolbar } from "@/features/workspace/workspace-toolbar";
 import { useKeyboardShortcuts } from "@/hooks/use-keyboard-shortcuts";
 import { useTheme } from "@/hooks/use-theme";
@@ -114,52 +107,9 @@ function SaveError({ onError }: { onError: (error: unknown) => void }) {
 	);
 }
 
-function EmptyWorkspace({
-	onCreateSample,
-	onError,
-	onImport,
-}: {
-	onCreateSample: () => void;
-	onError: (error: unknown) => void;
-	onImport: () => void;
-}) {
-	const busy = useStore(editorStore, (state) => state.isTransitioning);
-	return (
-		<Empty className="mx-auto max-w-lg flex-1" data-print-hide="true">
-			<EmptyHeader>
-				<EmptyMedia variant="icon">
-					<FilePlus2Icon />
-				</EmptyMedia>
-				<EmptyTitle role="heading" aria-level={2}>
-					No pages yet
-				</EmptyTitle>
-				<EmptyDescription>Try the editor with a fictional resume.</EmptyDescription>
-			</EmptyHeader>
-			<EmptyContent className="flex-row flex-wrap justify-center">
-				<Button type="button" disabled={busy} onClick={onCreateSample}>
-					Create sample resume
-				</Button>
-				<Button
-					variant="outline"
-					disabled={busy}
-					onClick={() => {
-						void editorStore.getState().createResume().catch(onError);
-					}}
-				>
-					New blank
-				</Button>
-				<Button id="empty-workspace-import" variant="outline" disabled={busy} onClick={onImport}>
-					<UploadIcon data-icon="inline-start" />
-					Import JSON
-				</Button>
-			</EmptyContent>
-		</Empty>
-	);
-}
-
-export default function Workspace() {
+export default function Workspace({ focusOnReady = false }: { focusOnReady?: boolean }) {
 	const [attempt, setAttempt] = useState(0);
-	const [boot, setBoot] = useState<"loading" | "ready" | "error">("loading");
+	const [boot, setBoot] = useState<"loading" | "ready" | "error" | "retrying">("loading");
 	const [notice, setNotice] = useState<{ message: string; error: boolean }>();
 	const resumeId = useStore(editorStore, (state) => state.metadata?.id);
 	const theme = useStore(uiStore, (state) => state.theme);
@@ -191,6 +141,12 @@ export default function Workspace() {
 			mounted = false;
 		};
 	}, [attempt]);
+
+	useEffect(() => {
+		if (boot === "ready" && (attempt > 0 || focusOnReady)) {
+			document.getElementById("workspace-main")?.focus();
+		}
+	}, [boot, attempt, focusOnReady]);
 
 	useEffect(() => {
 		const flushOnHide = () => {
@@ -230,33 +186,40 @@ export default function Workspace() {
 	}, [onError]);
 	const canPrint = Boolean(resumeId);
 	useKeyboardShortcuts({ print, ready: boot === "ready", canPrint });
+	const focusNewResume = () => {
+		uiStore.getState().setMode("edit");
+		focusEditor("resume-heading");
+	};
 
+	// The HTML startup screen owns the initial load until React has something to display.
+	if (boot === "loading") return null;
 	if (boot !== "ready") {
 		return (
-			<main className="grid min-h-dvh place-items-center px-4" data-print-hide="true">
-				{boot === "error" ? (
-					<Alert variant="destructive" className="max-w-md">
-						<CircleAlertIcon />
-						<AlertTitle>Could not open local storage</AlertTitle>
-						<AlertDescription>
-							<Button
-								variant="outline"
-								size="sm"
-								onClick={() => {
-									setBoot("loading");
-									setAttempt((value) => value + 1);
-								}}
-							>
-								Try again
-							</Button>
-						</AlertDescription>
-					</Alert>
-				) : (
-					<p role="status" className="text-sm text-muted-foreground">
-						Opening local resumes…
-					</p>
-				)}
-			</main>
+			<WorkspaceRecovery
+				title="Couldn’t open local storage"
+				description="Pahina couldn’t read the resumes stored in this browser. Try opening the workspace again."
+			>
+				<Button
+					type="button"
+					size="lg"
+					className="touch-manipulation aria-disabled:opacity-50 pointer-coarse:min-h-11"
+					aria-disabled={boot === "retrying"}
+					onClick={() => {
+						if (boot === "retrying") return;
+						setBoot("retrying");
+						setAttempt((value) => value + 1);
+					}}
+				>
+					Try again
+				</Button>
+				<p role="status" className="min-h-5 text-sm text-muted-foreground">
+					{boot === "retrying"
+						? "Opening local resumes…"
+						: attempt > 0
+							? "Local storage is still unavailable."
+							: ""}
+				</p>
+			</WorkspaceRecovery>
 		);
 	}
 
@@ -309,18 +272,16 @@ export default function Workspace() {
 						<WorkspacePanes onError={onError} />
 					) : (
 						<EmptyWorkspace
+							onCreateBlank={() => {
+								void editorStore.getState().createResume().then(focusNewResume).catch(onError);
+							}}
 							onCreateSample={() => {
 								void editorStore
 									.getState()
 									.createSampleResume()
-									.then(() => {
-										uiStore.getState().setMode("edit");
-										focusEditor("resume-heading");
-									})
+									.then(focusNewResume)
 									.catch(onError);
 							}}
-							onError={onError}
-							onImport={() => openDialog("import", "empty-workspace-import")}
 						/>
 					)}
 				</main>

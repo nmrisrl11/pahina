@@ -8,6 +8,10 @@ export default defineConfig({
 	worker: { format: "es" },
 	build: {
 		rolldownOptions: {
+			input: {
+				app: fileURLToPath(new URL("./index.html", import.meta.url)),
+				notFound: fileURLToPath(new URL("./404.html", import.meta.url)),
+			},
 			output: {
 				codeSplitting: {
 					groups: [

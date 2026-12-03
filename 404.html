@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="UTF-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+		<meta name="robots" content="noindex" />
+		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+		<link rel="stylesheet" href="/src/styles/not-found.css" />
+		<title>Pahina — Page not found</title>
+		<script>
+			try {
+				const theme = localStorage.getItem("pahina:theme:v1");
+				if (theme === "light" || theme === "dark")
+					document.documentElement.style.colorScheme = theme;
+			} catch {
+				// The page uses the system theme when the app preference is unavailable.
+			}
+		</script>
+	</head>
+	<body>
+		<main class="page-state not-found">
+			<div class="page-state-art" aria-hidden="true">
+				<span class="page-state-sheet page-state-sheet-outline"></span>
+				<span class="page-state-sheet page-state-sheet-shifted"></span>
+			</div>
+			<div class="page-state-copy">
+				<h1 class="page-state-heading">Page not found</h1>
+				<p class="page-state-description">This address doesn’t lead to a page in Pahina.</p>
+			</div>
+			<a class="page-state-action not-found-link" href="/">Open Pahina</a>
+		</main>
+	</body>
+</html>

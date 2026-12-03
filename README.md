@@ -26,7 +26,7 @@ _Pahina_ (pa-HI-na) means “page” in Filipino. The name reflects the app’s 
 
 ## Use Pahina
 
-On your first visit, Pahina picks an editable sample at random from five fictional resumes across different fields and career stages. Your workspace keeps that sample and any edits between visits. When the workspace is empty, choose **Create sample resume** to draw from the same set again.
+On your first visit, Pahina picks an editable sample at random from five fictional resumes across different fields and career stages. Your workspace keeps that sample and any edits between visits. When the workspace is empty, choose **New blank** or **Try a sample**.
 
 1. Open [Pahina](https://pahina-app.vercel.app/) and use the **Resume Switcher** to choose the sample, start a **New blank** resume, or **Duplicate & tailor** an existing one.
 2. Fill in your sections. Use the eye controls to hide details you want to keep for another application.
@@ -52,6 +52,8 @@ Pahina has no account, server-side resume storage, or resume telemetry. Saved da
 **Backup → Import JSON** validates the file before changing the workspace. **Merge resumes** adds imported resumes alongside existing ones, including a copy when IDs match. **Replace workspace** replaces the stored resumes after confirmation. JSON backups contain the full resume data, including hidden content. Keep them somewhere you trust.
 
 Document exports are generated in the browser. The first use of an exporter can fetch its code or fonts from the app’s host. Resume content stays on the device.
+
+If the editor stops unexpectedly, choose **Restart editor** to return to your workspace. **Export draft** is available when there are unsaved edits to recover.
 
 ## Run locally
 

@@ -79,10 +79,67 @@
 		<link rel="icon" type="image/png" sizes="32x32" href="/icons/favicon-32x32.png" />
 		<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
 		<link rel="manifest" href="/site.webmanifest" />
+		<link rel="stylesheet" href="/src/styles/startup.css" />
 		<title>Pahina — Your career, cleanly typeset.</title>
 	</head>
 	<body>
 		<div id="root"></div>
+		<div id="startup-screen" class="startup-screen" data-print-hide="true">
+			<div class="startup-brand" aria-hidden="true">
+				<svg viewBox="0 0 64 64" width="68" height="68" fill="currentColor" focusable="false">
+					<path
+						class="startup-fold"
+						d="M18 30L31 23V43.5C31 44.6 30.4 45.6 29.4 46.1L19.8 51.2C18.8 51.7 18 51 18 49.9V30Z"
+					/>
+					<path
+						d="M18 17.5C18 15.6 19.5 14 21.5 14H41.5C45.6 14 48.5 17 48.5 21.2C48.5 25.4 45.6 28.4 41.5 28.4H29.5L18 34.6V17.5Z"
+					/>
+					<circle cx="43.5" cy="45.5" r="4" />
+				</svg>
+				<span translate="no">Pahina</span>
+			</div>
+			<p class="startup-status" role="status"></p>
+			<div class="startup-progress" aria-hidden="true"></div>
+		</div>
+		<noscript><p class="startup-noscript">Enable JavaScript to open Pahina.</p></noscript>
+		<script>
+			(() => {
+				const root = document.getElementById("root");
+				const screen = document.getElementById("startup-screen");
+				const status = screen.querySelector(".startup-status");
+				const storageKey = "pahina:splash-shown:v1";
+				const opening = window.setTimeout(() => {
+					let seen = false;
+					try {
+						seen = sessionStorage.getItem(storageKey) === "1";
+						if (!seen) sessionStorage.setItem(storageKey, "1");
+					} catch {
+						// Storage can be disabled. The loading screen still works.
+					}
+					screen.dataset.startup = seen ? "quiet" : "branded";
+					status.textContent = "Opening local resumes…";
+				}, 160);
+				function showLoadError(event) {
+					if (event.target?.tagName !== "SCRIPT") return;
+					stopWatching();
+					screen.dataset.startup = "failed";
+					status.textContent = "Pahina couldn’t load. Reload the page to try again.";
+				}
+				function stopWatching() {
+					window.clearTimeout(opening);
+					observer.disconnect();
+					document.removeEventListener("error", showLoadError, true);
+				}
+				const observer = new MutationObserver(() => {
+					if (!root.hasChildNodes()) return;
+					stopWatching();
+					screen.dataset.startupComplete = "";
+					screen.setAttribute("aria-hidden", "true");
+				});
+				observer.observe(root, { childList: true });
+				document.addEventListener("error", showLoadError, true);
+			})();
+		</script>
 		<script type="module" src="/src/main.tsx"></script>
 	</body>
 </html>

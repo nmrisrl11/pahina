@@ -1,0 +1,129 @@
+.page-state {
+	display: grid;
+	width: 100%;
+	max-width: 36rem;
+	grid-template-columns: minmax(0, 1fr);
+	align-content: safe center;
+	justify-items: center;
+	gap: clamp(1.25rem, 4vw, 1.75rem);
+	margin-inline: auto;
+	padding-block: max(1.5rem, env(safe-area-inset-top, 0px))
+		max(1.5rem, env(safe-area-inset-bottom, 0px));
+	padding-inline: max(1rem, env(safe-area-inset-left, 0px))
+		max(1rem, env(safe-area-inset-right, 0px));
+	text-align: center;
+}
+
+.page-state-copy {
+	display: grid;
+	max-width: 26rem;
+	justify-items: center;
+	gap: 0.75rem;
+}
+
+.page-state-heading {
+	margin: 0;
+	font: 500 clamp(2.375rem, 6vw, 3.75rem) / 1
+		var(--font-display, "Newsreader Variable", Georgia, serif);
+	letter-spacing: -0.045em;
+	text-wrap: balance;
+}
+
+.page-state-description {
+	margin: 0;
+	color: var(--muted-foreground);
+	font-size: 0.875rem;
+	line-height: 1.6;
+	text-wrap: pretty;
+}
+
+.page-state-action {
+	min-height: 2.75rem;
+	padding-inline: 0.875rem;
+	border-radius: 0.5rem;
+}
+
+.workspace-recovery {
+	padding-block: max(2rem, env(safe-area-inset-top, 0px))
+		max(2rem, env(safe-area-inset-bottom, 0px));
+	padding-inline: max(1rem, env(safe-area-inset-left, 0px))
+		max(1rem, env(safe-area-inset-right, 0px));
+}
+
+.page-state-art {
+	position: relative;
+	isolation: isolate;
+	display: grid;
+	width: clamp(10rem, 38vw, 18rem);
+	max-width: 100%;
+	aspect-ratio: 1;
+	place-items: center;
+	justify-self: center;
+}
+
+.page-state-art::before,
+.page-state-art::after {
+	position: absolute;
+	z-index: -1;
+	content: "";
+}
+
+.page-state-art::before {
+	inset: 50% 0 auto;
+	border-block-start: 1px solid var(--border);
+}
+
+.page-state-art::after {
+	inset: 0 auto 0 50%;
+	border-inline-start: 1px solid var(--border);
+}
+
+.page-state-sheet {
+	position: absolute;
+	width: 48%;
+	aspect-ratio: 210 / 297;
+	border: 1px solid color-mix(in srgb, var(--muted-foreground) 55%, var(--border));
+	border-radius: 3px;
+	background: var(--surface);
+}
+
+.page-state-sheet-back {
+	transform: translate(-13%, 3%) rotate(-10deg);
+	background: var(--surface-subtle);
+}
+
+.page-state-sheet-front {
+	transform: translate(8%, -3%) rotate(6deg);
+	box-shadow: 0 5px 14px rgb(0 0 0 / 8%);
+}
+
+.page-state-sheet-front::before {
+	position: absolute;
+	inset: 16% 15% auto;
+	height: 13%;
+	border-block-end: 1px solid var(--border);
+	background: linear-gradient(var(--muted-foreground), var(--muted-foreground)) top left / 43% 2px
+		no-repeat;
+	content: "";
+}
+
+.page-state-sheet-front::after,
+.page-state-sheet-shifted::after {
+	position: absolute;
+	inset: auto 15% 12% auto;
+	width: 5%;
+	aspect-ratio: 1;
+	border-radius: 50%;
+	background: var(--muted-foreground);
+	content: "";
+}
+
+.page-state-sheet-outline {
+	border-style: dashed;
+	background: transparent;
+}
+
+.page-state-sheet-shifted {
+	transform: translate(25%, -13%) rotate(9deg);
+	box-shadow: 0 5px 14px rgb(0 0 0 / 8%);
+}

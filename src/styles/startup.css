@@ -1,0 +1,133 @@
+.startup-screen {
+	position: fixed;
+	inset: 0;
+	display: grid;
+	grid-template-rows: auto auto auto;
+	align-content: center;
+	justify-items: center;
+	box-sizing: border-box;
+	padding: max(1rem, env(safe-area-inset-top, 0px)) max(1rem, env(safe-area-inset-right, 0px))
+		max(1rem, env(safe-area-inset-bottom, 0px)) max(1rem, env(safe-area-inset-left, 0px));
+	background: var(--background, #fafafa);
+	color: var(--foreground, #0a0a0a);
+	text-align: center;
+	pointer-events: none;
+	transition:
+		opacity 150ms var(--ease-out, cubic-bezier(0.23, 1, 0.32, 1)),
+		visibility 0s linear 150ms;
+}
+
+.dark .startup-screen {
+	background: var(--background, #0a0a0a);
+	color: var(--foreground, #fafafa);
+}
+
+.startup-brand {
+	display: none;
+	justify-items: center;
+	font:
+		500 clamp(2.75rem, 8vw, 4.25rem) / 0.98 "Newsreader Variable",
+		Georgia,
+		serif;
+	letter-spacing: -0.045em;
+}
+
+.startup-fold {
+	fill: #a1a1aa;
+}
+
+.dark .startup-fold {
+	fill: #71717a;
+}
+
+.startup-status,
+.startup-noscript {
+	margin: 0;
+	font:
+		400 0.875rem/1.5 "Inter Variable",
+		system-ui,
+		sans-serif;
+}
+
+.startup-status {
+	color: var(--muted-foreground, #52525b);
+}
+
+.dark .startup-status {
+	color: var(--muted-foreground, #a1a1aa);
+}
+
+.startup-progress {
+	display: none;
+	width: 5.5rem;
+	height: 2px;
+	margin-block-start: 1rem;
+	overflow: hidden;
+	border-radius: 999px;
+	background: var(--border, #e4e4e7);
+}
+
+.dark .startup-progress {
+	background: var(--border, #27272a);
+}
+
+.startup-progress::before {
+	display: block;
+	width: 38%;
+	height: 100%;
+	border-radius: inherit;
+	background: currentColor;
+	animation: startup-progress 1.15s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+	content: "";
+}
+
+:is([data-startup="branded"], [data-startup="failed"]) .startup-brand {
+	display: grid;
+}
+
+:is([data-startup="branded"], [data-startup="failed"]) .startup-status {
+	margin-block-start: 0.75rem;
+}
+
+[data-startup="branded"] .startup-progress {
+	display: block;
+}
+
+[data-startup-complete] {
+	visibility: hidden;
+	opacity: 0;
+}
+
+[data-startup-complete]:not([data-startup="branded"]) {
+	transition: none;
+}
+
+[data-startup-complete] .startup-progress::before {
+	animation-play-state: paused;
+}
+
+.startup-noscript {
+	position: relative;
+	margin: 1rem;
+	text-align: center;
+}
+
+@keyframes startup-progress {
+	from {
+		transform: translateX(-100%);
+	}
+
+	to {
+		transform: translateX(266%);
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.startup-screen {
+		transition: none;
+	}
+
+	[data-startup="branded"] .startup-progress {
+		display: none;
+	}
+}

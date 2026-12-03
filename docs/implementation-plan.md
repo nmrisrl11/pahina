@@ -69,7 +69,7 @@
    - `PahinaDatabase` with `resumes` (`id, title, updatedAt, createdAt`) and `settings` (`id`) stores. Store `isSample` as a resume field.
    - `resumeRepository`: `list()`, `getById(id)`, `create(input)`, `save(resume)`, `duplicate(id, newTitle?)`, `remove(id)`, and transactional `importMany(resumes, mode: "merge" | "replace")` with collision-safe UUID regeneration (`" (Imported)"`) on merge.
    - `settingsRepository`: `get()`, `update(patch)` with safe defaults.
-   - `seedInitialResume()` creates a sample on first boot in an empty workspace. The **Create sample resume** action lets users request a new sample whenever the workspace is empty.
+   - `seedInitialResume()` creates a sample on first boot in an empty workspace. The **Try a sample** action lets users request a new sample whenever the workspace is empty.
 
 ### Exit Criteria
 
@@ -257,6 +257,7 @@
    - Inline tiny pre-paint script in `<head>` to apply `.dark` from lightweight `localStorage` theme mirror before first paint (synced with Dexie `settingsRepository`).
    - Complete icon links (`favicon.svg`, `favicon.ico`, `favicon-16x16.png`, `favicon-32x32.png`, `apple-touch-icon.png`, `site.webmanifest`).
    - Static SEO metadata includes the title, description, canonical URL, social cards, and Google Search Console verification tag.
+   - The standalone `404.html` uses the same centered layout and paper illustration style as the empty workspace. Its browser title follows the main page’s brand-first format.
 2. **SEO & Web Manifest Files (`public/`):**
    - `site.webmanifest` pointing to `icons/icon-192.png`, `icons/icon-512.png`, and `icons/icon-maskable-512.png`.
    - `robots.txt`, `sitemap.xml`, and `llms.txt` tailored to `https://pahina-app.vercel.app/`.
@@ -264,6 +265,7 @@
    - Use Rolldown `codeSplitting.groups` for React and the shared workspace dependencies. Load the workspace at startup and keep document exporters and workspace dialogs on demand.
    - Audit `@fontsource-variable/*` subset/transfer cost per visit and verify total first-load transferred KB and heap usage.
    - Cache hashed `/assets/*` and versioned PDF font files immutably. Give public icons and metadata shorter lifetimes and revalidate the HTML entry point.
+   - Verify that a hosted missing path returns the branded page with HTTP 404 and that the 404 stylesheet uses the immutable asset policy.
 4. **Final Release Verification:**
    - The GitHub Actions workflow uses Node.js 24, caches npm downloads and generated PDF fonts, and gates production deployment on checks, tests, and the build.
    - All v1.0 acceptance criteria in `docs/mvp.md` verified.

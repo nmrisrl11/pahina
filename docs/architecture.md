@@ -154,9 +154,13 @@ export interface ResumeExporter {
 
 The inline script in `index.html` applies the saved theme or current system preference before the workspace loads. IndexedDB remains authoritative. The UI store mirrors the saved theme to `localStorage` when it loads or changes a preference. The mirror holds only the theme choice.
 
+If startup is still pending after 160 ms, the page shows the animated Pahina splash. A flag in `sessionStorage` limits it to once per tab session. Later loads in that tab show a short text status when startup takes longer than the threshold. The editor becomes interactive as soon as it is ready. Reduced-motion mode shows the brand and status without animation.
+
 ### Build and browser caching
 
 Vite groups React and shared workspace dependencies into two vendor chunks. Exporters and workspace dialogs load on demand. Tailwind scans the application source so documentation changes do not add utility CSS. Vercel revalidates the HTML entry point, caches content-hashed assets and versioned PDF font subsets for one year, and uses shorter lifetimes for icons and public metadata. GitHub Actions caches npm downloads by lockfile and uses `npm ci` for installs. The build job caches the generated TrueType fonts by lockfile, preparation script, and license inputs.
+
+Vite builds the standalone `404.html` alongside `index.html`. Both pages reference content-hashed stylesheets under `/assets/`. Vercel serves the custom 404 for unmatched page requests. The 404 renders with JavaScript disabled.
 
 ### Project Agent Skills
 

@@ -1,0 +1,57 @@
+@import "@fontsource-variable/inter";
+@import "@fontsource-variable/newsreader";
+@import "./workspace-states.css";
+
+:root {
+	color-scheme: light dark;
+	--background: light-dark(#fafafa, #0a0a0a);
+	--foreground: light-dark(#0a0a0a, #fafafa);
+	--surface: light-dark(#fff, #111113);
+	--surface-subtle: light-dark(#f4f4f5, #141416);
+	--border: light-dark(#e4e4e7, #27272a);
+	--muted-foreground: light-dark(#52525b, #a1a1aa);
+	--primary: light-dark(#18181b, #fafafa);
+	--primary-foreground: light-dark(#fafafa, #0a0a0a);
+	background: var(--background);
+	color: var(--foreground);
+	font:
+		400 1rem / 1.5 "Inter Variable",
+		system-ui,
+		sans-serif;
+}
+
+*,
+*::before,
+*::after {
+	box-sizing: border-box;
+}
+
+body {
+	margin: 0;
+}
+
+.not-found {
+	min-height: 100dvh;
+}
+
+.not-found-link {
+	display: inline-flex;
+	align-items: center;
+	background: var(--primary);
+	color: var(--primary-foreground);
+	font-size: 0.875rem;
+	font-weight: 500;
+	text-decoration: none;
+	touch-action: manipulation;
+}
+
+.not-found-link:focus-visible {
+	outline: 2px solid var(--muted-foreground);
+	outline-offset: 3px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+	.not-found-link:hover {
+		background: color-mix(in srgb, var(--primary) 88%, var(--primary-foreground));
+	}
+}
