@@ -120,13 +120,15 @@ export interface ResumeDocument {
 	skills: SkillGroupItem[];
 	education: EducationItem[];
 	projects: ProjectItem[];
-	customSections: Record<string, CustomEntryItem[]>; // Keyed by section.id
+	customSections: Record<string, CustomEntryItem[]>; // Certifications, Languages, and Custom entries by section.id
 	sectionOrder: ResumeSectionConfig[];
 	appearance: ResumeAppearance;
 	createdAt: number; // Unix ms
 	updatedAt: number; // Unix ms
 }
 ```
+
+Section IDs are unique. Core sections stay in Summary, Work Experience, Technical Skills, and Education order. Optional sections follow them and can be reordered.
 
 ---
 
@@ -135,14 +137,7 @@ export interface ResumeDocument {
 ```ts
 import Dexie, { type Table } from "dexie";
 import type { ResumeDocument } from "@/schemas/resume-schema";
-
-export interface AppSettingsRecord {
-	id: "singleton";
-	theme: "system" | "light" | "dark";
-	lastActiveResumeId: string | null;
-	previewZoom: "fit" | 75 | 100;
-	hasDismissedSampleBanner: boolean;
-}
+import type { AppSettingsRecord } from "@/schemas/settings-schema";
 
 export class PahinaDatabase extends Dexie {
 	resumes!: Table<ResumeDocument, string>;
@@ -152,7 +147,7 @@ export class PahinaDatabase extends Dexie {
 		super("PahinaDatabase");
 
 		this.version(1).stores({
-			resumes: "id, title, updatedAt, createdAt, isSample",
+			resumes: "id, title, updatedAt, createdAt",
 			settings: "id",
 		});
 	}
@@ -161,12 +156,15 @@ export class PahinaDatabase extends Dexie {
 export const db = new PahinaDatabase();
 ```
 
+Settings store the theme, active resume ID, preview zoom, sample banner dismissal, and workspace initialization state. The boolean `isSample` lives on each resume record.
+
 ### Repository Contract (`src/db/repositories/resume-repository.ts`)
 
 - `list()` — returns all resumes sorted by `updatedAt DESC`
 - `getById(id)` — returns single `ResumeDocument | undefined`
+- `getMostRecent()` reads the latest resume directly from the timestamp index.
 - `create(input)` — validates via Zod, assigns UUID + timestamps, inserts
-- `save(resume)` — validates via Zod, updates `updatedAt`, upserts
+- `save(resume, expected?)` — validates via Zod, updates `updatedAt`, clears the sample designation, and upserts. Autosave passes the last saved snapshot to detect concurrent changes or deletion in the same transaction.
 - `duplicate(id, newTitle?)` — deep-clones with new UUID, sets `isSample: false`, appends `" (Copy)"` if no title given
 - `remove(id)` — deletes resume by ID
 - `importMany(resumes, mode: "merge" | "replace")` — Zod-validates every item before writing in a single Dexie transaction
@@ -204,6 +202,6 @@ Users can export either a **single resume** or their **entire Pahina workspace**
 
 ## 4. First-Run Sample Seeding (`src/db/seed.ts`)
 
-- On first boot, if `resumes.count() === 0` and the user has not explicitly cleared all resumes, seed one realistic sample resume (`isSample: true`) showcasing clean ATS-friendly structure (Header, Summary, 2–3 Work Experience roles with concise bullets, grouped Technical Skills, Education).
+- On first boot, initialize the workspace in a single transaction. Seed and select one realistic sample resume (`isSample: true`) if there are no resumes. Record initialization independently of banner dismissal so deleting the last resume leaves the workspace empty after reload.
 - Display a quiet, dismissible banner: _"You're viewing a sample resume. Edit freely or start a blank page — everything stays on your device."_
 - As soon as the user edits the sample or creates a new resume, they own it locally with zero friction.

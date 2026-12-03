@@ -1,0 +1,267 @@
+# Pahina — Feature Implementation Plan
+
+> Phased v1.0 MVP implementation guide and execution checklist for AI agents and contributors.
+> Follow phases in order. Complete each phase's exit criteria before starting the next.
+
+---
+
+## Agent Execution Rules
+
+1. **Read before writing:** Always read the reference docs listed in a phase before creating or editing code.
+2. **Preserve core invariants:** Never violate the local-first privacy model, repository boundary (no direct `db.*` in React components), or ATS print invariants in `AGENTS.md` and `docs/design-system.md`.
+3. **One phase per focused slice:** Keep changes scoped to the active phase. Update the Phase Status table below when a phase is verified complete.
+4. **Verify every phase:** Run the required quality gates before finishing a phase:
+   ```bash
+   npm run lint:all
+   npm run format:check
+   npm run typecheck
+   npm run test
+   ```
+5. **Performance & deployment discipline (continuous across all phases):**
+   - Minimize initial visit bandwidth and memory footprint (no unnecessary dependencies, avoid eager-loading heavy dialogs/panels, memoize hot preview subtrees).
+   - Debounce IndexedDB writes (`~350ms`) and throttle/rAF resize or scroll observers.
+   - Keep zero FOUC for theme switching and zero FOUT on print.
+
+---
+
+## Phase Status
+
+| Phase | Scope                                                 | Status   |
+| :---- | :---------------------------------------------------- | :------- |
+| **1** | Domain Schemas, Sample Data & Local Persistence       | Complete |
+| **2** | Editor State, Undo/Redo, ATS Checker & Exporters      | Complete |
+| **3** | shadcn/ui Primitives, Workspace Shell & Settings      | Pending  |
+| **4** | Live Paper Preview & ATS-Safe `ResumeSheet`           | Pending  |
+| **5** | Structured Editor, Drag-and-Drop & ATS Health Panel   | Pending  |
+| **6** | Performance, Anti-FOUC, SEO, Caching & Release Polish | Pending  |
+
+---
+
+## Phase 1 — Domain Schemas, Sample Data & Local Persistence
+
+**Goal:** Establish the validated data layer, Dexie database, repository boundary, and first-run sample resume seeding with full unit-test coverage.
+
+**Read first:** `docs/data-schema.md`, `docs/architecture.md`, `docs/brand.md`
+
+### Target Files
+
+- `src/schemas/resume-schema.ts`
+- `src/schemas/backup-schema.ts`
+- `src/schemas/settings-schema.ts`
+- `src/data/sample-resume.ts`
+- `src/db/db.ts`
+- `src/db/repositories/resume-repository.ts`
+- `src/db/repositories/settings-repository.ts`
+- `src/db/seed.ts`
+- Unit tests alongside modules or under `src/**/__tests__/`
+
+### Deliverables
+
+1. **Zod v4 schemas & inferred types:**
+   - Implement `ResumeDocument` (`schemaVersion: 1`), section configs (`summary`, `experience`, `skills`, `education`, `projects`, `certifications`, `languages`, `custom`), `ResumeAppearance` (`paperSize`, `preset`, `density`, `margin`), and per-item `visible: boolean` flags.
+   - Implement `backupEnvelopeSchema` (`app: "pahina"`, `exportVersion: 1`, `exportedAt`, `resumes[]`) plus helper parsing that accepts either an envelope or a bare single `ResumeDocument`.
+   - Implement `appSettingsSchema` (`id: "singleton"`, `theme`, `lastActiveResumeId`, `previewZoom`, `hasDismissedSampleBanner`, `hasInitializedWorkspace`).
+2. **Starter sample resume (`sample-resume.ts`):**
+   - Provide one realistic, ATS-friendly sample resume (`isSample: true`) covering Header & Contact, Summary, 2–3 Work Experience roles with concise bullets and lightweight `**bold**` emphasis, grouped Technical Skills, and Education.
+   - Provide a `createBlankResume(title?)` factory for clean-sheet creation.
+3. **Dexie database & repositories:**
+   - `PahinaDatabase` with `resumes` (`id, title, updatedAt, createdAt`) and `settings` (`id`) stores. Store `isSample` as a resume field.
+   - `resumeRepository`: `list()`, `getById(id)`, `create(input)`, `save(resume)`, `duplicate(id, newTitle?)`, `remove(id)`, and transactional `importMany(resumes, mode: "merge" | "replace")` with collision-safe UUID regeneration (`" (Imported)"`) on merge.
+   - `settingsRepository`: `get()`, `update(patch)` with safe defaults.
+   - `seedInitialResume()`: seeds the sample resume once when `resumes.count() === 0` on first boot without overwriting user-cleared states unexpectedly.
+
+### Exit Criteria
+
+- Vitest tests pass with `fake-indexeddb` covering Zod round-trips, malformed JSON rejection, repository CRUD, duplicate behavior, collision-safe merge import, and first-run seeding.
+- `npm run lint:all`, `npm run format:check`, `npm run typecheck`, and `npm run test` pass.
+
+---
+
+## Phase 2 — Editor State, Undo/Redo, ATS Checker & Exporters
+
+**Goal:** Build the synchronous editing store with undo/redo, deterministic ATS health rules, and modular export/import utilities.
+
+**Read first:** `docs/architecture.md`, `docs/mvp.md`, `docs/data-schema.md`
+
+### Target Files
+
+- `src/stores/editor-store.ts`
+- `src/stores/resume-edits.ts`
+- `src/stores/ui-store.ts`
+- `src/lib/ats-checker.ts`
+- `src/lib/filename.ts`
+- `src/lib/resume-link.ts`
+- `src/lib/exporters/types.ts`
+- `src/lib/exporters/print-exporter.ts`
+- `src/lib/exporters/json-exporter.ts`
+
+### Deliverables
+
+1. **Editor Store (`editor-store.ts`):**
+   - Zustand store wrapped with `zundo` temporal middleware (history limit of 50 steps). Group consecutive typing in one field and keep save state and metadata outside history.
+   - Holds the active `ResumeDocument`, save status (`idle` | `saving` | `saved` | `error`), and pure mutation actions (basics, summary, experience, skills, education, projects, custom sections, section order, appearance, visibility toggles).
+   - Debounces persistence (~350ms) to `resumeRepository.save()`.
+   - Serializes writes and flushes pending edits before resume or workspace operations. Resets history on resume switch and retains the draft when a write fails or local storage has a conflicting version.
+2. **UI Store (`ui-store.ts`):**
+   - Tracks mobile viewport mode (`edit` | `preview`), preview zoom (`fit` | `75` | `100`), and active popover/dialog states without polluting undo history.
+3. **Deterministic ATS Health Checker (`ats-checker.ts`):**
+   - Pure function evaluating only **visible** content:
+     - Missing core contact info (`fullName`, `email`, or `location`) -> `warning`
+     - Invalid link URLs (missing `https://` or `mailto:` protocol) -> `warning`
+     - Summary length (> ~75 words) -> `info`
+     - Dense bullets (> ~240 characters) -> `info`
+     - Too many bullets in one role (> 7 visible bullets) -> `info`
+     - Estimated page overflow (> 2 pages or slight spill onto a new page) -> `warning`
+     - Standard ATS headings check (`Summary`, `Work Experience`, `Technical Skills`, `Education`) -> `pass` / `info`
+     - Linear reading order & selectable text structural guarantee -> `pass`
+4. **Exporters & Filename Utility:**
+   - `filename.ts` preserves the candidate's name order in export filenames and falls back to the sanitized resume title.
+   - `exporters/types.ts`: `ResumeExporter` interface (`id`, `label`, `export(resume, options)`).
+   - `exporters/print-exporter.ts`: Sets `document.title` to export filename, triggers `window.print()`, and restores `document.title` on `afterprint`.
+   - `exporters/json-exporter.ts`: Exports single resume or full workspace as formatted `.json`, and parses/validates imported `.json` files via `backup-schema.ts`.
+
+### Exit Criteria
+
+- Unit tests cover all ATS checker rules, filename generation, JSON export/import validation, and store undo/redo + flush behavior.
+- `npm run lint:all`, `npm run format:check`, `npm run typecheck`, and `npm run test` pass.
+
+---
+
+## Phase 3 — shadcn/ui Primitives, Workspace Shell & Settings
+
+**Goal:** Install required shadcn/ui primitives and assemble the calm monochrome workspace chrome, resume switcher, layout controls, theme switcher, and keyboard shortcuts.
+
+**Read first:** `docs/design-system.md`, `docs/brand.md`, `docs/mvp.md`
+
+### Target Files
+
+- `src/components/ui/*` (via `npx shadcn@latest add ...`)
+- `src/features/workspace/*` (Top utility bar, resume switcher, sample banner, split-pane layout, empty state)
+- `src/features/settings/*` (Layout popover, backup menu, theme toggle)
+- `src/hooks/use-theme.ts`, `src/hooks/use-keyboard-shortcuts.ts`
+- `src/App.tsx`
+
+### Deliverables
+
+1. **shadcn/ui Primitives:**
+   - Add only the primitives actually used (e.g., `button`, `input`, `textarea`, `label`, `dialog`, `dropdown-menu`, `popover`, `tabs`, `tooltip`, `separator`, `badge`, `collapsible`). Keep components strictly aligned with the neutral monochrome tokens in `src/styles/tokens.css`.
+2. **Top Utility Bar (`data-print-hide="true"`):**
+   - Left: Pahina brand mark + Resume Switcher dropdown (`New blank`, `Duplicate & tailor`, `Rename`, `Delete`) + quiet `Saved locally` status indicator.
+   - Center/Right: `Undo` / `Redo` icon buttons with shortcut tooltips, `ATS Check` status pill, `Layout` popover (`A4`/`Letter`, 3 font presets, 3 densities, 3 margins), `Backup` menu (`Export JSON`, `Export All`, `Import JSON`), App UI Theme toggle (`Light`/`Dark`/`System`), and primary **`Export PDF`** CTA.
+3. **Sample Data Banner & Privacy Footer:**
+   - Dismissible sample banner using exact brand copy from `docs/brand.md`.
+   - Quiet local-first privacy cue (`Local-first · Your data never leaves this browser.`).
+4. **Responsive Split-Pane & Shortcuts:**
+   - Desktop (`>= 1024px`): Left editor (`44–48%`) + Right live preview (`52–56%`).
+   - Tablet/Mobile (`< 1024px`): Segmented `Edit` | `Preview` switcher in the top bar.
+   - Global keyboard shortcuts: `Ctrl+Z` / `Cmd+Z` (undo), `Ctrl+Shift+Z` / `Ctrl+Y` (redo), `Ctrl+P` / `Cmd+P` (routes through `printExporter` for clean PDF filename).
+
+### Exit Criteria
+
+- Workspace boots from Dexie (seeding sample resume on first load), persists theme and active resume across reloads, and handles switching/duplicating/renaming/deleting cleanly.
+- All Lucide icons use the `*Icon` suffix, WCAG AA contrast is preserved, and no editor chrome appears in `@media print`.
+
+---
+
+## Phase 4 — Live Paper Preview & ATS-Safe `ResumeSheet`
+
+**Goal:** Render the isolated white-paper `ResumeSheet` with exact A4/Letter proportions, print parity, zoom controls, and visual pagination guides.
+
+**Read first:** `docs/design-system.md`, `docs/mvp.md`, `src/styles/print.css`
+
+### Target Files
+
+- `src/features/preview/resume-sheet.tsx`
+- `src/features/preview/preview-pane.tsx`
+- `src/features/preview/inline-rich-text.tsx`
+- `src/features/preview/sheet-sections/*` (memoized section renderers)
+
+### Deliverables
+
+1. **Isolated `ResumeSheet` (`data-resume-sheet="true"`):**
+   - Always renders light-mode ink on `#FFFFFF` paper regardless of app dark mode.
+   - Strictly linear single-column DOM order beginning with the header, then following the validated `resume.sectionOrder` and respecting every `visible` flag.
+   - Preserves `h1 { letter-spacing: 0; word-spacing: 0.08em; }`, `h2 { break-after: avoid; }`, and `.resume-entry { break-inside: avoid; }`.
+   - Renders clean display labels for links with full `https://` / `mailto:` `href` attributes and zero decorative icons inside link text.
+   - Safe, minimal inline `**bold**` parser (no `dangerouslySetInnerHTML`) for bullet highlights.
+   - Applies paper size (`data-paper-size`), margin (`data-sheet-margin`), density (`compact` / `balanced` / `airy`), and font preset (`modern-sans` / `editorial-serif` / `classic-clean`).
+2. **Preview Desk (`preview-pane.tsx`):**
+   - Neutral `--surface-subtle` desk backdrop with scaled paper sheet.
+   - `ResizeObserver`-driven `Fit` zoom plus explicit `75%` and `100%` options.
+   - Non-printing visual page-break indicator line(s) and live estimated page count (`1 page`, `2 pages`), feeding estimated page count into the ATS checker.
+   - Memoize section components so typing in one section does not re-render unrelated sections.
+
+### Exit Criteria
+
+- Preview matches printed PDF output for all A4/Letter × Narrow/Standard/Wide × Compact/Balanced/Airy × 3 font preset combinations.
+- Printed PDF has selectable linear text, intact name spacing, clickable links, and zero leaked UI chrome.
+
+---
+
+## Phase 5 — Structured Editor, Drag-and-Drop & ATS Health Panel
+
+**Goal:** Implement full structured resume editing, instant tailoring toggles, accessible drag-and-drop reordering, and the live ATS Health Checker panel.
+
+**Read first:** `docs/mvp.md`, `docs/data-schema.md`, `docs/design-system.md`
+
+### Target Files
+
+- `src/features/editor/*` (Section list, Header & Contact, Summary, Work Experience, Technical Skills, Education, Optional/Custom Sections, Sortable wrappers)
+- `src/features/ats-panel/*` (ATS Health Checker popover/drawer + check item rows)
+
+### Deliverables
+
+1. **Structured Editor Sections:**
+   - **Header & Contact:** Full name, headline, location, phone, email, plus add/edit/remove/reorder/toggle contact links.
+   - **Summary:** Textarea with live word/character counter and quiet guidance hint.
+   - **Work Experience:** Collapsible role cards with role, company, employment type, location, start/end dates, bullet list with `**bold**` formatting hint, and per-role + per-bullet `EyeIcon`/`EyeOffIcon` toggles.
+   - **Technical Skills:** Grouped category + comma/tag item rows with reorder and visibility toggles.
+   - **Education:** Institution, degree, location, dates, optional notes, reorder, and visibility toggles.
+   - **Optional Sections (`+ Add Section`):** `Projects`, `Certifications`, `Languages`, and `Custom Section`, all editable (including custom section heading title), reorderable in `sectionOrder`, and toggleable.
+2. **Accessible Drag-and-Drop (`@dnd-kit`):**
+   - Keyboard and pointer reordering for optional sections, experience roles, bullets within roles, skill groups, contact links, and optional/custom entries using explicit `GripVerticalIcon` handles. Keep the core sections in their required print order.
+3. **Live ATS Health Panel (`src/features/ats-panel/`):**
+   - Triggered from the Top Utility Bar `ATS Check` pill.
+   - Displays grouped Pass / Info / Warning items using semantic status colors (`--pass`, `--warn`, `--danger`) with concise, actionable copy.
+
+### Exit Criteria
+
+- Full tailoring workflow works end-to-end: duplicate sample -> toggle items off -> reorder via DnD -> undo/redo -> reload page -> export/import JSON -> export PDF.
+- Keyboard accessibility verified for forms, accordions, popovers, dialogs, and sortable handles.
+
+---
+
+## Phase 6 — Performance, Anti-FOUC, SEO, Caching & Release Polish
+
+**Goal:** Optimize production bundle size, initial-visit bandwidth, memory usage, caching headers, zero-FOUC theme loading, and SEO/discoverability before deploying to `pahina-app.vercel.app`.
+
+**Read first:** `docs/brand.md`, `docs/architecture.md`, `temp/todo.md`
+
+### Target Files
+
+- `index.html`
+- `vite.config.ts`
+- `vercel.json`
+- `public/robots.txt`
+- `public/sitemap.xml`
+- `public/llms.txt`
+- `public/site.webmanifest`
+- `public/og-image.png` (generate or add brand OG card)
+
+### Deliverables
+
+1. **Zero FOUC & Document Metadata (`index.html`):**
+   - Inline tiny pre-paint script in `<head>` to apply `.dark` from lightweight `localStorage` theme mirror before first paint (synced with Dexie `settingsRepository`).
+   - Complete icon links (`favicon.svg`, `favicon.ico`, `favicon-16x16.png`, `favicon-32x32.png`, `apple-touch-icon.png`, `site.webmanifest`).
+   - Full SEO & social metadata: title (`Pahina — Your career, cleanly typeset.`), description, keywords, canonical URL (`https://pahina-app.vercel.app/`), OpenGraph, and Twitter Card tags.
+2. **SEO & Web Manifest Files (`public/`):**
+   - `site.webmanifest` pointing to `icons/icon-192.png`, `icons/icon-512.png`, and `icons/icon-maskable-512.png`.
+   - `robots.txt`, `sitemap.xml`, and `llms.txt` tailored to `https://pahina-app.vercel.app/`.
+3. **Bundle Grouping, Caching & Bandwidth Audit:**
+   - Configure Vite 8 / Rolldown `build.rollupOptions.output.manualChunks` (or Rolldown equivalent `advancedChunks` / `manualChunks` supported by Vite 8) to separate stable vendor chunks (`react`, `dexie`, `dnd-kit`, `radix-ui`, `zod`) for optimal browser cache reuse.
+   - Lazy-load non-critical dialogs/panels where beneficial without hurting initial editor responsiveness.
+   - Audit `@fontsource-variable/*` subset/transfer cost per visit and verify total first-load transferred KB and heap usage.
+   - Add `vercel.json` with immutable `Cache-Control: public, max-age=31536000, immutable` for `/assets/*` and safe revalidation headers for `index.html`.
+4. **Final Release Verification:**
+   - All v1.0 acceptance criteria in `docs/mvp.md` verified.
+   - `npm run lint:all`, `npm run format:check`, `npm run typecheck`, `npm run test`, and `npm run build` all pass cleanly.

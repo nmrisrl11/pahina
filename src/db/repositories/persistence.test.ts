@@ -1,0 +1,145 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { createBlankResume, createSampleResume } from "@/data/sample-resume";
+import { db } from "@/db/db";
+import { resumeRepository } from "@/db/repositories/resume-repository";
+import { settingsRepository } from "@/db/repositories/settings-repository";
+import { seedInitialResume } from "@/db/seed";
+import { defaultAppSettings } from "@/schemas/settings-schema";
+
+beforeEach(async () => {
+	await db.delete();
+	await db.open();
+});
+
+afterEach(async () => {
+	vi.restoreAllMocks();
+	await db.delete();
+});
+
+describe("resume repository", () => {
+	it("creates, updates, orders, fetches, and removes resumes", async () => {
+		const now = vi.spyOn(Date, "now").mockReturnValue(1_000);
+		const draft = createBlankResume("Developer");
+		const developer = await resumeRepository.create(draft);
+		now.mockReturnValue(2_000);
+		const designer = await resumeRepository.create(createBlankResume("Designer"));
+		now.mockReturnValue(3_000);
+		const saved = await resumeRepository.save({ ...developer, summary: "Builds accessible apps." });
+
+		expect(developer.id).not.toBe(draft.id);
+		expect(saved).toMatchObject({ createdAt: 1_000, updatedAt: 3_000 });
+		expect(await resumeRepository.list()).toEqual([saved, designer]);
+		expect(await resumeRepository.getById(developer.id)).toEqual(saved);
+		await resumeRepository.remove(designer.id);
+		expect(await resumeRepository.getById(designer.id)).toBeUndefined();
+	});
+
+	it("duplicates sample content under a new ID without sharing nested data", async () => {
+		const sample = await seedInitialResume();
+		if (!sample) throw new Error("Expected a seeded sample");
+
+		const copy = await resumeRepository.duplicate(sample.id);
+		if (!copy) throw new Error("Expected a duplicated resume");
+
+		expect(copy).toMatchObject({
+			title: "Sample resume (Copy)",
+			isSample: false,
+			basics: sample.basics,
+		});
+		expect(copy.id).not.toBe(sample.id);
+		expect(copy.basics).not.toBe(sample.basics);
+		copy.basics.fullName = "Edited copy";
+		await resumeRepository.save(copy);
+
+		expect(await resumeRepository.getById(sample.id)).toEqual(sample);
+		expect(await resumeRepository.duplicate(crypto.randomUUID())).toBeUndefined();
+		const edited = await resumeRepository.save({ ...sample, summary: "My resume." });
+		expect(edited.isSample).toBe(false);
+	});
+
+	it("merges local and repeated incoming IDs without overwriting any resume", async () => {
+		const original = await resumeRepository.create(createBlankResume("Local"));
+		const fresh = createBlankResume("Fresh");
+		const [collision, first, second] = await resumeRepository.importMany(
+			[{ ...original, title: "Incoming" }, fresh, fresh],
+			"merge",
+		);
+
+		expect(collision).toMatchObject({ title: "Incoming (Imported)" });
+		expect(first).toEqual(fresh);
+		expect(second).toMatchObject({ title: "Fresh (Imported)" });
+		expect(new Set([original.id, collision.id, first.id, second.id]).size).toBe(4);
+		expect(await resumeRepository.getById(original.id)).toEqual(original);
+		expect(await resumeRepository.list()).toHaveLength(4);
+	});
+
+	it("leaves existing data intact when an invalid or duplicate replacement fails", async () => {
+		const original = await resumeRepository.create(createBlankResume("Local"));
+		const incoming = createSampleResume();
+		await settingsRepository.update({ lastActiveResumeId: original.id });
+
+		await expect(
+			resumeRepository.importMany([incoming, { id: "invalid" }], "replace"),
+		).rejects.toThrow();
+		await expect(resumeRepository.importMany([incoming, incoming], "replace")).rejects.toThrow();
+		expect(await resumeRepository.list()).toEqual([original]);
+		expect((await settingsRepository.get()).lastActiveResumeId).toBe(original.id);
+
+		expect(await resumeRepository.importMany([incoming], "replace")).toEqual([incoming]);
+		expect(await resumeRepository.list()).toEqual([incoming]);
+		expect((await settingsRepository.get()).lastActiveResumeId).toBeNull();
+	});
+});
+
+describe("workspace initialization and settings", () => {
+	it("seeds exactly once when startup calls overlap", async () => {
+		const results = await Promise.all([seedInitialResume(), seedInitialResume()]);
+		const [sample] = await resumeRepository.list();
+
+		expect(results).toEqual([sample, undefined]);
+		expect(sample).toMatchObject({ isSample: true, title: "Sample resume" });
+		expect((await settingsRepository.get()).lastActiveResumeId).toBe(sample.id);
+	});
+
+	it("keeps an intentionally empty workspace after the database reopens", async () => {
+		const sample = await seedInitialResume();
+		if (!sample) throw new Error("Expected a seeded sample");
+		await resumeRepository.remove(sample.id);
+		db.close();
+		await db.open();
+
+		expect(await seedInitialResume()).toBeUndefined();
+		expect(await resumeRepository.list()).toEqual([]);
+		expect(await settingsRepository.get()).toMatchObject({
+			lastActiveResumeId: null,
+			hasDismissedSampleBanner: false,
+			hasInitializedWorkspace: true,
+		});
+	});
+
+	it("preserves existing resumes and respects an explicitly empty workspace import", async () => {
+		const local = await resumeRepository.create(createBlankResume());
+		expect(await seedInitialResume()).toBeUndefined();
+		expect(await resumeRepository.list()).toEqual([local]);
+
+		await resumeRepository.importMany([], "replace");
+		expect(await seedInitialResume()).toBeUndefined();
+		expect(await resumeRepository.list()).toEqual([]);
+	});
+
+	it("defaults settings and combines concurrent edits with first-run initialization", async () => {
+		expect(await settingsRepository.get()).toEqual(defaultAppSettings);
+
+		await Promise.all([
+			settingsRepository.update({ theme: "dark" }),
+			seedInitialResume(),
+			settingsRepository.update({ previewZoom: 75, hasDismissedSampleBanner: true }),
+		]);
+		expect(await settingsRepository.get()).toMatchObject({
+			theme: "dark",
+			previewZoom: 75,
+			hasDismissedSampleBanner: true,
+			hasInitializedWorkspace: true,
+		});
+	});
+});

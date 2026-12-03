@@ -1,0 +1,227 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { createBlankResume } from "@/data/sample-resume";
+import { db } from "@/db/db";
+import { ResumeSaveConflictError, resumeRepository } from "@/db/repositories/resume-repository";
+import { settingsRepository } from "@/db/repositories/settings-repository";
+import { createEditorStore } from "@/stores/editor-store";
+import { createUiStore } from "@/stores/ui-store";
+
+beforeEach(async () => {
+	await db.delete();
+	await db.open();
+});
+
+afterEach(async () => {
+	vi.useRealTimers();
+	vi.restoreAllMocks();
+	await db.delete();
+});
+
+async function initializedEditor() {
+	const editor = createEditorStore();
+	await editor.getState().initialize();
+	return editor;
+}
+
+describe("editor store", () => {
+	it("groups typing, preserves unrelated references, and persists undo and redo", async () => {
+		const editor = await initializedEditor();
+		const actions = editor.getState();
+		const original = actions.getActiveResume()!;
+		vi.useFakeTimers({ toFake: ["Date", "clearTimeout", "setTimeout"] });
+		actions.setSummary("Edited");
+		actions.setSummary("Edited summary");
+		expect(editor.getState().draft?.experience).toBe(original.experience);
+		expect(editor.temporal.getState().pastStates).toHaveLength(1);
+
+		const saved = vi.spyOn(resumeRepository, "save");
+		await vi.advanceTimersByTimeAsync(349);
+		expect(saved).not.toHaveBeenCalled();
+		await vi.advanceTimersByTimeAsync(1);
+		await actions.flush();
+		expect(saved).toHaveBeenCalledTimes(1);
+		expect(editor.getState().saveStatus).toBe("saved");
+		expect(actions.getActiveResume()?.isSample).toBe(false);
+
+		actions.undo();
+		await actions.flush();
+		expect(await resumeRepository.getById(original.id)).toMatchObject({
+			summary: original.summary,
+			isSample: false,
+		});
+		actions.redo();
+		await actions.flush();
+		expect(await resumeRepository.getById(original.id)).toMatchObject({
+			summary: "Edited summary",
+		});
+	});
+
+	it("bounds history and treats visibility changes and reorders as discrete edits", async () => {
+		const editor = await initializedEditor();
+		const actions = editor.getState();
+		const original = actions.getActiveResume()!;
+		const role = original.experience[0];
+		actions.editRoleBullets(role.id, { type: "toggle", id: role.bullets[0].id });
+		actions.editItems("experience", { type: "move", id: role.id, beforeId: null });
+		expect(editor.temporal.getState().pastStates).toHaveLength(2);
+		expect(actions.getActiveResume()?.experience.map(({ id }) => id)).toEqual([
+			original.experience[1].id,
+			role.id,
+		]);
+		actions.undo();
+		expect(actions.getActiveResume()?.experience[0].bullets[0].visible).toBe(false);
+		actions.undo();
+		expect(actions.getActiveResume()?.experience).toBe(original.experience);
+
+		for (let index = 0; index < 60; index++) {
+			actions.rename(`Resume ${index}`);
+		}
+		expect(editor.temporal.getState().pastStates).toHaveLength(50);
+		expect(editor.temporal.getState().futureStates).toHaveLength(0);
+		await actions.flush();
+	});
+
+	it("edits optional sections and their entries while keeping core order and undoing removals", async () => {
+		const editor = await initializedEditor();
+		const actions = editor.getState();
+		actions.editOptionalSections({
+			type: "add",
+			item: { id: "custom", type: "custom", title: "Volunteer Work", visible: true },
+		});
+		actions.editOptionalSections({
+			type: "add",
+			item: { id: "projects", type: "projects", title: "Projects", visible: true },
+		});
+		actions.editCustomEntries("custom", {
+			type: "add",
+			item: { id: "entry", title: "Volunteer", visible: true, bullets: [] },
+		});
+		actions.editCustomBullets("custom", "entry", {
+			type: "add",
+			item: { id: "bullet", text: "Coached a class", visible: true },
+		});
+		actions.editOptionalSections({ type: "move", id: "projects", beforeId: "custom" });
+		expect(actions.getActiveResume()?.sectionOrder.map(({ id }) => id)).toEqual([
+			"summary",
+			"experience",
+			"skills",
+			"education",
+			"projects",
+			"custom",
+		]);
+		actions.editOptionalSections({ type: "remove", id: "custom" });
+		expect(actions.getActiveResume()?.customSections.custom).toBeUndefined();
+		actions.undo();
+		expect(actions.getActiveResume()?.customSections.custom[0].bullets[0].id).toBe("bullet");
+		await actions.flush();
+	});
+
+	it("finishes an in-flight write before saving a newer draft and backing up", async () => {
+		const editor = await initializedEditor();
+		const actions = editor.getState();
+		const save = resumeRepository.save;
+		let release!: () => void;
+		const waiting = new Promise<void>((resolve) => {
+			release = resolve;
+		});
+		const spy = vi
+			.spyOn(resumeRepository, "save")
+			.mockImplementationOnce(async (draft, version) => {
+				await waiting;
+				return save(draft, version);
+			});
+		actions.setSummary("First");
+		const saving = actions.flush();
+		actions.setSummary("Second");
+		const backup = actions.getWorkspaceBackupResumes();
+		expect(spy).toHaveBeenCalledTimes(1);
+		expect(editor.getState().saveStatus).toBe("saving");
+		release();
+		await saving;
+
+		await expect(backup).resolves.toEqual([expect.objectContaining({ summary: "Second" })]);
+		expect(spy).toHaveBeenCalledTimes(2);
+		expect(editor.getState().saveStatus).toBe("saved");
+	});
+
+	it("keeps a failed draft in place, then flushes it on retry and resets history when switching", async () => {
+		const editor = await initializedEditor();
+		const actions = editor.getState();
+		const id = actions.getActiveResume()!.id;
+		const next = await resumeRepository.create(createBlankResume("Next"));
+		vi.spyOn(resumeRepository, "save").mockRejectedValueOnce(new Error("Storage unavailable"));
+		actions.setSummary("Keep this");
+
+		await expect(actions.openResume(next.id)).rejects.toThrow("Storage unavailable");
+		expect(editor.getState().saveStatus).toBe("error");
+		expect(actions.getActiveResume()).toMatchObject({ id, summary: "Keep this" });
+		await actions.openResume(next.id);
+
+		expect(await resumeRepository.getById(id)).toMatchObject({ summary: "Keep this" });
+		expect(actions.getActiveResume()?.id).toBe(next.id);
+		expect(editor.temporal.getState().pastStates).toHaveLength(0);
+		expect((await settingsRepository.get()).lastActiveResumeId).toBe(next.id);
+	});
+
+	it("protects against changed or deleted records while retaining the local draft", async () => {
+		const editor = await initializedEditor();
+		const actions = editor.getState();
+		const original = actions.getActiveResume()!;
+		actions.setSummary("Local draft");
+		await resumeRepository.save({ ...original, summary: "Other tab" });
+		await expect(actions.flush()).rejects.toBeInstanceOf(ResumeSaveConflictError);
+		expect(await resumeRepository.getById(original.id)).toMatchObject({ summary: "Other tab" });
+		expect(actions.getActiveResume()?.summary).toBe("Local draft");
+
+		await resumeRepository.remove(original.id);
+		await expect(actions.flush()).rejects.toBeInstanceOf(ResumeSaveConflictError);
+		expect(await resumeRepository.getById(original.id)).toBeUndefined();
+	});
+
+	it("detects a workspace replacement with the same resume ID and timestamp", async () => {
+		const editor = await initializedEditor();
+		const actions = editor.getState();
+		const original = actions.getActiveResume()!;
+		actions.setSummary("Local draft");
+		await resumeRepository.importMany([{ ...original, summary: "Restored backup" }], "replace");
+
+		await expect(actions.flush()).rejects.toBeInstanceOf(ResumeSaveConflictError);
+		expect(await resumeRepository.getById(original.id)).toMatchObject({
+			summary: "Restored backup",
+		});
+		expect(actions.getActiveResume()?.summary).toBe("Local draft");
+	});
+
+	it("duplicates the latest draft, restores the selection, and stays empty after replace", async () => {
+		const editor = await initializedEditor();
+		const actions = editor.getState();
+		const original = actions.getActiveResume()!;
+		actions.setSummary("Latest version");
+		const copy = await actions.duplicateResume(original.id);
+		expect(copy.summary).toBe("Latest version");
+
+		const restored = await initializedEditor();
+		expect(restored.getState().getActiveResume()?.id).toBe(copy.id);
+		await actions.deleteResume(copy.id);
+		expect(actions.getActiveResume()?.id).toBe(original.id);
+
+		await actions.importResumes([], "replace");
+		expect(actions.getActiveResume()).toBeNull();
+		expect((await initializedEditor()).getState().getActiveResume()).toBeNull();
+
+		const imported = createBlankResume("Imported");
+		await actions.importResumes([imported], "merge");
+		expect((await settingsRepository.get()).lastActiveResumeId).toBe(imported.id);
+	});
+});
+
+it("loads and persists zoom independently from transient workspace state", async () => {
+	const ui = createUiStore();
+	ui.getState().setMode("preview");
+	ui.getState().setOverlay({ type: "layout" });
+	await Promise.all([ui.getState().setPreviewZoom(75), ui.getState().setPreviewZoom(100)]);
+
+	const reopened = createUiStore();
+	await reopened.getState().loadPreviewZoom();
+	expect(reopened.getState()).toMatchObject({ previewZoom: 100, mode: "edit", overlay: null });
+});

@@ -1,0 +1,143 @@
+import { db } from "@/db/db";
+import { settingsRepository } from "@/db/repositories/settings-repository";
+import {
+	resumeDocumentSchema,
+	type ResumeContent,
+	type ResumeDocument,
+} from "@/schemas/resume-schema";
+
+export class ResumeSaveConflictError extends Error {
+	constructor() {
+		super("This resume was changed or removed in another tab. Your draft is still available.");
+		this.name = "ResumeSaveConflictError";
+	}
+}
+
+export const resumeRepository = {
+	list(): Promise<ResumeDocument[]> {
+		return db.resumes.orderBy("updatedAt").reverse().toArray();
+	},
+
+	getById(id: string): Promise<ResumeDocument | undefined> {
+		return db.resumes.get(id);
+	},
+
+	getMostRecent(): Promise<ResumeDocument | undefined> {
+		return db.resumes.orderBy("updatedAt").last();
+	},
+
+	async create(input: ResumeContent): Promise<ResumeDocument> {
+		const now = Date.now();
+		const resume = resumeDocumentSchema.parse({
+			...input,
+			id: crypto.randomUUID(),
+			schemaVersion: 1,
+			isSample: false,
+			createdAt: now,
+			updatedAt: now,
+		});
+		await db.resumes.add(resume);
+		return resume;
+	},
+
+	async save(input: ResumeDocument, expected?: ResumeDocument): Promise<ResumeDocument> {
+		const resume = resumeDocumentSchema.parse(input);
+		return db.transaction("rw", db.resumes, async () => {
+			const stored = await db.resumes.get(resume.id);
+			if (expected) {
+				// A workspace backup can restore different content with the same saved timestamp.
+				if (
+					stored?.updatedAt !== expected.updatedAt ||
+					JSON.stringify(stored) !== JSON.stringify(expected)
+				) {
+					throw new ResumeSaveConflictError();
+				}
+			}
+
+			resume.isSample = false;
+			const previous = stored?.updatedAt;
+			const now = Date.now();
+			resume.updatedAt =
+				previous === undefined || previous === Number.MAX_SAFE_INTEGER
+					? now
+					: Math.max(now, previous + 1);
+			await db.resumes.put(resume);
+			return resume;
+		});
+	},
+
+	async duplicate(id: string, newTitle?: string): Promise<ResumeDocument | undefined> {
+		return db.transaction("rw", db.resumes, async () => {
+			const original = await resumeRepository.getById(id);
+			if (!original) return undefined;
+
+			return resumeRepository.create({
+				...original,
+				title: newTitle ?? original.title + " (Copy)",
+			});
+		});
+	},
+
+	async remove(id: string): Promise<void> {
+		await db.transaction("rw", db.resumes, db.settings, async () => {
+			const removed = await db.resumes.where("id").equals(id).delete();
+			if (removed === 0) return;
+
+			const settings = await settingsRepository.get();
+			if (!settings.hasInitializedWorkspace || settings.lastActiveResumeId === id) {
+				await settingsRepository.update({
+					hasInitializedWorkspace: true,
+					lastActiveResumeId:
+						settings.lastActiveResumeId === id ? null : settings.lastActiveResumeId,
+				});
+			}
+		});
+	},
+
+	async importMany(
+		inputs: readonly unknown[],
+		mode: "merge" | "replace",
+	): Promise<ResumeDocument[]> {
+		const resumes = resumeDocumentSchema.array().parse(inputs);
+
+		if (mode === "replace") {
+			return db.transaction("rw", db.resumes, db.settings, async () => {
+				await db.resumes.clear();
+				await db.resumes.bulkAdd(resumes);
+
+				const settings = await settingsRepository.get();
+				const lastActiveResumeId = resumes.some(({ id }) => id === settings.lastActiveResumeId)
+					? settings.lastActiveResumeId
+					: null;
+				await settingsRepository.update({ hasInitializedWorkspace: true, lastActiveResumeId });
+				return resumes;
+			});
+		}
+
+		if (resumes.length === 0) return resumes;
+
+		return db.transaction("rw", db.resumes, async () => {
+			const incomingIds = new Set(resumes.map(({ id }) => id));
+			const existingIds = await db.resumes
+				.where("id")
+				.anyOf([...incomingIds])
+				.primaryKeys();
+			const usedIds = new Set(existingIds);
+
+			for (const resume of resumes) {
+				if (usedIds.has(resume.id)) {
+					let newId = crypto.randomUUID();
+					while (incomingIds.has(newId) || usedIds.has(newId)) {
+						newId = crypto.randomUUID();
+					}
+					resume.id = newId;
+					resume.title += " (Imported)";
+				}
+				usedIds.add(resume.id);
+			}
+
+			await db.resumes.bulkAdd(resumes);
+			return resumes;
+		});
+	},
+};

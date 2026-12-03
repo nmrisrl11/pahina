@@ -10,14 +10,15 @@
 
 Read the relevant doc before scaffolding or implementing any feature:
 
-| Document                | Purpose                                                                                                                                       |
-| :---------------------- | :-------------------------------------------------------------------------------------------------------------------------------------------- |
-| `docs/brand.md`         | Brand identity, naming, voice, copywriting, and product philosophy                                                                            |
-| `docs/design-system.md` | Neutral monochrome palette, UI typography (`Newsreader` + `Inter` + `JetBrains Mono`), A4/Letter sheet presets, and `@media print` invariants |
-| `docs/architecture.md`  | Tech stack, folder structure, Dexie + Zustand (`zundo`) state flow, modular PDF exporter boundary, and DX guardrails                          |
-| `docs/data-schema.md`   | Zod schemas, TypeScript domain types, Dexie tables/migrations, and JSON import/export envelope                                                |
-| `docs/mvp.md`           | v1.0 MVP scope, split-pane UX, ATS Health Checker rules, and acceptance criteria                                                              |
-| `docs/roadmap.md`       | Post-MVP phases (PWA offline install, PeerJS P2P sync, optional `pdfcn.dev` WASM exporter)                                                    |
+| Document                      | Purpose                                                                                                                                       |
+| :---------------------------- | :-------------------------------------------------------------------------------------------------------------------------------------------- |
+| `docs/brand.md`               | Brand identity, naming, voice, copywriting, and product philosophy                                                                            |
+| `docs/design-system.md`       | Neutral monochrome palette, UI typography (`Newsreader` + `Inter` + `JetBrains Mono`), A4/Letter sheet presets, and `@media print` invariants |
+| `docs/architecture.md`        | Tech stack, folder structure, Dexie + Zustand (`zundo`) state flow, modular PDF exporter boundary, and DX guardrails                          |
+| `docs/data-schema.md`         | Zod schemas, TypeScript domain types, Dexie tables/migrations, and JSON import/export envelope                                                |
+| `docs/mvp.md`                 | v1.0 MVP scope, split-pane UX, ATS Health Checker rules, and acceptance criteria                                                              |
+| `docs/implementation-plan.md` | Phased v1.0 implementation guidelines, target files, performance/SEO checklist, and phase exit criteria for AI agents                         |
+| `docs/roadmap.md`             | Post-MVP phases (PWA offline install, PeerJS P2P sync, optional `pdfcn.dev` WASM exporter)                                                    |
 
 ---
 

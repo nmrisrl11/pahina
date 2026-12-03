@@ -35,6 +35,7 @@ pahina/
 │   ├── brand.md
 │   ├── data-schema.md
 │   ├── design-system.md
+│   ├── implementation-plan.md
 │   ├── mvp.md
 │   └── roadmap.md
 ├── public/
@@ -61,15 +62,17 @@ pahina/
 │   │   └── settings-schema.ts
 │   ├── stores/
 │   │   ├── editor-store.ts        # Zustand + zundo (active resume, dirty state, undo/redo)
+│   │   ├── resume-edits.ts        # Immutable item and section edits
 │   │   └── ui-store.ts            # Active pane, preview zoom, active drawer/dialog
 │   ├── lib/
 │   │   ├── ats-checker.ts         # Pure deterministic ATS health checks
+│   │   ├── resume-link.ts         # Shared validation for HTTPS and email links
 │   │   ├── exporters/
 │   │   │   ├── types.ts           # ResumeExporter interface
 │   │   │   ├── print-exporter.ts  # v1.0 native @media print implementation
 │   │   │   └── json-exporter.ts   # .json backup download & validated import
-│   │   ├── filename.ts            # Clean PDF/JSON filename generator (e.g. "Israel, Nomer - Resume")
-│   │   └── utils.ts               # cn(), crypto.randomUUID(), debounce
+│   │   ├── filename.ts            # Safe PDF and JSON filenames
+│   │   └── utils.ts               # cn() class name helper
 │   ├── data/
 │   │   └── sample-resume.ts       # Realistic sample resume for first-time visitors
 │   ├── components/
@@ -100,14 +103,14 @@ Zustand `editor-store` (wrapped with `zundo` temporal middleware)
 ### Why Zustand + Dexie (Not Direct Dexie-on-Keystroke)
 
 - Typing into controlled inputs or dragging bullets directly against IndexedDB causes cursor jumps and makes undo/redo painful.
-- Keeping the active resume in **Zustand + `zundo`** gives 0ms typing latency and crisp undo/redo, while **Dexie** serves as the durable local-first store for the resume list, switching/duplicating variants, and page reloads.
-- Switching resumes flushes any pending debounced save first, loads the newly selected resume from `resumeRepository`, and resets the `zundo` history stack cleanly.
+- **Zustand + `zundo`** updates the draft synchronously and tracks undo and redo. **Dexie** persists the resume list and variants across reloads.
+- Switching resumes flushes pending changes, loads the selection from `resumeRepository`, and clears the undo history. Autosave checks the last saved snapshot before writing. A conflicting write or deletion leaves the draft in memory for recovery.
 
 ---
 
 ## 4. Modular PDF Exporter Boundary
 
-To keep v1.0 simple while leaving a clean path for `pdfcn.dev` (`@pdfcn/forme` or `@pdfcn/takumi`) in Phase 2, all export actions go through `src/lib/exporters/types.ts`:
+PDF export goes through `src/lib/exporters/types.ts`. A future `pdfcn.dev` adapter can use the same interface.
 
 ```ts
 export interface ExportOptions {
@@ -121,7 +124,7 @@ export interface ResumeExporter {
 }
 ```
 
-- **v1.0 (`print-exporter.ts`):** Temporarily sets `document.title` to the clean export filename (so the browser's "Save as PDF" dialog pre-fills e.g. `Israel, Nomer - Resume.pdf`), triggers `window.print()`, and restores `document.title` on `afterprint`.
+- **v1.0 (`print-exporter.ts`)** sets `document.title` to the sanitized export name, triggers `window.print()`, and restores the title on `afterprint`. For example, a browser may suggest `Mara Reyes - Resume.pdf`.
 - **Future v2 (`pdfcn-exporter.ts`):** Can implement the exact same `ResumeExporter` interface using `@pdfcn/forme` WASM without touching the editor or store.
 
 ---

@@ -12,3 +12,9 @@ createRoot(document.getElementById("root")!).render(
 		<App />
 	</StrictMode>,
 );
+
+void import("@/db/seed")
+	.then(({ seedInitialResume }) => seedInitialResume())
+	.catch((error: unknown) => {
+		console.error("Could not initialize local resume storage.", error);
+	});
