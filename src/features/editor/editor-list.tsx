@@ -1,5 +1,6 @@
 import { ChevronDownIcon, EllipsisIcon, PlusIcon, Trash2Icon } from "lucide-react";
-import { memo, useCallback, useState, type ComponentType } from "react";
+import { memo, useCallback, useState, type ComponentType, type ReactNode } from "react";
+import { useShallow } from "zustand/react/shallow";
 import { Button } from "@/components/ui/button";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import {
@@ -11,6 +12,7 @@ import {
 	DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { editorId, useEditorFocus, VisibilityButton } from "@/features/editor/editor-controls";
+import { EditorSortableItem, EditorSortableList } from "@/features/editor/editor-sortable";
 import type { ItemEdit } from "@/stores/resume-edits";
 
 type ListItem = { id: string; visible: boolean };
@@ -30,6 +32,8 @@ interface ItemRowProps<Item extends ListItem> extends ItemFieldsProps<Item> {
 	following?: string;
 	moveDownBefore?: string;
 	onRemove: (id: string, fallback?: string) => void;
+	move: (id: string, beforeId: string | null) => void;
+	order: readonly string[];
 }
 
 function ItemRow<Item extends ListItem>({
@@ -44,9 +48,12 @@ function ItemRow<Item extends ListItem>({
 	following,
 	moveDownBefore,
 	onRemove,
+	move,
+	order,
 }: ItemRowProps<Item>) {
-	const header = (
+	const header = (handle: ReactNode) => (
 		<div className="flex min-w-0 items-center gap-1">
+			{handle}
 			{collapsible ? (
 				<CollapsibleTrigger asChild>
 					<Button
@@ -110,23 +117,30 @@ function ItemRow<Item extends ListItem>({
 		</div>
 	);
 	return (
-		<li
+		<EditorSortableItem
+			as="li"
+			scope={scope}
+			itemId={item.id}
+			items={order}
+			label={label}
+			move={move}
 			className="min-w-0 rounded-lg border bg-surface p-2.5"
 			id={editorId("row", scope, item.id)}
-			tabIndex={-1}
 		>
-			{collapsible ? (
-				<Collapsible defaultOpen={newItem}>
-					{header}
-					<CollapsibleContent>{fields}</CollapsibleContent>
-				</Collapsible>
-			) : (
-				<>
-					{header}
-					{fields}
-				</>
-			)}
-		</li>
+			{(handle) =>
+				collapsible ? (
+					<Collapsible defaultOpen={newItem}>
+						{header(handle)}
+						<CollapsibleContent>{fields}</CollapsibleContent>
+					</Collapsible>
+				) : (
+					<>
+						{header(handle)}
+						{fields}
+					</>
+				)
+			}
+		</EditorSortableItem>
 	);
 }
 const MemoItemRow = memo(ItemRow) as typeof ItemRow;
@@ -153,6 +167,11 @@ export function EditorList<Item extends ListItem>({
 	const focus = useEditorFocus();
 	const [newId, setNewId] = useState<string>();
 	const addId = editorId("add", scope);
+	const order = useShallow((list: readonly Item[]) => list.map(({ id }) => id))(items);
+	const move = useCallback(
+		(id: string, beforeId: string | null) => edit({ type: "move", id, beforeId }),
+		[edit],
+	);
 	const remove = useCallback(
 		(id: string, fallback?: string) => {
 			edit({ type: "remove", id });
@@ -165,22 +184,26 @@ export function EditorList<Item extends ListItem>({
 		<div className="flex min-w-0 flex-col items-start gap-2">
 			{items.length > 0 && (
 				<ul className="flex w-full min-w-0 flex-col gap-2" aria-label={`${noun} items`}>
-					{items.map((item, index) => (
-						<MemoItemRow
-							key={item.id}
-							item={item}
-							scope={scope}
-							label={labelFor?.(item).trim() || `${noun} ${index + 1}`}
-							fields={fields}
-							edit={edit}
-							collapsible={collapsible}
-							newItem={item.id === newId}
-							previous={items[index - 1]?.id}
-							following={items[index + 1]?.id}
-							moveDownBefore={items[index + 2]?.id}
-							onRemove={remove}
-						/>
-					))}
+					<EditorSortableList scope={scope} items={order}>
+						{items.map((item, index) => (
+							<MemoItemRow
+								key={item.id}
+								item={item}
+								scope={scope}
+								label={labelFor?.(item).trim() || `${noun} ${index + 1}`}
+								fields={fields}
+								edit={edit}
+								collapsible={collapsible}
+								newItem={item.id === newId}
+								previous={items[index - 1]?.id}
+								following={items[index + 1]?.id}
+								moveDownBefore={items[index + 2]?.id}
+								onRemove={remove}
+								order={order}
+								move={move}
+							/>
+						))}
+					</EditorSortableList>
 				</ul>
 			)}
 			<Button

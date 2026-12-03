@@ -63,7 +63,15 @@
 	}
 }
 
+.workspace-shell [data-editor-drag] {
+	touch-action: none;
+}
+
 @media (prefers-reduced-motion: reduce) {
+	[data-editor-sortable] {
+		transition: none !important;
+	}
+
 	:is(
 		[data-slot="dialog-overlay"],
 		[data-slot="alert-dialog-overlay"],

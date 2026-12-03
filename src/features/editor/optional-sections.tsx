@@ -14,6 +14,7 @@ import { FieldGroup } from "@/components/ui/field";
 import { BulletEditor, bulletListScope } from "@/features/editor/bullet-editor";
 import { editorId, EditorField, useEditorFocus } from "@/features/editor/editor-controls";
 import { EditorList, type EditItem, type ItemFieldsProps } from "@/features/editor/editor-list";
+import { EditorSortableItem, EditorSortableList } from "@/features/editor/editor-sortable";
 import { EntryFields, type EntryField } from "@/features/editor/entry-fields";
 import { SectionEditor, sectionListScope, sectionPanelId } from "@/features/editor/section-editor";
 import { getResumeLinkHref } from "@/lib/resume-link";
@@ -29,6 +30,7 @@ const sectionNames = {
 };
 const sectionOptions = Object.entries(sectionNames) as [OptionalSection["type"], string][];
 const addSectionId = editorId("add", "optional-section");
+const optionalOrderScope = editorId("list", "optional-sections");
 export const optionalTitleId = (id: string) => editorId("field", "optional-section", id, "title");
 
 const projectFields = [
@@ -242,47 +244,73 @@ function OptionalSectionMenu({
 }
 
 export function OptionalPanels({ sections }: { sections: readonly OptionalSection[] }) {
-	return sections.map((section, index) => {
-		const { id, type } = section;
-		const scope = sectionListScope(section);
-		const label = section.title.trim() || sectionNames[type];
-		const titleId = optionalTitleId(id);
-		return (
-			<SectionEditor
-				key={id}
-				section={{ ...section, title: label }}
-				actions={
-					<OptionalSectionMenu
+	const order = useMemo(() => sections.map(({ id }) => id), [sections]);
+	return (
+		<EditorSortableList scope={optionalOrderScope} items={order}>
+			{sections.map((section, index) => {
+				const { id, type } = section;
+				const scope = sectionListScope(section);
+				const label = section.title.trim() || sectionNames[type];
+				const titleId = optionalTitleId(id);
+				return (
+					<EditorSortableItem
+						key={id}
+						as="div"
+						scope={optionalOrderScope}
+						itemId={id}
+						items={order}
 						label={label}
-						id={id}
-						previous={sections[index - 1]?.id}
-						following={sections[index + 1]?.id}
-						afterFollowing={sections[index + 2]?.id}
-					/>
-				}
-			>
-				<div className="flex flex-col gap-4">
-					<FieldGroup>
-						<EditorField
-							id={titleId}
-							label="Section heading"
-							value={section.title}
-							update={(title) => {
-								editorStore
-									.getState()
-									.editOptionalSections({ type: "update", id, changes: { title } }, titleId);
-							}}
-						/>
-					</FieldGroup>
-					{type === "projects" ? (
-						<Projects scope={scope} />
-					) : (
-						<CustomEntries id={id} type={type} scope={scope} />
-					)}
-				</div>
-			</SectionEditor>
-		);
-	});
+						move={moveOptionalSection}
+					>
+						{(handle) => (
+							<SectionEditor
+								section={{ ...section, title: label }}
+								actions={
+									<>
+										{handle}
+										<OptionalSectionMenu
+											label={label}
+											id={id}
+											previous={sections[index - 1]?.id}
+											following={sections[index + 1]?.id}
+											afterFollowing={sections[index + 2]?.id}
+										/>
+									</>
+								}
+							>
+								<div className="flex flex-col gap-4">
+									<FieldGroup>
+										<EditorField
+											id={titleId}
+											label="Section heading"
+											value={section.title}
+											update={(title) => {
+												editorStore
+													.getState()
+													.editOptionalSections(
+														{ type: "update", id, changes: { title } },
+														titleId,
+													);
+											}}
+										/>
+									</FieldGroup>
+									{type === "projects" ? (
+										<Projects scope={scope} />
+									) : (
+										<CustomEntries id={id} type={type} scope={scope} />
+									)}
+								</div>
+							</SectionEditor>
+						)}
+					</EditorSortableItem>
+				);
+			})}
+		</EditorSortableList>
+	);
+}
+
+function moveOptionalSection(id: string, beforeId: string | null) {
+	editorStore.getState().editOptionalSections({ type: "move", id, beforeId });
 }
 
 export function AddOptionalSection({

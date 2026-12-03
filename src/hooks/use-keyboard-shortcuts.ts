@@ -22,7 +22,12 @@ export function useKeyboardShortcuts({
 			return;
 		}
 		const editor = editorStore.getState();
-		if (editor.isTransitioning || uiStore.getState().overlay) return;
+		if (
+			editor.isTransitioning ||
+			uiStore.getState().overlay ||
+			document.querySelector('[data-editor-drag][aria-pressed="true"]')
+		)
+			return;
 
 		const key = event.key.toLowerCase();
 		if (key === "p" && !event.shiftKey && document.querySelector('[data-resume-sheet="true"]')) {

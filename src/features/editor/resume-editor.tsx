@@ -9,6 +9,7 @@ import {
 	ExperienceSection,
 	SkillsSection,
 } from "@/features/editor/core-sections";
+import { EditorDragContext } from "@/features/editor/editor-sortable";
 import { AddOptionalSection, OptionalPanels } from "@/features/editor/optional-sections";
 import { sectionPanelId } from "@/features/editor/section-editor";
 import { SummarySection } from "@/features/editor/summary-section";
@@ -80,20 +81,22 @@ export function ResumeEditor({ onRename }: { onRename: () => void }) {
 			</div>
 			<fieldset disabled={busy} className="flex min-w-0 flex-col gap-3">
 				<legend className="sr-only">Resume editor</legend>
-				<Accordion
-					type="multiple"
-					value={open.filter((id) => visiblePanelIds.has(id))}
-					onValueChange={setOpen}
-					className="border-t"
-				>
-					<ContactSection />
-					{coreTypes.map((type) => {
-						const Editor = coreEditors[type];
-						const section = sections?.find((item) => item.type === type) ?? missingCore[type];
-						return <Editor key={type} section={section} />;
-					})}
-					<OptionalPanels sections={optional} />
-				</Accordion>
+				<EditorDragContext>
+					<Accordion
+						type="multiple"
+						value={open.filter((id) => visiblePanelIds.has(id))}
+						onValueChange={setOpen}
+						className="border-t"
+					>
+						<ContactSection />
+						{coreTypes.map((type) => {
+							const Editor = coreEditors[type];
+							const section = sections?.find((item) => item.type === type) ?? missingCore[type];
+							return <Editor key={type} section={section} />;
+						})}
+						<OptionalPanels sections={optional} />
+					</Accordion>
+				</EditorDragContext>
 				<AddOptionalSection sections={optional} openPanel={openPanel} />
 			</fieldset>
 		</section>
