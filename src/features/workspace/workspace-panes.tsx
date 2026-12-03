@@ -1,64 +1,10 @@
-import { EyeIcon, EyeOffIcon, FileTextIcon, PencilIcon } from "lucide-react";
 import { useStore } from "zustand";
-import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { ResumeEditor } from "@/features/editor/resume-editor";
 import { PreviewPane } from "@/features/preview/preview-pane";
 import type { SheetPreset } from "@/schemas/resume-schema";
 import { editorStore } from "@/stores/editor-store";
 import { uiStore } from "@/stores/ui-store";
-
-function EditorPane({ onRename }: { onRename: () => void }) {
-	const title = useStore(editorStore, (state) => state.draft?.title);
-	const sections = useStore(editorStore, (state) => state.draft?.sectionOrder);
-	const busy = useStore(editorStore, (state) => state.isTransitioning);
-
-	return (
-		<section
-			className="mx-auto flex w-full max-w-xl flex-col gap-7"
-			aria-labelledby="resume-heading"
-		>
-			<div className="flex items-start justify-between gap-3">
-				<h1
-					id="resume-heading"
-					className="min-w-0 font-display text-4xl leading-tight wrap-anywhere sm:text-5xl"
-				>
-					{title}
-				</h1>
-				<Button
-					id="editor-rename"
-					variant="ghost"
-					size="icon"
-					disabled={busy}
-					aria-label="Rename active resume"
-					onClick={onRename}
-				>
-					<PencilIcon />
-				</Button>
-			</div>
-			<div>
-				<h2 className="pb-2 text-sm font-medium">Resume sections</h2>
-				<ul className="divide-y border-y">
-					<li className="flex items-center gap-3 py-3 text-sm">
-						<FileTextIcon className="size-4 shrink-0 text-muted-foreground" />
-						Header &amp; Contact
-					</li>
-					{sections?.map(({ id, title, visible }) => {
-						const Icon = visible ? EyeIcon : EyeOffIcon;
-						return (
-							<li key={id} className="flex items-center gap-3 py-3 text-sm">
-								<Icon className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
-								<span className="wrap-anywhere">{title}</span>
-								{!visible && (
-									<span className="ml-auto shrink-0 text-xs text-muted-foreground">Hidden</span>
-								)}
-							</li>
-						);
-					})}
-				</ul>
-			</div>
-		</section>
-	);
-}
 
 export function WorkspacePanes({
 	onRename,
@@ -70,6 +16,7 @@ export function WorkspacePanes({
 	onPrintReady: (preset: SheetPreset | null) => void;
 }) {
 	const mode = useStore(uiStore, (state) => state.mode);
+	const resumeId = useStore(editorStore, (state) => state.metadata?.id);
 	return (
 		<Tabs
 			value={mode}
@@ -95,7 +42,7 @@ export function WorkspacePanes({
 					className="min-w-0 bg-background p-5 data-[state=inactive]:hidden sm:p-8 lg:overflow-y-auto lg:overscroll-contain lg:data-[state=inactive]:block"
 					data-print-hide="true"
 				>
-					<EditorPane onRename={onRename} />
+					<ResumeEditor key={resumeId} onRename={onRename} />
 				</TabsContent>
 				<TabsContent
 					value="preview"

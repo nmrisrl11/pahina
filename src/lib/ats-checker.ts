@@ -1,5 +1,10 @@
 import { getResumeLinkHref } from "@/lib/resume-link";
-import { stripInlineBold } from "@/lib/resume-text";
+import {
+	countResumeCharacters,
+	countResumeWords,
+	stripInlineBold,
+	summaryWordLimit,
+} from "@/lib/resume-text";
 import {
 	coreSectionTitles,
 	isCoreSectionType,
@@ -34,33 +39,8 @@ type AtsContent = Pick<
 	"basics" | "summary" | "experience" | "projects" | "customSections" | "sectionOrder"
 >;
 
-const wordSegmenter =
-	typeof Intl.Segmenter === "function"
-		? new Intl.Segmenter("en", { granularity: "word" })
-		: undefined;
-
-function exceedsWordLimit(text: string, limit: number) {
-	let wordCount = 0;
-	if (!wordSegmenter) {
-		for (const _word of text.matchAll(/[\p{L}\p{N}][\p{L}\p{M}\p{N}'’]*/gu)) {
-			if (++wordCount > limit) return true;
-		}
-		return false;
-	}
-
-	for (const { isWordLike } of wordSegmenter.segment(text)) {
-		if (isWordLike && ++wordCount > limit) return true;
-	}
-	return false;
-}
-
 function exceedsCharacterLimit(text: string, limit: number) {
-	const displayed = stripInlineBold(text).trim();
-	let length = 0;
-	for (const _character of displayed) {
-		if (++length > limit) return true;
-	}
-	return false;
+	return countResumeCharacters(stripInlineBold(text).trim(), limit) > limit;
 }
 
 function checkBullets(
@@ -136,7 +116,7 @@ export function checkAts(resume: AtsContent, pages?: AtsPageEstimate): AtsFindin
 
 		switch (type) {
 			case "summary":
-				if (exceedsWordLimit(resume.summary, 75)) {
+				if (countResumeWords(resume.summary, summaryWordLimit) > summaryWordLimit) {
 					findings.push({
 						check: "summary-length",
 						severity: "info",
