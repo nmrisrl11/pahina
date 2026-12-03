@@ -172,7 +172,7 @@ function ImportDialog({
 						/>
 						<FieldError
 							id="backup-issues"
-							className="max-h-36 overflow-y-auto wrap-anywhere"
+							className="subtle-scrollbar max-h-36 overflow-y-auto wrap-anywhere"
 							errors={issues.map(({ path, message }) => ({
 								message: path ? `${path} · ${message}` : message,
 							}))}

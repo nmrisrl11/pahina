@@ -185,7 +185,7 @@ export function AtsPanel({ disabled }: { disabled: boolean }) {
 				sideOffset={14}
 				collisionPadding={12}
 				aria-label="ATS Check"
-				className="max-h-[min(26rem,var(--radix-popover-content-available-height))] w-80 overflow-y-auto overscroll-contain"
+				className="subtle-scrollbar max-h-[min(26rem,var(--radix-popover-content-available-height))] w-80 overflow-y-auto overscroll-contain"
 				onCloseAutoFocus={onCloseAutoFocus}
 			>
 				<PopoverHeader>
@@ -200,7 +200,7 @@ export function AtsPanel({ disabled }: { disabled: boolean }) {
 		<Dialog open={open} onOpenChange={setOpen}>
 			<DialogTrigger asChild>{trigger}</DialogTrigger>
 			<DialogContent
-				className="max-h-[calc(100dvh-2rem)] overflow-y-auto overscroll-contain"
+				className="subtle-scrollbar max-h-[calc(100dvh-2rem)] overflow-y-auto overscroll-contain"
 				onCloseAutoFocus={onCloseAutoFocus}
 			>
 				<DialogHeader>

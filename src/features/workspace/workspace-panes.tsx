@@ -37,7 +37,7 @@ export function WorkspacePanes({
 				<TabsContent
 					value="edit"
 					forceMount
-					className="min-w-0 bg-background p-5 data-[state=inactive]:hidden sm:p-8 lg:overflow-y-auto lg:overscroll-contain lg:data-[state=inactive]:block"
+					className="subtle-scrollbar min-w-0 bg-background p-5 data-[state=inactive]:hidden sm:p-8 lg:overflow-y-auto lg:overscroll-contain lg:data-[state=inactive]:block"
 					data-print-hide="true"
 				>
 					<ResumeEditor key={resumeId} />

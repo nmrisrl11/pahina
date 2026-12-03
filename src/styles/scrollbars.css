@@ -1,6 +1,56 @@
 @layer base {
-	:root {
-		scrollbar-width: thin;
-		scrollbar-color: var(--muted-foreground) transparent;
+	@media screen and (pointer: fine) and (forced-colors: none) {
+		:where(html, .subtle-scrollbar) {
+			--scrollbar-thumb: color-mix(in oklab, var(--muted-foreground) 72%, var(--background));
+			--scrollbar-track: transparent;
+			--scrollbar-size: 0.625rem;
+
+			scrollbar-width: thin;
+			scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+
+			@media (prefers-contrast: more) {
+				--scrollbar-thumb: var(--foreground);
+				--scrollbar-track: var(--background);
+				--scrollbar-size: 0.875rem;
+
+				scrollbar-width: auto;
+			}
+
+			/* Use the rounded thumb where these pseudo-elements are available. */
+			@supports selector(::-webkit-scrollbar) {
+				scrollbar-width: auto;
+				scrollbar-color: auto;
+
+				&::-webkit-scrollbar {
+					width: var(--scrollbar-size);
+					height: var(--scrollbar-size);
+				}
+
+				&::-webkit-scrollbar-track {
+					background: var(--scrollbar-track);
+				}
+
+				&::-webkit-scrollbar-thumb {
+					border: 2px solid transparent;
+					border-radius: 9999px;
+					background: var(--scrollbar-thumb) padding-box;
+				}
+
+				@media (hover: hover) {
+					&::-webkit-scrollbar-thumb:hover,
+					&::-webkit-scrollbar-thumb:active {
+						background-color: var(--foreground);
+					}
+				}
+
+				&::-webkit-scrollbar-corner {
+					background: var(--scrollbar-track);
+				}
+
+				&::-webkit-scrollbar-button {
+					display: none;
+				}
+			}
+		}
 	}
 }

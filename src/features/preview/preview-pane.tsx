@@ -182,7 +182,7 @@ const PreviewDocument = memo(function PreviewDocument({
 			</header>
 			<div
 				id="resume-preview-scroll"
-				className="resume-preview-scroll min-h-0 min-w-0 flex-1 overflow-auto overscroll-contain px-4 py-7 sm:px-7 sm:py-9"
+				className="resume-preview-scroll subtle-scrollbar min-h-0 min-w-0 flex-1 overflow-auto overscroll-contain px-4 py-7 sm:px-7 sm:py-9"
 				data-resume-print-flow="true"
 				role="region"
 				aria-label="Scrollable resume preview"
