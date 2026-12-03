@@ -10,11 +10,14 @@ export type EditorFocusTarget = {
 	panelId: string;
 	rowId?: string;
 	fieldId?: string;
+	selectText?: boolean;
 };
 type WorkspaceOverlay =
 	| { type: "resume-switcher" | "layout" | "backup" | "ats" | "theme" }
 	| { type: "import" }
-	| { type: "rename" | "delete"; resumeId: string };
+	| { type: "delete"; resumeId: string };
+
+export type ResumeTitleEdit = { resumeId: string; triggerId: string };
 
 interface UiState {
 	mode: "edit" | "preview";
@@ -24,11 +27,14 @@ interface UiState {
 	overlay: WorkspaceOverlay | null;
 	pageEstimate: AtsPageEstimate | null;
 	editorFocus: EditorFocusTarget | null;
+	resumeTitleEdit: ResumeTitleEdit | null;
 	setMode(mode: UiState["mode"]): void;
 	setOverlay(overlay: WorkspaceOverlay | null): void;
 	setPageEstimate(estimate: AtsPageEstimate | null): void;
 	requestEditorFocus(target: EditorFocusTarget): void;
 	clearEditorFocus(target: EditorFocusTarget): void;
+	editResumeTitle(request: ResumeTitleEdit): void;
+	closeResumeTitleEdit(request: ResumeTitleEdit): void;
 	loadPreferences(): Promise<void>;
 	setPreviewZoom(zoom: PreviewZoom): Promise<void>;
 	setTheme(theme: WorkspaceTheme): Promise<void>;
@@ -46,11 +52,21 @@ export function createUiStore() {
 		overlay: null,
 		pageEstimate: null,
 		editorFocus: null,
+		resumeTitleEdit: null,
 		setMode: (mode) => set({ mode }),
 		setOverlay: (overlay) => set({ overlay }),
 		requestEditorFocus: (editorFocus) => set({ editorFocus, mode: "edit", overlay: null }),
 		clearEditorFocus: (target) =>
 			set((state) => (state.editorFocus === target ? { editorFocus: null } : state)),
+		editResumeTitle: (request) =>
+			set((state) => ({
+				mode: "edit",
+				overlay: null,
+				resumeTitleEdit:
+					state.resumeTitleEdit?.resumeId === request.resumeId ? state.resumeTitleEdit : request,
+			})),
+		closeResumeTitleEdit: (request) =>
+			set((state) => (state.resumeTitleEdit === request ? { resumeTitleEdit: null } : state)),
 		setPageEstimate: (pageEstimate) =>
 			set((state) => {
 				const current = state.pageEstimate;

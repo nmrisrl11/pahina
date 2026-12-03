@@ -12,7 +12,7 @@
 - **Center/Right:**
   - `Undo` / `Redo` icon buttons (with `Ctrl+Z` / `Ctrl+Y` tooltips)
   - `ATS Check` pill showing live status count (e.g., `ATS · All clear` or `ATS · 2 notes`)
-  - `Layout` popover (Paper Size: `A4` / `Letter`, Font Preset, Density, Margins)
+  - `Layout` popover with paper silhouettes for `A4` and `Letter`, type samples, line spacing, and margin guides
   - `Backup` menu (`Export JSON`, `Export All`, `Import JSON`)
   - Theme toggle (`Light` / `Dark` for app UI only)
   - Primary CTA: **`Export PDF`**
@@ -20,9 +20,11 @@
 ### Split-Pane Workspace
 
 - **Left Pane — Structured Editor (`44–48%` desktop):**
+  - Edit the resume title in its heading. The **Resume Switcher** `Rename` action opens the same inline editor.
+  - Row and optional section removals ask for confirmation beside the item. Deleting a resume opens an alert dialog.
   - Clean collapsible section cards for:
     1. **Header & Contact** (Name, Headline, Location, Phone, Email, reorderable/toggleable Links)
-    2. **Summary** (Textarea + live word/character hint)
+    2. **Summary** (Auto-growing textarea with a height limit and a live word/character hint)
     3. **Work Experience** (Add/edit/delete roles, drag to reorder roles, drag to reorder bullets, inline `**bold**` syntax support, per-role & per-bullet `EyeIcon`/`EyeOffIcon` visibility toggle)
     4. **Technical Skills** (Grouped rows: Category + comma/tag items, drag to reorder, per-group visibility toggle)
     5. **Education** (Institution, Degree, Dates, optional notes)

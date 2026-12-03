@@ -1,17 +1,16 @@
-import { PencilIcon } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 import { useStore } from "zustand";
 import { Accordion } from "@/components/ui/accordion";
-import { Button } from "@/components/ui/button";
 import { ContactSection, contactPanelId } from "@/features/editor/contact-section";
 import {
 	EducationSection,
 	ExperienceSection,
 	SkillsSection,
 } from "@/features/editor/core-sections";
-import { EditorDragContext } from "@/features/editor/editor-sortable";
 import { editorId } from "@/features/editor/editor-controls";
+import { EditorDragContext } from "@/features/editor/editor-sortable";
 import { AddOptionalSection, OptionalPanels } from "@/features/editor/optional-sections";
+import { ResumeTitle } from "@/features/editor/resume-title";
 import { sectionPanelId } from "@/features/editor/section-editor";
 import { SummarySection } from "@/features/editor/summary-section";
 import {
@@ -40,8 +39,7 @@ const fixedPanelIds = new Set([
 	...coreTypes.map((type) => sectionPanelId(missingCore[type])),
 ]);
 
-export function ResumeEditor({ onRename }: { onRename: () => void }) {
-	const title = useStore(editorStore, ({ draft }) => draft?.title);
+export function ResumeEditor() {
 	const resumeId = useStore(editorStore, ({ metadata }) => metadata?.id);
 	const sections = useStore(editorStore, ({ draft }) => draft?.sectionOrder);
 	const busy = useStore(editorStore, (state) => state.isTransitioning);
@@ -89,6 +87,7 @@ export function ResumeEditor({ onRename }: { onRename: () => void }) {
 					.getElementById(editorId("section", request.panelId))
 					?.querySelector<HTMLButtonElement>('[data-slot="accordion-trigger"]');
 				(field ?? trigger ?? fallback)?.focus();
+				if (request.selectText && field instanceof HTMLInputElement) field.select();
 				if (fallback) openPanel(request.panelId);
 				uiStore.getState().clearEditorFocus(request);
 			});
@@ -101,24 +100,7 @@ export function ResumeEditor({ onRename }: { onRename: () => void }) {
 			className="mx-auto flex w-full max-w-xl flex-col gap-5"
 			aria-labelledby="resume-heading"
 		>
-			<div className="flex items-start justify-between gap-3">
-				<h1
-					id="resume-heading"
-					className="min-w-0 font-display text-4xl leading-tight wrap-anywhere sm:text-5xl"
-				>
-					{title}
-				</h1>
-				<Button
-					id="editor-rename"
-					variant="ghost"
-					size="icon"
-					disabled={busy}
-					aria-label="Rename active resume"
-					onClick={onRename}
-				>
-					<PencilIcon />
-				</Button>
-			</div>
+			<ResumeTitle resumeId={resumeId} busy={busy} />
 			<fieldset disabled={busy} className="flex min-w-0 flex-col gap-3">
 				<legend className="sr-only">Resume editor</legend>
 				<EditorDragContext>

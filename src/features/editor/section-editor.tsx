@@ -23,10 +23,12 @@ export function SectionEditor({
 	section,
 	children,
 	actions,
+	confirmation,
 }: {
 	section: ResumeSectionConfig;
 	children: ReactNode;
 	actions?: ReactNode;
+	confirmation?: ReactNode;
 }) {
 	const { type, id } = section;
 	const title =
@@ -36,6 +38,7 @@ export function SectionEditor({
 		<EditorPanel
 			sectionId={sectionPanelId(section)}
 			title={title}
+			confirmation={confirmation}
 			actions={
 				<>
 					{!section.visible && <span className="text-xs text-muted-foreground">Hidden</span>}

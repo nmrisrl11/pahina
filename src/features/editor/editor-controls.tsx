@@ -126,11 +126,13 @@ export function EditorPanel({
 	title,
 	children,
 	actions,
+	confirmation,
 }: {
 	sectionId: string;
 	title: string;
 	children: ReactNode;
 	actions?: ReactNode;
+	confirmation?: ReactNode;
 }) {
 	return (
 		<AccordionItem
@@ -144,6 +146,7 @@ export function EditorPanel({
 				</AccordionTrigger>
 				{actions}
 			</div>
+			{confirmation}
 			<AccordionContent className="px-1.5 pt-1 pb-5">{children}</AccordionContent>
 		</AccordionItem>
 	);

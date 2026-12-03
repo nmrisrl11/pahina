@@ -1,4 +1,4 @@
-import { EllipsisIcon, PlusIcon, Trash2Icon } from "lucide-react";
+import { EllipsisIcon, PencilIcon, PlusIcon, Trash2Icon } from "lucide-react";
 import { createContext, useCallback, useContext, useMemo, useRef } from "react";
 import { useStore } from "zustand";
 import { Button } from "@/components/ui/button";
@@ -16,11 +16,13 @@ import { editorId, EditorField, useEditorFocus } from "@/features/editor/editor-
 import { EditorList, type EditItem, type ItemFieldsProps } from "@/features/editor/editor-list";
 import { EditorSortableItem, EditorSortableList } from "@/features/editor/editor-sortable";
 import { EntryFields, type EntryField } from "@/features/editor/entry-fields";
+import { InlineRemove, useInlineRemove } from "@/features/editor/inline-remove";
 import { SectionEditor, sectionListScope, sectionPanelId } from "@/features/editor/section-editor";
 import { getResumeLinkHref } from "@/lib/resume-link";
 import type { BulletItem, CustomEntryItem, ProjectItem } from "@/schemas/resume-schema";
 import { editorStore } from "@/stores/editor-store";
 import type { OptionalSection } from "@/stores/resume-edits";
+import { uiStore } from "@/stores/ui-store";
 
 const sectionNames = {
 	projects: "Projects",
@@ -180,131 +182,162 @@ function CustomEntries({
 	);
 }
 
-function OptionalSectionMenu({
-	label,
-	id,
-	previous,
-	following,
-	afterFollowing,
+function OptionalPanel({
+	section,
+	order,
+	index,
+	onRemove,
 }: {
-	label: string;
-	id: string;
-	previous?: string;
-	following?: string;
-	afterFollowing?: string;
+	section: OptionalSection;
+	order: string[];
+	index: number;
+	onRemove: (id: string) => void;
 }) {
-	const focus = useEditorFocus();
+	const { id, type } = section;
+	const scope = sectionListScope(section);
+	const label = section.title.trim() || sectionNames[type];
+	const titleId = optionalTitleId(id);
+	const previous = order[index - 1];
+	const following = order[index + 1];
+	const removal = useInlineRemove();
+	const renaming = useRef(false);
+
 	return (
-		<DropdownMenu>
-			<DropdownMenuTrigger asChild>
-				<Button variant="ghost" size="icon" aria-label={`Section actions for ${label}`}>
-					<EllipsisIcon />
-				</Button>
-			</DropdownMenuTrigger>
-			<DropdownMenuContent align="end">
-				<DropdownMenuGroup>
-					<DropdownMenuItem
-						disabled={!previous}
-						onSelect={() => {
-							if (previous)
-								editorStore
-									.getState()
-									.editOptionalSections({ type: "move", id, beforeId: previous });
-						}}
-					>
-						Move up
-					</DropdownMenuItem>
-					<DropdownMenuItem
-						disabled={!following}
-						onSelect={() =>
-							editorStore
-								.getState()
-								.editOptionalSections({ type: "move", id, beforeId: afterFollowing ?? null })
-						}
-					>
-						Move down
-					</DropdownMenuItem>
-				</DropdownMenuGroup>
-				<DropdownMenuSeparator />
-				<DropdownMenuGroup>
-					<DropdownMenuItem
-						variant="destructive"
-						onSelect={() => {
-							editorStore.getState().editOptionalSections({ type: "remove", id });
-							focus(addSectionId);
-						}}
-					>
-						<Trash2Icon />
-						Remove section
-					</DropdownMenuItem>
-				</DropdownMenuGroup>
-			</DropdownMenuContent>
-		</DropdownMenu>
+		<EditorSortableItem
+			as="div"
+			scope={optionalOrderScope}
+			itemId={id}
+			items={order}
+			label={label}
+			move={moveOptionalSection}
+		>
+			{(handle) => (
+				<SectionEditor
+					section={{ ...section, title: label }}
+					actions={
+						<>
+							{handle}
+							<DropdownMenu>
+								<DropdownMenuTrigger asChild>
+									<Button
+										ref={removal.trigger}
+										variant="ghost"
+										size="icon"
+										aria-label={`Section actions for ${label}`}
+									>
+										<EllipsisIcon />
+									</Button>
+								</DropdownMenuTrigger>
+								<DropdownMenuContent
+									align="end"
+									onCloseAutoFocus={(event) => {
+										if (renaming.current) event.preventDefault();
+										renaming.current = false;
+										removal.onMenuClose(event);
+									}}
+								>
+									<DropdownMenuGroup>
+										<DropdownMenuItem
+											onSelect={() => {
+												const resumeId = editorStore.getState().metadata?.id;
+												if (!resumeId) return;
+												renaming.current = true;
+												uiStore.getState().requestEditorFocus({
+													resumeId,
+													panelId: sectionPanelId(section),
+													fieldId: titleId,
+													selectText: true,
+												});
+											}}
+										>
+											<PencilIcon />
+											Rename section
+										</DropdownMenuItem>
+										<DropdownMenuItem
+											disabled={!previous}
+											onSelect={() => {
+												if (previous) moveOptionalSection(id, previous);
+											}}
+										>
+											Move up
+										</DropdownMenuItem>
+										<DropdownMenuItem
+											disabled={!following}
+											onSelect={() => moveOptionalSection(id, order[index + 2] ?? null)}
+										>
+											Move down
+										</DropdownMenuItem>
+									</DropdownMenuGroup>
+									<DropdownMenuSeparator />
+									<DropdownMenuGroup>
+										<DropdownMenuItem variant="destructive" onSelect={removal.request}>
+											<Trash2Icon />
+											Remove section
+										</DropdownMenuItem>
+									</DropdownMenuGroup>
+								</DropdownMenuContent>
+							</DropdownMenu>
+						</>
+					}
+					confirmation={
+						removal.open && (
+							<InlineRemove
+								label={label}
+								action="Remove section"
+								cancelRef={removal.cancel}
+								onCancel={removal.cancelAndRestore}
+								onDismiss={removal.dismiss}
+								onRemove={() => onRemove(id)}
+							/>
+						)
+					}
+				>
+					<div className="flex flex-col gap-4">
+						<FieldGroup>
+							<EditorField
+								id={titleId}
+								label="Section heading"
+								value={section.title}
+								update={(title) => {
+									editorStore
+										.getState()
+										.editOptionalSections({ type: "update", id, changes: { title } }, titleId);
+								}}
+							/>
+						</FieldGroup>
+						{type === "projects" ? (
+							<Projects scope={scope} />
+						) : (
+							<CustomEntries id={id} type={type} scope={scope} />
+						)}
+					</div>
+				</SectionEditor>
+			)}
+		</EditorSortableItem>
 	);
 }
 
 export function OptionalPanels({ sections }: { sections: readonly OptionalSection[] }) {
 	const order = useMemo(() => sections.map(({ id }) => id), [sections]);
+	const focus = useEditorFocus();
+	const remove = useCallback(
+		(id: string) => {
+			editorStore.getState().editOptionalSections({ type: "remove", id });
+			focus(addSectionId);
+		},
+		[focus],
+	);
 	return (
 		<EditorSortableList scope={optionalOrderScope} items={order}>
-			{sections.map((section, index) => {
-				const { id, type } = section;
-				const scope = sectionListScope(section);
-				const label = section.title.trim() || sectionNames[type];
-				const titleId = optionalTitleId(id);
-				return (
-					<EditorSortableItem
-						key={id}
-						as="div"
-						scope={optionalOrderScope}
-						itemId={id}
-						items={order}
-						label={label}
-						move={moveOptionalSection}
-					>
-						{(handle) => (
-							<SectionEditor
-								section={{ ...section, title: label }}
-								actions={
-									<>
-										{handle}
-										<OptionalSectionMenu
-											label={label}
-											id={id}
-											previous={sections[index - 1]?.id}
-											following={sections[index + 1]?.id}
-											afterFollowing={sections[index + 2]?.id}
-										/>
-									</>
-								}
-							>
-								<div className="flex flex-col gap-4">
-									<FieldGroup>
-										<EditorField
-											id={titleId}
-											label="Section heading"
-											value={section.title}
-											update={(title) => {
-												editorStore
-													.getState()
-													.editOptionalSections(
-														{ type: "update", id, changes: { title } },
-														titleId,
-													);
-											}}
-										/>
-									</FieldGroup>
-									{type === "projects" ? (
-										<Projects scope={scope} />
-									) : (
-										<CustomEntries id={id} type={type} scope={scope} />
-									)}
-								</div>
-							</SectionEditor>
-						)}
-					</EditorSortableItem>
-				);
-			})}
+			{sections.map((section, index) => (
+				<OptionalPanel
+					key={section.id}
+					section={section}
+					order={order}
+					index={index}
+					onRemove={remove}
+				/>
+			))}
 		</EditorSortableList>
 	);
 }

@@ -13,6 +13,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { editorId, useEditorFocus, VisibilityButton } from "@/features/editor/editor-controls";
 import { EditorSortableItem, EditorSortableList } from "@/features/editor/editor-sortable";
+import { InlineRemove, useInlineRemove } from "@/features/editor/inline-remove";
 import type { ItemEdit } from "@/stores/resume-edits";
 
 type ListItem = { id: string; visible: boolean };
@@ -51,6 +52,7 @@ function ItemRow<Item extends ListItem>({
 	move,
 	order,
 }: ItemRowProps<Item>) {
+	const removal = useInlineRemove();
 	const header = (handle: ReactNode) => (
 		<div className="flex min-w-0 items-center gap-1">
 			{handle}
@@ -76,11 +78,16 @@ function ItemRow<Item extends ListItem>({
 			/>
 			<DropdownMenu>
 				<DropdownMenuTrigger asChild>
-					<Button variant="ghost" size="icon" aria-label={`Actions for ${label}`}>
+					<Button
+						ref={removal.trigger}
+						variant="ghost"
+						size="icon"
+						aria-label={`Actions for ${label}`}
+					>
 						<EllipsisIcon />
 					</Button>
 				</DropdownMenuTrigger>
-				<DropdownMenuContent align="end">
+				<DropdownMenuContent align="end" onCloseAutoFocus={removal.onMenuClose}>
 					<DropdownMenuGroup>
 						<DropdownMenuItem
 							disabled={!previous}
@@ -99,10 +106,7 @@ function ItemRow<Item extends ListItem>({
 					</DropdownMenuGroup>
 					<DropdownMenuSeparator />
 					<DropdownMenuGroup>
-						<DropdownMenuItem
-							variant="destructive"
-							onSelect={() => onRemove(item.id, following ?? previous)}
-						>
+						<DropdownMenuItem variant="destructive" onSelect={removal.request}>
 							<Trash2Icon />
 							Remove
 						</DropdownMenuItem>
@@ -110,6 +114,16 @@ function ItemRow<Item extends ListItem>({
 				</DropdownMenuContent>
 			</DropdownMenu>
 		</div>
+	);
+	const confirmation = removal.open && (
+		<InlineRemove
+			label={label}
+			action="Remove"
+			cancelRef={removal.cancel}
+			onCancel={removal.cancelAndRestore}
+			onDismiss={removal.dismiss}
+			onRemove={() => onRemove(item.id, following ?? previous)}
+		/>
 	);
 	const fields = (
 		<div className="min-w-0 pt-2">
@@ -131,11 +145,13 @@ function ItemRow<Item extends ListItem>({
 				collapsible ? (
 					<Collapsible defaultOpen={newItem}>
 						{header(handle)}
+						{confirmation}
 						<CollapsibleContent>{fields}</CollapsibleContent>
 					</Collapsible>
 				) : (
 					<>
 						{header(handle)}
+						{confirmation}
 						{fields}
 					</>
 				)

@@ -1,4 +1,4 @@
-import { useRef, useState, type FormEvent } from "react";
+import { useRef, useState } from "react";
 import {
 	AlertDialog,
 	AlertDialogAction,
@@ -24,7 +24,7 @@ import { readJsonBackup } from "@/lib/exporters/json-exporter";
 import type { BackupParseResult } from "@/schemas/backup-schema";
 import { editorStore } from "@/stores/editor-store";
 
-type DialogKind = "rename" | "delete" | "import";
+type DialogKind = "delete" | "import";
 type MaybeError = string | undefined;
 
 interface DialogProps {
@@ -34,81 +34,6 @@ interface DialogProps {
 
 function errorMessage(error: unknown): string {
 	return error instanceof Error ? error.message : "The operation failed. Try again.";
-}
-
-function RenameDialog({ title, onClose, restoreFocus }: DialogProps & { title: string }) {
-	const [value, setValue] = useState(title);
-	const [error, setError] = useState<MaybeError>();
-	const [busy, setBusy] = useState(false);
-
-	async function rename(event: FormEvent<HTMLFormElement>) {
-		event.preventDefault();
-		const next = value.trim();
-		if (!next) {
-			setError("Enter a resume title.");
-			return;
-		}
-
-		setBusy(true);
-		try {
-			const editor = editorStore.getState();
-			editor.rename(next);
-			await editor.flush();
-			onClose();
-		} catch (cause) {
-			setError(errorMessage(cause));
-		} finally {
-			setBusy(false);
-		}
-	}
-
-	return (
-		<Dialog
-			open
-			onOpenChange={(open) => {
-				if (!open && !busy) onClose();
-			}}
-		>
-			<DialogContent onCloseAutoFocus={restoreFocus} showCloseButton={!busy}>
-				<DialogHeader>
-					<DialogTitle>Rename resume</DialogTitle>
-					<DialogDescription>Update the title shown in the resume switcher.</DialogDescription>
-				</DialogHeader>
-				<form
-					onSubmit={(event) => {
-						void rename(event);
-					}}
-					className="flex flex-col gap-4"
-				>
-					<FieldGroup>
-						<Field data-invalid={Boolean(error)}>
-							<FieldLabel htmlFor="resume-title">Resume title</FieldLabel>
-							<Input
-								id="resume-title"
-								value={value}
-								readOnly={busy}
-								aria-invalid={Boolean(error)}
-								aria-describedby={error ? "resume-title-error" : undefined}
-								onChange={(event) => {
-									setValue(event.target.value);
-									setError(undefined);
-								}}
-							/>
-							<FieldError id="resume-title-error">{error}</FieldError>
-						</Field>
-					</FieldGroup>
-					<DialogFooter>
-						<Button type="button" variant="outline" disabled={busy} onClick={onClose}>
-							Cancel
-						</Button>
-						<Button type="submit" disabled={busy}>
-							{busy ? "Saving…" : "Save title"}
-						</Button>
-					</DialogFooter>
-				</form>
-			</DialogContent>
-		</Dialog>
-	);
 }
 
 function DeleteDialog({
@@ -332,7 +257,6 @@ export default function WorkspaceDialogs({
 	onImported: (count: number) => void;
 }) {
 	const props = { onClose, restoreFocus };
-	if (kind === "rename") return <RenameDialog {...props} title={title} />;
 	if (kind === "delete" && id) return <DeleteDialog {...props} title={title} id={id} />;
 	if (kind === "import") return <ImportDialog {...props} onImported={onImported} />;
 }

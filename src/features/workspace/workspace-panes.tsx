@@ -7,11 +7,9 @@ import { editorStore } from "@/stores/editor-store";
 import { uiStore } from "@/stores/ui-store";
 
 export function WorkspacePanes({
-	onRename,
 	onError,
 	onPrintReady,
 }: {
-	onRename: () => void;
 	onError: (error: unknown) => void;
 	onPrintReady: (preset: SheetPreset | null) => void;
 }) {
@@ -42,7 +40,7 @@ export function WorkspacePanes({
 					className="min-w-0 bg-background p-5 data-[state=inactive]:hidden sm:p-8 lg:overflow-y-auto lg:overscroll-contain lg:data-[state=inactive]:block"
 					data-print-hide="true"
 				>
-					<ResumeEditor key={resumeId} onRename={onRename} />
+					<ResumeEditor key={resumeId} />
 				</TabsContent>
 				<TabsContent
 					value="preview"

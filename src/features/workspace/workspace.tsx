@@ -157,12 +157,16 @@ export default function Workspace() {
 	const theme = useStore(uiStore, (state) => state.theme);
 	const dialog = useStore(uiStore, (state) => {
 		const overlay = state.overlay;
-		return overlay?.type === "rename" || overlay?.type === "delete" || overlay?.type === "import"
-			? overlay
-			: null;
+		return overlay?.type === "delete" || overlay?.type === "import" ? overlay : null;
 	});
 	const focusReturn = useRef<string>(undefined);
 	useTheme(theme);
+	useEffect(() => {
+		const ui = uiStore.getState();
+		if (ui.resumeTitleEdit && ui.resumeTitleEdit.resumeId !== resumeId) {
+			ui.closeResumeTitleEdit(ui.resumeTitleEdit);
+		}
+	}, [resumeId]);
 
 	useEffect(() => {
 		let mounted = true;
@@ -199,15 +203,12 @@ export default function Workspace() {
 			message: cause instanceof Error ? cause.message : "The operation failed. Try again.",
 		});
 	}, []);
-	const openDialog = useCallback(
-		(type: "rename" | "delete" | "import", triggerId: string, id?: string) => {
-			focusReturn.current = triggerId;
-			const { setOverlay } = uiStore.getState();
-			if (type === "import") setOverlay({ type });
-			else if (id) setOverlay({ type, resumeId: id });
-		},
-		[],
-	);
+	const openDialog = useCallback((type: "delete" | "import", triggerId: string, id?: string) => {
+		focusReturn.current = triggerId;
+		const { setOverlay } = uiStore.getState();
+		if (type === "import") setOverlay({ type });
+		else if (id) setOverlay({ type, resumeId: id });
+	}, []);
 	const closeDialog = useCallback(() => uiStore.getState().setOverlay(null), []);
 	const restoreFocus = useCallback((event: Event) => {
 		event.preventDefault();
@@ -284,11 +285,7 @@ export default function Workspace() {
 				)}
 				<main className="flex min-h-0 flex-1 flex-col" data-resume-print-flow="true">
 					{resumeId ? (
-						<WorkspacePanes
-							onError={onError}
-							onPrintReady={setPrintReadyPreset}
-							onRename={() => openDialog("rename", "editor-rename", resumeId)}
-						/>
+						<WorkspacePanes onError={onError} onPrintReady={setPrintReadyPreset} />
 					) : (
 						<EmptyWorkspace
 							onError={onError}

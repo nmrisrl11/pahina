@@ -16,7 +16,7 @@ import {
 	Undo2Icon,
 	UploadIcon,
 } from "lucide-react";
-import { memo } from "react";
+import { memo, useRef } from "react";
 import { useStore } from "zustand";
 import { Button } from "@/components/ui/button";
 import {
@@ -40,11 +40,7 @@ import { editorStore } from "@/stores/editor-store";
 import { uiStore } from "@/stores/ui-store";
 
 type OnError = (error: unknown) => void;
-type OpenDialog = (
-	type: "rename" | "delete" | "import",
-	triggerId: string,
-	resumeId?: string,
-) => void;
+type OpenDialog = (type: "delete" | "import", triggerId: string, resumeId?: string) => void;
 
 function ResumeList({ activeId, onError }: { activeId?: string; onError: OnError }) {
 	const resumes = useLiveQuery(() => resumeRepository.listSummaries());
@@ -83,6 +79,7 @@ function ResumeSwitcher({
 	const id = useStore(editorStore, (state) => state.metadata?.id);
 	const title = useStore(editorStore, (state) => state.draft?.title);
 	const open = useStore(uiStore, (state) => state.overlay?.type === "resume-switcher");
+	const renaming = useRef(false);
 	const triggerId = "resume-switcher";
 	return (
 		<DropdownMenu
@@ -111,7 +108,9 @@ function ResumeSwitcher({
 				className="max-h-[min(24rem,var(--radix-dropdown-menu-content-available-height))] w-64"
 				onCloseAutoFocus={(event) => {
 					const type = uiStore.getState().overlay?.type;
-					if (type === "rename" || type === "delete") event.preventDefault();
+					if (renaming.current || type === "delete") event.preventDefault();
+					if (renaming.current) document.getElementById("resume-title")?.focus();
+					renaming.current = false;
 				}}
 			>
 				{open && <ResumeList activeId={id} onError={onError} />}
@@ -134,7 +133,12 @@ function ResumeSwitcher({
 								<CopyIcon />
 								Duplicate &amp; tailor
 							</DropdownMenuItem>
-							<DropdownMenuItem onSelect={() => openDialog("rename", triggerId, id)}>
+							<DropdownMenuItem
+								onSelect={() => {
+									renaming.current = true;
+									uiStore.getState().editResumeTitle({ resumeId: id, triggerId });
+								}}
+							>
 								<PencilIcon />
 								Rename
 							</DropdownMenuItem>
