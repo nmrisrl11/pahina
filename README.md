@@ -86,6 +86,8 @@ Open [localhost:5173](http://localhost:5173) or the address printed by Vite. The
 
 To set up the browser tests, run `npx playwright install chromium` once, then run `npm run test:browser`.
 
+With the development server running, open `/dev/ui-audit.html` on the same origin to switch between demo, worst-case, empty, single-resume, and 1,284-resume fixtures. Each dataset uses a separate IndexedDB workspace. The audit page is available only on the development server.
+
 Inside a Git checkout, `npm ci` installs the Lefthook hooks through the `prepare` script. Pre-commit checks staged files. Pre-push runs type checking and tests in parallel. If you change the editor or print styles, also check that the exported PDF preserves readable text, clickable links, and the intended section order.
 
 ### CI and production deployment

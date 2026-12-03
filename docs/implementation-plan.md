@@ -278,6 +278,6 @@
 - Chromium produced 54 native print PDFs to verify the paper, margin, density, and typography combinations. Separate fixtures covered tagged direct PDFs and long, mixed-script resumes.
 - The [protected Vercel preview](https://pahina-28u1g8niu-nmrisrl.vercel.app/) built with Node.js 24 and `npm ci`. The hosted checks covered the sample resume, PDF download, metadata, cache headers, and missing paths.
 - The first production audit measured about 425 kB on a cold desktop visit and 3.81 MB for the first direct PDF export. Warm visits reused the assets and revalidated the HTML. The browser produced the resume file locally.
-- Direct PDF preserved Vietnamese and Chinese text in both PDF readers used during testing. One reader inserted spaces around Vietnamese characters in the browser-print PDF.
-- GitHub Actions deployed the production site. The physical phone smoke test remains open.
-- The v1 closeout checks the Library and job keyword matcher on a physical phone, then runs `break-ui` as the final UI pass. Verify saved edits, backup restore, and representative exports before calling v1 complete.
+- The release UI pass used the dev-only audit fixtures in Chromium and WebKit from 320 px through desktop, including dark mode and 200% text sizing. It covered the Library, editor, ATS matcher, recovery states, and a Library with 1,284 resumes.
+- A two-resume JSON backup restored exactly in a fresh browser profile. Representative A4 and multi-page Letter PDFs preserved selectable text, clickable links, and section order. Direct PDF preserved Vietnamese and Chinese text in both readers used during testing. One reader inserted spaces around a Vietnamese character in the browser-print PDF.
+- The installed iPhone shortcut exposed status-bar and toolbar layout issues. The safe-area and responsive fixes passed local browser checks. Confirm production is serving the new revision and retest from the installed iPhone before closing v1.
