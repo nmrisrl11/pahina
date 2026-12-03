@@ -6,30 +6,32 @@
 	"git": {
 		"deploymentEnabled": { "main": false }
 	},
-	"headers": [
+	"routes": [
+		{ "handle": "hit" },
 		{
-			"source": "/assets/:path*",
-			"headers": [{ "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }]
+			"src": "^/assets(?:/.*)?$",
+			"headers": { "Cache-Control": "public, max-age=31536000, immutable" },
+			"continue": true
 		},
 		{
-			"source": "/pdf-fonts/:version/:file(.*\\.ttf\\.gzip)",
-			"headers": [{ "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }]
+			"src": "^/pdf-fonts/[^/]+/.*\\.ttf\\.gzip$",
+			"headers": { "Cache-Control": "public, max-age=31536000, immutable" },
+			"continue": true
 		},
 		{
-			"source": "/icons/:path*",
-			"headers": [{ "key": "Cache-Control", "value": "public, max-age=86400" }]
+			"src": "^/icons(?:/.*)?$",
+			"headers": { "Cache-Control": "public, max-age=86400" },
+			"continue": true
 		},
 		{
-			"source": "/:file(og-image\\.jpg|site\\.webmanifest|favicon\\.svg|favicon\\.ico|apple-touch-icon\\.png|robots\\.txt|sitemap\\.xml|llms\\.txt)",
-			"headers": [{ "key": "Cache-Control", "value": "public, max-age=3600" }]
+			"src": "^/(?:og-image\\.jpg|site\\.webmanifest|favicon\\.svg|favicon\\.ico|apple-touch-icon\\.png|robots\\.txt|sitemap\\.xml|llms\\.txt)$",
+			"headers": { "Cache-Control": "public, max-age=3600" },
+			"continue": true
 		},
 		{
-			"source": "/",
-			"headers": [{ "key": "Cache-Control", "value": "public, max-age=0, must-revalidate" }]
-		},
-		{
-			"source": "/index.html",
-			"headers": [{ "key": "Cache-Control", "value": "public, max-age=0, must-revalidate" }]
+			"src": "^/(?:index\\.html)?$",
+			"headers": { "Cache-Control": "public, max-age=0, must-revalidate" },
+			"continue": true
 		}
 	]
 }

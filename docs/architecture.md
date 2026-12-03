@@ -162,6 +162,8 @@ Vite groups React and shared workspace dependencies into two vendor chunks. Expo
 
 Vite builds the standalone `404.html` alongside `index.html`. Both pages reference content-hashed stylesheets under `/assets/`. Vercel serves the custom 404 for unmatched page requests. The 404 renders with JavaScript disabled.
 
+The cache rules run in Vercel’s `hit` routing phase. Successful static files get the configured cache lifetime. Missing paths, including missing assets, use Vercel’s error-response cache policy.
+
 ### Project Agent Skills
 
 Codex loads project skills from [`.agents/skills/`](../.agents/skills/), where

@@ -265,7 +265,7 @@
    - Use Rolldown `codeSplitting.groups` for React and the shared workspace dependencies. Load the workspace at startup and keep document exporters and workspace dialogs on demand.
    - Audit `@fontsource-variable/*` subset/transfer cost per visit and verify total first-load transferred KB and heap usage.
    - Cache hashed `/assets/*` and versioned PDF font files immutably. Give public icons and metadata shorter lifetimes and revalidate the HTML entry point.
-   - Verify that a hosted missing path returns the branded page with HTTP 404 and that the 404 stylesheet uses the immutable asset policy.
+   - Verify that a hosted missing path returns the branded page with HTTP 404, that the 404 stylesheet uses the immutable asset policy, and that missing asset URLs revalidate.
 4. **Final Release Verification:**
    - The GitHub Actions workflow uses Node.js 24, caches npm downloads and generated PDF fonts, and gates production deployment on checks, tests, and the build.
    - All v1.0 acceptance criteria in `docs/mvp.md` verified.
