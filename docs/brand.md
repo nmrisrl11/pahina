@@ -29,20 +29,20 @@ A Filipino (Tagalog) word meaning **"page"** (from Spanish _página_).
 - Literally means **page** — the core unit of a clean, scannable resume.
 - Pairs naturally with **Sulok** (_corner_) and **DayBook** in the same indie local-first product family.
 - Short (6 letters), phonetic, easy to pronounce globally, and completely free of generic `"ResumeAI / CVPro"` clichés.
-- Planned deployment origin **`pahina-app.vercel.app`** follows the naming used by Sulok. A stable origin lets returning browsers find their local IndexedDB data.
+- The production origin **`pahina-app.vercel.app`** follows the naming used by Sulok. A stable origin lets returning browsers find their local IndexedDB data.
 
 ---
 
 ## Product Positioning
 
-| Attribute             | Value                                                                                                                                                       |
-| :-------------------- | :---------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **App Name**          | Pahina                                                                                                                                                      |
-| **Title Tag**         | `Pahina — Your career, cleanly typeset.`                                                                                                                    |
-| **Tagline / Slogan**  | `Your career, cleanly typeset.`                                                                                                                             |
-| **Short Description** | A local-first, ATS-friendly resume builder with live A4/Letter preview, instant tailoring toggles, and clean print-to-PDF export. No accounts, no paywalls. |
-| **Audience**          | Developers, designers, and professionals who want full ownership of their resume data and crisp, recruiter-ready typography.                                |
-| **Privacy Model**     | 100% browser-local (IndexedDB + JSON backup). Ships with a realistic sample resume for first-time visitors.                                                 |
+| Attribute             | Value                                                                                                                                               |
+| :-------------------- | :-------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **App Name**          | Pahina                                                                                                                                              |
+| **Title Tag**         | `Pahina — Your career, cleanly typeset.`                                                                                                            |
+| **Tagline / Slogan**  | `Your career, cleanly typeset.`                                                                                                                     |
+| **Short Description** | A local-first, ATS-friendly resume builder with live A4/Letter preview, instant tailoring toggles, and direct PDF export. No accounts, no paywalls. |
+| **Audience**          | Developers, designers, and professionals who want full ownership of their resume data and crisp, recruiter-ready typography.                        |
+| **Privacy Model**     | 100% browser-local (IndexedDB + JSON backup). Ships with a realistic sample resume for first-time visitors.                                         |
 
 ---
 
@@ -62,7 +62,7 @@ Pahina should feel:
 
 | Context                   | Copy                                                                                                   |
 | :------------------------ | :----------------------------------------------------------------------------------------------------- |
-| Primary CTA (Export)      | `Export PDF`                                                                                           |
+| Primary CTA (Export)      | `Export`                                                                                               |
 | Duplicate for tailoring   | `Duplicate & tailor`                                                                                   |
 | Visibility toggle tooltip | `Hide on this resume` / `Show on this resume`                                                          |
 | Sample data banner        | `You're viewing a sample resume. Edit freely or start a blank page — everything stays on your device.` |
@@ -85,6 +85,7 @@ Pahina should feel:
 | `public/favicon.svg`                     | `64×64` SVG                   | Primary modern browser SVG favicon                   |
 | `public/favicon.ico`                     | `16 / 32 / 48` multi-size ICO | Legacy browser & Windows tab favicon                 |
 | `public/apple-touch-icon.png`            | `180×180` PNG                 | iOS home screen icon                                 |
+| `public/og-image.jpg`                    | `1200×630` JPEG               | Open Graph & Twitter social sharing card             |
 | `public/icons/favicon-16x16.png`         | `16×16` PNG                   | Small PNG favicon fallback                           |
 | `public/icons/favicon-32x32.png`         | `32×32` PNG                   | Standard PNG favicon fallback                        |
 | `public/icons/icon-192.png`              | `192×192` PNG                 | Web app manifest / Android icon                      |

@@ -10,7 +10,8 @@ Inspired by the proven local-first patterns in **Sulok** and **DayBook**:
 
 ### 2.1 PWA Offline Install (`vite-plugin-pwa`)
 
-- Add `vite-plugin-pwa` with precached static assets + self-hosted `@fontsource-variable/*` fonts so Pahina works 100% offline as an installable desktop/mobile app.
+- Add `vite-plugin-pwa` with a service worker for offline use of the app shell, editor, and self-hosted fonts. The MVP already has a web manifest and app icons.
+- Verify which document exports are available offline. Give the PDF worker, WebAssembly, and the font subsets an explicit caching policy.
 - Show a subtle non-intrusive update toast when a new build is available.
 
 ### 2.2 Peer-to-Peer Device Sync (`PeerJS` / WebRTC)

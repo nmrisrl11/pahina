@@ -18,7 +18,7 @@ Pahina uses a strict neutral monochrome scale inspired by print paper and ink.
 | `--foreground`         | `#0A0A0A` | Primary headings & ink                                      |
 | `--muted-foreground`   | `#52525B` | Secondary labels, helper text (WCAG AA `>= 7.0:1` on white) |
 | `--border`             | `#E4E4E7` | Hairline dividers & input strokes                           |
-| `--primary`            | `#18181B` | Primary actions (`Export PDF`, `New Resume`)                |
+| `--primary`            | `#18181B` | Primary actions (`Export`, `New blank`)                     |
 | `--primary-foreground` | `#FAFAFA` | Text on primary actions                                     |
 
 ### Dark Mode
@@ -138,6 +138,8 @@ Every print stylesheet rule in `src/styles/print.css` must preserve these invari
 - **No columns / tables for layout:** Strictly linear top-to-bottom block flow so every ATS parses sections in exact reading order.
 
 The print stylesheet uses named pages for paper and margin presets. The workspace uses the same sheet on screen and in print. The preview marks estimated breaks at the paper edges, and the browser applies its final pagination when exporting.
+
+**Download PDF** uses Forme with its own embedded fonts and pagination. **Print / save as PDF** uses the browser’s `ResumeSheet` layout.
 
 ---
 

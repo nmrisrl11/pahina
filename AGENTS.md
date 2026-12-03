@@ -18,7 +18,7 @@ Read the relevant doc before scaffolding or implementing any feature:
 | `docs/data-schema.md`         | Zod schemas, TypeScript domain types, Dexie tables/migrations, and JSON import/export envelope                                                |
 | `docs/mvp.md`                 | v1.0 MVP scope, split-pane UX, ATS Health Checker rules, and acceptance criteria                                                              |
 | `docs/implementation-plan.md` | Phased v1.0 implementation guidelines, target files, performance/SEO checklist, and phase exit criteria for AI agents                         |
-| `docs/roadmap.md`             | Post-MVP phases (PWA offline install, PeerJS P2P sync, optional `pdfcn.dev` WASM exporter)                                                    |
+| `docs/roadmap.md`             | Post-MVP phases (offline installation, peer-to-peer device transfer, and job-hunting tools)                                                   |
 
 ---
 
@@ -31,7 +31,7 @@ Read the relevant doc before scaffolding or implementing any feature:
 
 2. **Strict Separation Between App Chrome & Resume Sheet:**
    - The **editor UI** uses Tailwind CSS v4 + shadcn/ui + light/dark mode (`Newsreader` + `Inter` + `JetBrains Mono`).
-   - The **resume document sheet** (`ResumeSheet`) is always rendered on a crisp white paper canvas with isolated, print-exact CSS (`@page`, `@media print`) so what you see in the preview is 100% identical to the printed PDF.
+   - The **resume document sheet** (`ResumeSheet`) uses the same isolated white-paper canvas and typography on screen and in browser print (`@page`, `@media print`). The preview estimates page breaks. The browser sets the final page breaks when printing.
 
 3. **ATS-Safe Print Invariants (Never Break These):**
    - Single-column, strictly linear DOM reading order (Header -> Summary -> Work Experience -> Skills -> Education -> Optional Sections).

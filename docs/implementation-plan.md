@@ -26,14 +26,14 @@
 
 ## Phase Status
 
-| Phase | Scope                                                 | Status   |
-| :---- | :---------------------------------------------------- | :------- |
-| **1** | Domain Schemas, Sample Data & Local Persistence       | Complete |
-| **2** | Editor State, Undo/Redo, ATS Checker & Exporters      | Complete |
-| **3** | shadcn/ui Primitives, Workspace Shell & Settings      | Complete |
-| **4** | Live Paper Preview & ATS-Safe `ResumeSheet`           | Complete |
-| **5** | Structured Editor, Drag-and-Drop & ATS Health Panel   | Complete |
-| **6** | Performance, Anti-FOUC, SEO, Caching & Release Polish | Pending  |
+| Phase | Scope                                                 | Status           |
+| :---- | :---------------------------------------------------- | :--------------- |
+| **1** | Domain Schemas, Sample Data & Local Persistence       | Complete         |
+| **2** | Editor State, Undo/Redo, ATS Checker & Exporters      | Complete         |
+| **3** | shadcn/ui Primitives, Workspace Shell & Settings      | Complete         |
+| **4** | Live Paper Preview & ATS-Safe `ResumeSheet`           | Complete         |
+| **5** | Structured Editor, Drag-and-Drop & ATS Health Panel   | Complete         |
+| **6** | Performance, Anti-FOUC, SEO, Caching & Release Polish | Preview verified |
 
 ---
 
@@ -147,7 +147,7 @@
    - Add only the primitives actually used (e.g., `button`, `input`, `textarea`, `label`, `dialog`, `dropdown-menu`, `popover`, `tabs`, `tooltip`, `separator`, `badge`, `collapsible`). Keep components strictly aligned with the neutral monochrome tokens in `src/styles/tokens.css`.
 2. **Top Utility Bar (`data-print-hide="true"`):**
    - Left: Pahina brand mark + Resume Switcher dropdown (`New blank`, `Duplicate & tailor`, `Rename`, `Delete`) + quiet `Saved locally` status indicator.
-   - Center/Right: `Undo` / `Redo` icon buttons with shortcut tooltips, `ATS Check` status pill, `Layout` popover (`A4`/`Letter`, 3 font presets, 3 densities, 3 margins), `Backup` menu (`Export JSON`, `Export All`, `Import JSON`), App UI Theme toggle (`Light`/`Dark`/`System`), and primary **`Export PDF`** CTA.
+   - Center/Right: `Undo` / `Redo` icon buttons with shortcut tooltips, `ATS Check` status pill, `Layout` popover (`A4`/`Letter`, 3 font presets, 3 densities, 3 margins), `Backup` menu (`Export JSON`, `Export All`, `Import JSON`), App UI Theme toggle (`Light`/`Dark`/`System`), and primary **`Export`** menu.
 3. **Sample Data Banner & Privacy Footer:**
    - Dismissible sample banner using exact brand copy from `docs/brand.md`.
    - Quiet local-first privacy cue (`Local-first · Your data never leaves this browser.`).
@@ -237,7 +237,7 @@
 
 **Goal:** Optimize production bundle size, initial-visit bandwidth, memory usage, caching headers, zero-FOUC theme loading, and SEO/discoverability before deploying to `pahina-app.vercel.app`.
 
-**Read first:** `docs/brand.md`, `docs/architecture.md`, `temp/todo.md`
+**Read first:** `docs/brand.md`, `docs/architecture.md`, and the local `temp/todo.md` when present.
 
 ### Target Files
 
@@ -248,7 +248,7 @@
 - `public/sitemap.xml`
 - `public/llms.txt`
 - `public/site.webmanifest`
-- `public/og-image.png` (generate or add brand OG card)
+- `public/og-image.jpg` (1200×630 progressive JPEG Open Graph card)
 
 ### Deliverables
 
@@ -260,10 +260,19 @@
    - `site.webmanifest` pointing to `icons/icon-192.png`, `icons/icon-512.png`, and `icons/icon-maskable-512.png`.
    - `robots.txt`, `sitemap.xml`, and `llms.txt` tailored to `https://pahina-app.vercel.app/`.
 3. **Bundle Grouping, Caching & Bandwidth Audit:**
-   - Configure Vite 8 / Rolldown `build.rollupOptions.output.manualChunks` (or Rolldown equivalent `advancedChunks` / `manualChunks` supported by Vite 8) to separate stable vendor chunks (`react`, `dexie`, `dnd-kit`, `radix-ui`, `zod`) for optimal browser cache reuse.
-   - Lazy-load non-critical dialogs/panels where beneficial without hurting initial editor responsiveness.
+   - Use Rolldown `codeSplitting.groups` for React and the shared workspace dependencies. Load the workspace at startup and keep document exporters and workspace dialogs on demand.
    - Audit `@fontsource-variable/*` subset/transfer cost per visit and verify total first-load transferred KB and heap usage.
-   - Add `vercel.json` with immutable `Cache-Control: public, max-age=31536000, immutable` for `/assets/*` and safe revalidation headers for `index.html`.
+   - Cache hashed `/assets/*` and versioned PDF font files immutably. Give public icons and metadata shorter lifetimes and revalidate the HTML entry point.
 4. **Final Release Verification:**
+   - The GitHub Actions workflow uses Node.js 24 and caches npm downloads by lockfile.
    - All v1.0 acceptance criteria in `docs/mvp.md` verified.
    - `npm run lint:all`, `npm run format:check`, `npm run typecheck`, `npm run test`, and `npm run build` all pass cleanly.
+
+### Release candidate verification
+
+- The workspace was exercised in Chromium and WebKit at desktop, tablet, and phone widths. The checks covered first paint, keyboard reordering, saved edits, backup restore, and exports.
+- Chromium produced 54 native print PDFs to verify the paper, margin, density, and typography combinations. Separate fixtures covered tagged direct PDFs and long, mixed-script resumes.
+- The [protected Vercel preview](https://pahina-28u1g8niu-nmrisrl.vercel.app/) built with Node.js 24 and `npm ci`. The hosted checks covered the sample resume, PDF download, metadata, cache headers, and missing paths.
+- The local production preview transferred about 416 kB on the cold first visit. The first direct PDF export fetched about 4.3 MB of additional assets. The browser produced the resume file locally.
+- Direct PDF preserved Vietnamese and Chinese text in both PDF readers used during testing. One reader inserted spaces around Vietnamese characters in the browser-print PDF.
+- Production promotion and a physical phone smoke test are still open.

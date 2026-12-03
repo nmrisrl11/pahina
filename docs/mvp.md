@@ -14,7 +14,7 @@
   - `ATS Check` pill showing live status count (e.g., `ATS · All clear` or `ATS · 2 notes`)
   - `Layout` popover with paper silhouettes for `A4` and `Letter`, type samples, line spacing, and margin guides
   - `Backup` menu (`Export JSON`, `Export All`, `Import JSON`)
-  - Theme toggle (`Light` / `Dark` for app UI only)
+  - Theme toggle (`Light` / `Dark` / `System` for app UI only)
   - `Export` menu for direct PDF downloads, browser printing, editable Word documents, and UTF-8 plain text
 
 ### Split-Pane Workspace
@@ -51,7 +51,7 @@ A pure, deterministic checklist (zero AI/API calls) that runs live against the v
 | **Too many bullets in one role**           | Info          | Any visible role has more than 7 visible bullets                                                        |
 | **Estimated page overflow**                | Warning       | Estimated rendered sheet exceeds 2 pages (or barely spills 1–2 lines onto a new page)                   |
 | **Standard headings check**                | Pass / Info   | Confirms standard ATS headings (`Summary`, `Work Experience`, `Technical Skills`, `Education`) are used |
-| **Linear reading order & selectable text** | Pass (Always) | Structural guarantee of Pahina's single-column `@media print` engine                                    |
+| **Linear reading order & selectable text** | Pass (Always) | The template uses selectable text and places visible content in single-column reading order             |
 
 ---
 
@@ -65,13 +65,12 @@ A pure, deterministic checklist (zero AI/API calls) that runs live against the v
 
 ---
 
-## 4. Explicitly Out of Scope for v1.0 (Deferred to Phase 2+)
+## 4. Outside the v1.0 Scope
 
 - No accounts, cloud sync, or backend API
 - No AI bullet rewriter / LLM integration
 - No multi-column / infographic / photo-heavy templates (intentional: ATS safety first)
-- No PWA service worker (`vite-plugin-pwa`) — deferred to Phase 2
-- No P2P device sync (`PeerJS`) — deferred to Phase 2
+- Offline installation and peer-to-peer device sync are in the [post-MVP roadmap](roadmap.md#phase-2--offline-pwa--p2p-device-sync).
 
 ---
 

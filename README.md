@@ -21,12 +21,12 @@ _Pahina_ (pa-HI-na) means “page” in Filipino. The name reflects the app’s 
 | Live paper preview         | Choose A4 or Letter, a typography preset, density, and margins. Review the result at Fit, 75%, or 100% zoom.                                                                              |
 | ATS Health Checker         | Review missing contact information, invalid links, nonstandard headings, long summaries and bullets, and estimated page overflow. Findings can take you to the relevant field or preview. |
 | Local autosave and history | Save drafts in IndexedDB and undo or redo edits in the active resume.                                                                                                                     |
-| Export and backup          | Download a PDF, editable Word document, or plain-text file. Print the resume or export and restore JSON backups from the Backup menu.                                                     |
+| Export and backup          | Download PDF, Word, or plain text, or print from the Export menu. Save and restore JSON backups from the Backup menu.                                                                     |
 | Responsive workspace       | Edit beside the preview on desktop and switch between Edit and Preview on smaller screens. The workspace supports light, dark, and system themes.                                         |
 
 ## Use Pahina
 
-1. Open Pahina and use the **Resume Switcher** to choose the sample, start a **New blank** resume, or **Duplicate & tailor** an existing one.
+1. Open [Pahina](https://pahina-app.vercel.app/) and use the **Resume Switcher** to choose the sample, start a **New blank** resume, or **Duplicate & tailor** an existing one.
 2. Fill in your sections. Use the eye controls to hide details you want to keep for another application.
 3. Open **Layout** to adjust paper size, typography, density, and margins. Check **ATS** for actionable feedback before exporting.
 4. Open **Export → Download PDF** to save a PDF directly. Choose **Print / save as PDF** to use the browser’s print layout or if the download reports unsupported text. The in-app page count is an estimate. Choose **Word (.docx)** or **Plain text (.txt)** to edit a copy outside Pahina.
@@ -38,7 +38,7 @@ _Pahina_ (pa-HI-na) means “page” in Filipino. The name reflects the app’s 
 | -------------------------- | ----------------------------------------------------------------------- |
 | Undo a resume edit         | `Ctrl` / `Cmd` + `Z`                                                    |
 | Redo a resume edit         | `Ctrl` / `Cmd` + `Shift` + `Z`, or `Ctrl` + `Y`                         |
-| Open PDF export            | `Ctrl` / `Cmd` + `P`                                                    |
+| Print or save as PDF       | `Ctrl` / `Cmd` + `P`                                                    |
 | Reorder from a drag handle | `Space` to pick up, `↑` / `↓` to move, `Space` to drop, `Esc` to cancel |
 
 Text fields keep their native undo history while focused.
@@ -48,6 +48,8 @@ Text fields keep their native undo history while focused.
 Pahina has no account, server-side resume storage, or resume telemetry. Saved data belongs to the current browser profile and site origin. Use a JSON backup before clearing site data, moving to a different browser, or changing the app’s host or port.
 
 **Backup → Import JSON** validates the file before changing the workspace. **Merge resumes** adds imported resumes alongside existing ones, including a copy when IDs match. **Replace workspace** replaces the stored resumes after confirmation. JSON backups contain the full resume data, including hidden content. Keep them somewhere you trust.
+
+Document exports are generated in the browser. The first use of an exporter can fetch its code or fonts from the app’s host. Resume content stays on the device.
 
 ## Run locally
 
@@ -74,7 +76,7 @@ Open [localhost:5173](http://localhost:5173) or the address printed by Vite. The
 | `npm run build`        | Type-check and build the static app into `dist/` |
 | `npm run preview`      | Serve the production build locally               |
 
-`npm ci` installs the Lefthook Git hooks through the `prepare` script. Pre-commit checks staged files, and pre-push runs type checking and tests. If you change the editor or print styles, also check that the exported PDF preserves readable text, clickable links, and the intended section order.
+Inside a Git checkout, `npm ci` installs the Lefthook hooks through the `prepare` script. Pre-commit checks staged files, and pre-push runs type checking and tests. The [CI workflow](.github/workflows/ci.yml) runs lint, formatting, type checks, tests, and the production build. If you change the editor or print styles, also check that the exported PDF preserves readable text, clickable links, and the intended section order.
 
 ## Tech stack
 
@@ -87,6 +89,7 @@ Open [localhost:5173](http://localhost:5173) or the address printed by Vite. The
 | Reordering                 | dnd-kit pointer and keyboard sensors                                                                                                    |
 | Document export            | Forme for direct PDF downloads, browser printing with `@page` and `@media print`, native Word documents with docx, and UTF-8 plain text |
 | Development tools          | Vitest, fake-indexeddb, Oxlint, Oxfmt, Tailwind Lint, and Lefthook                                                                      |
+| Hosting and checks         | Vercel static deployments and GitHub Actions on Node.js 24                                                                              |
 
 The editor updates a Zustand draft for immediate feedback and saves through repository modules to IndexedDB. The preview and document exports use the same visible resume content in single-column reading order. PDF and Word carry real text, headings, lists, and links.
 
@@ -103,7 +106,7 @@ The editor updates a Zustand draft for immediate feedback and saves through repo
 | [Post-MVP roadmap](docs/roadmap.md)                | Offline installation, device sync, and future export options              |
 | [Repository instructions](AGENTS.md)               | Project conventions for contributors and coding agents                    |
 
-The core editing and export workflow is implemented. Release preparation and the planned Vercel deployment are tracked in the implementation plan.
+The [Phase 6 release checklist](docs/implementation-plan.md#phase-6--performance-anti-fouc-seo-caching--release-polish) records the browser and hosting checks for the MVP.
 
 ## Ownership and license
 

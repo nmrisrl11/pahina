@@ -8,18 +8,18 @@
 
 Aligned with the established local-first stack used across **Sulok** and **DayBook**, trimmed strictly to what a resume typesetting tool needs:
 
-| Layer                    | Technology                                                                                                                                       | Role                                                                                       |
-| :----------------------- | :----------------------------------------------------------------------------------------------------------------------------------------------- | :----------------------------------------------------------------------------------------- |
-| **Core**                 | React 19, TypeScript, Vite                                                                                                                       | Pure client-side SPA (no SSR/server runtime overhead)                                      |
-| **Styling & UI**         | Tailwind CSS v4 (`@tailwindcss/vite`), shadcn/ui (Radix primitives), `lucide-react`                                                              | Neutral monochrome workspace UI + accessible dialogs/popovers/tabs                         |
-| **Fonts**                | `@fontsource-variable/newsreader`, `@fontsource-variable/inter`, `@fontsource-variable/jetbrains-mono`, `@fontsource-variable/plus-jakarta-sans` | Self-hosted variable fonts (offline-safe, zero FOUT on print)                              |
-| **State + History**      | Zustand + `zundo`                                                                                                                                | Active resume editing store with instant `Ctrl+Z` / `Ctrl+Y` undo/redo                     |
-| **Local Database**       | Dexie v4 + `dexie-react-hooks`                                                                                                                   | IndexedDB persistence for multiple resumes and user settings                               |
-| **Validation**           | Zod v4                                                                                                                                           | Schema validation for resumes, forms, JSON import/export, and migrations                   |
-| **Drag & Drop**          | `@dnd-kit/core`, `@dnd-kit/sortable`, `@dnd-kit/utilities`                                                                                       | Accessible reordering of sections, roles, bullets, and skill groups                        |
-| **PDF Export**           | Native `@media print` + `@page` (`window.print()`)                                                                                               | 100% WYSIWYG, ATS-clean selectable text & real links behind a pluggable exporter interface |
-| **Lint / Format / Test** | OXC (`oxlint`, `oxfmt`), Vitest, Lefthook                                                                                                        | Fast zero-bloat quality gates                                                              |
-| **Planned deployment**   | Vercel (`pahina-app.vercel.app`)                                                                                                                 | Static SPA hosting after release preparation                                               |
+| Layer                    | Technology                                                                                                                                       | Role                                                                      |
+| :----------------------- | :----------------------------------------------------------------------------------------------------------------------------------------------- | :------------------------------------------------------------------------ |
+| **Core**                 | React 19, TypeScript, Vite                                                                                                                       | Pure client-side SPA (no SSR/server runtime overhead)                     |
+| **Styling & UI**         | Tailwind CSS v4 (`@tailwindcss/vite`), shadcn/ui (Radix primitives), `lucide-react`                                                              | Neutral monochrome workspace UI + accessible dialogs/popovers/tabs        |
+| **Fonts**                | `@fontsource-variable/newsreader`, `@fontsource-variable/inter`, `@fontsource-variable/jetbrains-mono`, `@fontsource-variable/plus-jakarta-sans` | Self-hosted variable fonts, loaded before native printing                 |
+| **State + History**      | Zustand + `zundo`                                                                                                                                | Active resume editing store with instant `Ctrl+Z` / `Ctrl+Y` undo/redo    |
+| **Local Database**       | Dexie v4 + `dexie-react-hooks`                                                                                                                   | IndexedDB persistence for multiple resumes and user settings              |
+| **Validation**           | Zod v4                                                                                                                                           | Schema validation for resumes, forms, JSON import/export, and migrations  |
+| **Drag & Drop**          | `@dnd-kit/core`, `@dnd-kit/sortable`, `@dnd-kit/utilities`                                                                                       | Accessible reordering of sections, roles, bullets, and skill groups       |
+| **PDF Export**           | Native `@media print` + `@page` (`window.print()`) and Forme in a Web Worker                                                                     | Selectable text, linear reading order, and links in both PDF workflows    |
+| **Lint / Format / Test** | OXC (`oxlint`, `oxfmt`), Vitest, Lefthook                                                                                                        | Fast zero-bloat quality gates                                             |
+| **Deployment**           | Vercel (`pahina-app.vercel.app`)                                                                                                                 | Static SPA hosting with immutable build assets and revalidated entry HTML |
 
 ---
 
@@ -119,7 +119,7 @@ Zustand `editor-store` (wrapped with `zundo` temporal middleware)
 
 ## 4. Modular PDF Exporter Boundary
 
-PDF export goes through `src/lib/exporters/types.ts`. A future `pdfcn.dev` adapter can use the same interface.
+Both PDF workflows use the interface in `src/lib/exporters/types.ts`.
 
 ```ts
 export interface ExportOptions {
@@ -147,6 +147,15 @@ export interface ResumeExporter {
   - `resume-repository.ts` CRUD + duplicate + seed behavior (with `fake-indexeddb`)
 - **Pre-commit (Lefthook):** Oxlint, Tailwind Lint, and Oxfmt check staged files.
 - **Pre-push (Lefthook):** `npm run typecheck` and `npm run test`.
+- **CI (GitHub Actions):** A cached Node.js 24 job runs lint, format checking, type checking, tests, and a production build from the lockfile.
+
+### Theme first paint
+
+The inline script in `index.html` applies the saved theme or current system preference before the workspace loads. IndexedDB remains authoritative. The UI store mirrors the saved theme to `localStorage` when it loads or changes a preference. The mirror holds only the theme choice.
+
+### Build and browser caching
+
+Vite groups React and shared workspace dependencies into two vendor chunks. Exporters and workspace dialogs load on demand. Tailwind scans the application source so documentation changes do not add utility CSS. Vercel revalidates the HTML entry point, caches content-hashed assets and versioned PDF font subsets for one year, and uses shorter lifetimes for icons and public metadata. GitHub Actions caches npm downloads using `package-lock.json` and builds from a fresh `npm ci` install.
 
 ### Project Agent Skills
 
