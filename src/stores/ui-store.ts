@@ -5,6 +5,12 @@ import { defaultAppSettings, type AppSettingsRecord } from "@/schemas/settings-s
 
 type PreviewZoom = AppSettingsRecord["previewZoom"];
 export type WorkspaceTheme = AppSettingsRecord["theme"];
+export type EditorFocusTarget = {
+	resumeId: string;
+	panelId: string;
+	rowId?: string;
+	fieldId?: string;
+};
 type WorkspaceOverlay =
 	| { type: "resume-switcher" | "layout" | "backup" | "ats" | "theme" }
 	| { type: "import" }
@@ -17,9 +23,12 @@ interface UiState {
 	hasDismissedSampleBanner: boolean;
 	overlay: WorkspaceOverlay | null;
 	pageEstimate: AtsPageEstimate | null;
+	editorFocus: EditorFocusTarget | null;
 	setMode(mode: UiState["mode"]): void;
 	setOverlay(overlay: WorkspaceOverlay | null): void;
 	setPageEstimate(estimate: AtsPageEstimate | null): void;
+	requestEditorFocus(target: EditorFocusTarget): void;
+	clearEditorFocus(target: EditorFocusTarget): void;
 	loadPreferences(): Promise<void>;
 	setPreviewZoom(zoom: PreviewZoom): Promise<void>;
 	setTheme(theme: WorkspaceTheme): Promise<void>;
@@ -36,8 +45,12 @@ export function createUiStore() {
 		hasDismissedSampleBanner: defaultAppSettings.hasDismissedSampleBanner,
 		overlay: null,
 		pageEstimate: null,
+		editorFocus: null,
 		setMode: (mode) => set({ mode }),
 		setOverlay: (overlay) => set({ overlay }),
+		requestEditorFocus: (editorFocus) => set({ editorFocus, mode: "edit", overlay: null }),
+		clearEditorFocus: (target) =>
+			set((state) => (state.editorFocus === target ? { editorFocus: null } : state)),
 		setPageEstimate: (pageEstimate) =>
 			set((state) => {
 				const current = state.pageEstimate;

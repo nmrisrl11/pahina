@@ -76,6 +76,7 @@ interface EditorState {
 	editOptionalSections(edit: OptionalSectionEdit, typingKey?: string): void;
 	toggleSection(sectionId: string): void;
 	showCoreSection(type: CoreSectionType): void;
+	restoreStandardHeading(sectionId: string): void;
 }
 
 function patch<T extends object>(current: T, changes: Partial<T>): T {
@@ -270,6 +271,18 @@ export function createEditorStore() {
 						};
 						sectionOrder.sort((left, right) => rank(left.type) - rank(right.type));
 						return { ...draft, sectionOrder };
+					}),
+				restoreStandardHeading: (id) =>
+					changeDraft((draft) => {
+						const section = draft.sectionOrder.find((item) => item.id === id);
+						if (!section || !isCoreSectionType(section.type)) return draft;
+						return patch(draft, {
+							sectionOrder: editItemList(draft.sectionOrder, {
+								type: "update",
+								id,
+								changes: { title: coreSectionTitles[section.type] },
+							}),
+						});
 					}),
 			}),
 			{

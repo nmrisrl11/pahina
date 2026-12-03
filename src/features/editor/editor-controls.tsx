@@ -129,12 +129,13 @@ export function EditorPanel({
 	actions?: ReactNode;
 }) {
 	return (
-		<AccordionItem value={sectionId} className="min-w-0 border-b">
+		<AccordionItem
+			id={editorId("section", sectionId)}
+			value={sectionId}
+			className="min-w-0 border-b"
+		>
 			<div className="flex min-w-0 items-center gap-1 [&>h3]:min-w-0 [&>h3]:flex-1">
-				<AccordionTrigger
-					id={editorId("section", sectionId)}
-					className="min-w-0 gap-2 px-1.5 py-3.5"
-				>
+				<AccordionTrigger className="min-w-0 gap-2 px-1.5 py-3.5">
 					<span className="min-w-0 wrap-anywhere">{title}</span>
 				</AccordionTrigger>
 				{actions}

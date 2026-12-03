@@ -32,7 +32,7 @@
 | **2** | Editor State, Undo/Redo, ATS Checker & Exporters      | Complete |
 | **3** | shadcn/ui Primitives, Workspace Shell & Settings      | Complete |
 | **4** | Live Paper Preview & ATS-Safe `ResumeSheet`           | Complete |
-| **5** | Structured Editor, Drag-and-Drop & ATS Health Panel   | Pending  |
+| **5** | Structured Editor, Drag-and-Drop & ATS Health Panel   | Complete |
 | **6** | Performance, Anti-FOUC, SEO, Caching & Release Polish | Pending  |
 
 ---
@@ -209,7 +209,7 @@
 ### Target Files
 
 - `src/features/editor/*` (Section list, Header & Contact, Summary, Work Experience, Technical Skills, Education, Optional/Custom Sections, Sortable wrappers)
-- `src/features/ats-panel/*` (ATS Health Checker popover/drawer + check item rows)
+- `src/features/ats-panel/*` (ATS Health Checker popover, dialog, and editor navigation)
 
 ### Deliverables
 
@@ -221,10 +221,10 @@
    - **Education:** Institution, degree, location, dates, optional notes, reorder, and visibility toggles.
    - **Optional Sections (`+ Add Section`):** `Projects`, `Certifications`, `Languages`, and `Custom Section`, all editable (including custom section heading title), reorderable in `sectionOrder`, and toggleable.
 2. **Accessible Drag-and-Drop (`@dnd-kit`):**
-   - Keyboard and pointer reordering for optional sections, experience roles, bullets within roles, skill groups, contact links, and optional/custom entries using explicit `GripVerticalIcon` handles. Keep the core sections in their required print order.
+   - Keyboard, mouse, and touch reordering for optional sections, experience roles, bullets within roles, skill groups, contact links, education, and optional/custom entries using explicit `GripVerticalIcon` handles. Move Up and Move Down are available in the row menu. Core sections stay in their required print order.
 3. **Live ATS Health Panel (`src/features/ats-panel/`):**
-   - Triggered from the Top Utility Bar `ATS Check` pill.
-   - Displays grouped Pass / Info / Warning items using semantic status colors (`--pass`, `--warn`, `--danger`) with concise, actionable copy.
+   - The toolbar `ATS Check` pill opens a desktop popover or a dialog on narrow screens.
+   - Warnings and suggestions appear before passed checks. Actions can open and focus the relevant editor field, open the preview, or restore a standard section heading as an undoable edit.
 
 ### Exit Criteria
 

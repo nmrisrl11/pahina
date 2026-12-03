@@ -53,6 +53,29 @@ describe("editor store", () => {
 		);
 		await actions.flush();
 	});
+
+	it("restores an imported heading as one undoable edit", async () => {
+		const editor = await initializedEditor();
+		const actions = editor.getState();
+		const resume = createBlankResume();
+		resume.sectionOrder = resume.sectionOrder.map((section) =>
+			section.type === "experience" ? { ...section, title: "Career History" } : section,
+		);
+		await actions.importResumes([resume], "replace");
+
+		const title = () =>
+			actions.getActiveResume()?.sectionOrder.find(({ type }) => type === "experience")?.title;
+		actions.restoreStandardHeading("experience");
+		actions.restoreStandardHeading("experience");
+		expect(title()).toBe("Work Experience");
+		expect(editor.temporal.getState().pastStates).toHaveLength(1);
+		actions.undo();
+		expect(title()).toBe("Career History");
+		actions.redo();
+		expect(title()).toBe("Work Experience");
+		await actions.flush();
+	});
+
 	it("groups typing, preserves unrelated references, and persists undo and redo", async () => {
 		const editor = await initializedEditor();
 		const actions = editor.getState();

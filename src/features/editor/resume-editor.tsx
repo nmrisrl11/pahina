@@ -1,5 +1,5 @@
 import { PencilIcon } from "lucide-react";
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useStore } from "zustand";
 import { Accordion } from "@/components/ui/accordion";
 import { Button } from "@/components/ui/button";
@@ -10,6 +10,7 @@ import {
 	SkillsSection,
 } from "@/features/editor/core-sections";
 import { EditorDragContext } from "@/features/editor/editor-sortable";
+import { editorId } from "@/features/editor/editor-controls";
 import { AddOptionalSection, OptionalPanels } from "@/features/editor/optional-sections";
 import { sectionPanelId } from "@/features/editor/section-editor";
 import { SummarySection } from "@/features/editor/summary-section";
@@ -21,6 +22,7 @@ import {
 } from "@/schemas/resume-schema";
 import { editorStore } from "@/stores/editor-store";
 import type { OptionalSection } from "@/stores/resume-edits";
+import { uiStore } from "@/stores/ui-store";
 
 const openByDefault = [contactPanelId];
 const coreEditors = {
@@ -40,9 +42,11 @@ const fixedPanelIds = new Set([
 
 export function ResumeEditor({ onRename }: { onRename: () => void }) {
 	const title = useStore(editorStore, ({ draft }) => draft?.title);
+	const resumeId = useStore(editorStore, ({ metadata }) => metadata?.id);
 	const sections = useStore(editorStore, ({ draft }) => draft?.sectionOrder);
 	const busy = useStore(editorStore, (state) => state.isTransitioning);
 	const [open, setOpen] = useState(openByDefault);
+	const request = useStore(uiStore, (state) => state.editorFocus);
 	const openPanel = useCallback((panelId: string) => {
 		const existing = new Set(editorStore.getState().draft?.sectionOrder.map(sectionPanelId));
 		setOpen((current) => {
@@ -55,6 +59,42 @@ export function ResumeEditor({ onRename }: { onRename: () => void }) {
 		[];
 
 	const visiblePanelIds = new Set([...fixedPanelIds, ...optional.map(sectionPanelId)]);
+	const activeRequest = request?.resumeId === resumeId ? request : null;
+	const panels = open.filter((id) => visiblePanelIds.has(id));
+	if (
+		activeRequest &&
+		visiblePanelIds.has(activeRequest.panelId) &&
+		!panels.includes(activeRequest.panelId)
+	) {
+		panels.push(activeRequest.panelId);
+	}
+
+	useEffect(() => {
+		if (!request) return;
+		let frame = requestAnimationFrame(() => {
+			if (editorStore.getState().metadata?.id !== request.resumeId) {
+				uiStore.getState().clearEditorFocus(request);
+				return;
+			}
+
+			const row = request.rowId && document.getElementById(request.rowId);
+			const trigger = row
+				? row.querySelector<HTMLButtonElement>("[data-editor-row-trigger]")
+				: null;
+			if (trigger?.getAttribute("aria-expanded") === "false") trigger.click();
+
+			frame = requestAnimationFrame(() => {
+				const field = request.fieldId ? document.getElementById(request.fieldId) : null;
+				const fallback = document
+					.getElementById(editorId("section", request.panelId))
+					?.querySelector<HTMLButtonElement>('[data-slot="accordion-trigger"]');
+				(field ?? trigger ?? fallback)?.focus();
+				if (fallback) openPanel(request.panelId);
+				uiStore.getState().clearEditorFocus(request);
+			});
+		});
+		return () => cancelAnimationFrame(frame);
+	}, [request, openPanel]);
 
 	return (
 		<section
@@ -82,12 +122,7 @@ export function ResumeEditor({ onRename }: { onRename: () => void }) {
 			<fieldset disabled={busy} className="flex min-w-0 flex-col gap-3">
 				<legend className="sr-only">Resume editor</legend>
 				<EditorDragContext>
-					<Accordion
-						type="multiple"
-						value={open.filter((id) => visiblePanelIds.has(id))}
-						onValueChange={setOpen}
-						className="border-t"
-					>
+					<Accordion type="multiple" value={panels} onValueChange={setOpen} className="border-t">
 						<ContactSection />
 						{coreTypes.map((type) => {
 							const Editor = coreEditors[type];

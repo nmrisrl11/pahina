@@ -12,14 +12,12 @@ import {
 	PlusIcon,
 	PrinterIcon,
 	Redo2Icon,
-	ShieldCheckIcon,
 	Trash2Icon,
 	Undo2Icon,
 	UploadIcon,
 } from "lucide-react";
-import { memo, useDeferredValue, useMemo } from "react";
+import { memo } from "react";
 import { useStore } from "zustand";
-import { useShallow } from "zustand/react/shallow";
 import { Button } from "@/components/ui/button";
 import {
 	DropdownMenu,
@@ -32,19 +30,12 @@ import {
 	DropdownMenuSeparator,
 	DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import {
-	Popover,
-	PopoverContent,
-	PopoverHeader,
-	PopoverTitle,
-	PopoverTrigger,
-} from "@/components/ui/popover";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { resumeRepository } from "@/db/repositories/resume-repository";
+import { AtsPanel } from "@/features/ats-panel/ats-panel";
 import { LayoutControls } from "@/features/settings/layout-controls";
 import { ThemeMenu } from "@/features/settings/theme-menu";
 import { exportActiveResume, exportWorkspace } from "@/features/workspace/workspace-commands";
-import { checkAts } from "@/lib/ats-checker";
 import { editorStore } from "@/stores/editor-store";
 import { uiStore } from "@/stores/ui-store";
 
@@ -296,89 +287,6 @@ function SaveStatus() {
 	);
 }
 
-function AtsSummary({ disabled }: { disabled: boolean }) {
-	const content = useStore(
-		editorStore,
-		useShallow(({ draft }) => {
-			if (!draft) return null;
-			const { basics, summary, experience, projects, customSections, sectionOrder } = draft;
-			return { basics, summary, experience, projects, customSections, sectionOrder };
-		}),
-	);
-	const deferredDraft = useDeferredValue(content);
-	const pageEstimate = useStore(uiStore, (state) => state.pageEstimate);
-	const notes = useMemo(
-		() =>
-			deferredDraft
-				? checkAts(deferredDraft, pageEstimate ?? undefined).filter(
-						({ severity }) => severity !== "pass",
-					)
-				: [],
-		[deferredDraft, pageEstimate],
-	);
-	const open = useStore(uiStore, (state) => state.overlay?.type === "ats");
-
-	return (
-		<Popover
-			open={open}
-			onOpenChange={(next) => uiStore.getState().setOverlay(next ? { type: "ats" } : null)}
-		>
-			<PopoverTrigger asChild>
-				<Button
-					variant="outline"
-					size="sm"
-					disabled={disabled || !content}
-					className="rounded-full"
-					aria-label={`ATS Check, ${notes.length} notes`}
-				>
-					<ShieldCheckIcon
-						data-icon="inline-start"
-						className={
-							notes.some(({ severity }) => severity === "warning") ? "text-warn" : "text-pass"
-						}
-					/>
-					<span>
-						ATS
-						<span className="hidden sm:inline">
-							{content
-								? notes.length
-									? ` · ${notes.length} ${notes.length === 1 ? "note" : "notes"}`
-									: " · All clear"
-								: ""}
-						</span>
-					</span>
-				</Button>
-			</PopoverTrigger>
-			<PopoverContent
-				align="end"
-				aria-label="ATS Check"
-				className="max-h-[min(20rem,var(--radix-popover-content-available-height))] w-64 overflow-y-auto"
-			>
-				<PopoverHeader>
-					<PopoverTitle>ATS Check</PopoverTitle>
-				</PopoverHeader>
-				{notes.length ? (
-					<ul className="flex flex-col gap-2 text-xs text-muted-foreground">
-						{notes.map(({ check, message, severity, target }) => (
-							<li
-								key={[check, target?.sectionId, target?.entryId, target?.itemId].join(":")}
-								className="flex items-start gap-2"
-							>
-								<span className="font-medium text-foreground">
-									{severity === "warning" ? "Warning" : "Note"}
-								</span>
-								{message}
-							</li>
-						))}
-					</ul>
-				) : (
-					<p className="text-xs text-muted-foreground">All clear.</p>
-				)}
-			</PopoverContent>
-		</Popover>
-	);
-}
-
 export const WorkspaceToolbar = memo(function WorkspaceToolbar({
 	onError,
 	openDialog,
@@ -405,7 +313,7 @@ export const WorkspaceToolbar = memo(function WorkspaceToolbar({
 				</div>
 				<div className="flex min-w-0 flex-wrap items-center gap-x-1 gap-y-1.5 md:gap-x-2">
 					<HistoryControls disabled={busy} />
-					<AtsSummary disabled={busy} />
+					<AtsPanel disabled={busy} />
 					<LayoutControls disabled={busy} />
 					<BackupMenu disabled={busy} onError={onError} openDialog={openDialog} />
 					<ThemeMenu onError={onError} />

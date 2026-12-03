@@ -86,7 +86,7 @@ pahina/
 │       ├── workspace/             # Top bar, resume switcher, split-pane layout
 │       ├── editor/                # Section accordions, DnD lists, visibility toggles
 │       ├── preview/               # Scaled A4/Letter desk + isolated ResumeSheet
-│       ├── ats-panel/             # Live ATS Health Checker popover/drawer
+│       ├── ats-panel/             # Live ATS Health Checker and editor navigation
 │       └── settings/              # Sheet typography/margin/density controls + theme toggle
 └── vitest.config.ts
 ```
