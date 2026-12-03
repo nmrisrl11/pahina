@@ -5,7 +5,7 @@ export default mergeConfig(
 	viteConfig,
 	defineConfig({
 		test: {
-			exclude: [...configDefaults.exclude, "temp/**"],
+			exclude: [...configDefaults.exclude, "temp/**", "tests/browser/**"],
 			setupFiles: ["fake-indexeddb/auto"],
 			passWithNoTests: true,
 		},

@@ -1,19 +1,16 @@
 import { useLiveQuery } from "dexie-react-hooks";
 import {
+	ArrowLeftIcon,
 	CheckIcon,
 	ChevronDownIcon,
 	CircleAlertIcon,
 	CopyIcon,
-	DatabaseBackupIcon,
-	DownloadIcon,
-	FilePlus2Icon,
 	FileTextIcon,
 	PencilIcon,
 	PlusIcon,
 	Redo2Icon,
 	Trash2Icon,
 	Undo2Icon,
-	UploadIcon,
 } from "lucide-react";
 import { memo, useRef } from "react";
 import { useStore } from "zustand";
@@ -32,29 +29,33 @@ import {
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { resumeRepository } from "@/db/repositories/resume-repository";
 import { AtsPanel } from "@/features/ats-panel/ats-panel";
+import { LibraryLink } from "@/features/library/library-link";
 import { LayoutControls } from "@/features/settings/layout-controls";
 import { ThemeMenu } from "@/features/settings/theme-menu";
 import { ExportMenu } from "@/features/workspace/export-menu";
-import { exportActiveResume, exportWorkspace } from "@/features/workspace/workspace-commands";
+import { BackupMenu } from "@/features/workspace/workspace-controls";
+import type { WorkspaceContext } from "@/features/workspace/workspace-navigation";
 import { editorStore } from "@/stores/editor-store";
 import { uiStore } from "@/stores/ui-store";
 
-type OnError = (error: unknown) => void;
-type OpenDialog = (type: "delete" | "import", triggerId: string, resumeId?: string) => void;
+type ToolbarActions = Pick<WorkspaceContext, "onError" | "openDialog"> & {
+	onOpenResume: (id: string) => void;
+};
 
-function ResumeList({ activeId, onError }: { activeId?: string; onError: OnError }) {
+function ResumeList({
+	activeId,
+	onOpenResume,
+}: {
+	activeId?: string;
+	onOpenResume: (id: string) => void;
+}) {
 	const resumes = useLiveQuery(() => resumeRepository.listSummaries());
 	if (!resumes?.length) return null;
 
 	return (
 		<>
 			<DropdownMenuLabel>Local resumes</DropdownMenuLabel>
-			<DropdownMenuRadioGroup
-				value={activeId}
-				onValueChange={(id) => {
-					void editorStore.getState().openResume(id).catch(onError);
-				}}
-			>
+			<DropdownMenuRadioGroup value={activeId} onValueChange={onOpenResume}>
 				{resumes.map(({ id, title }) => (
 					<DropdownMenuRadioItem key={id} value={id}>
 						<FileTextIcon />
@@ -71,11 +72,8 @@ function ResumeSwitcher({
 	disabled,
 	onError,
 	openDialog,
-}: {
-	disabled: boolean;
-	onError: OnError;
-	openDialog: OpenDialog;
-}) {
+	onOpenResume,
+}: ToolbarActions & { disabled: boolean }) {
 	const id = useStore(editorStore, (state) => state.metadata?.id);
 	const title = useStore(editorStore, (state) => state.draft?.title);
 	const open = useStore(uiStore, (state) => state.overlay?.type === "resume-switcher");
@@ -113,11 +111,15 @@ function ResumeSwitcher({
 					renaming.current = false;
 				}}
 			>
-				{open && <ResumeList activeId={id} onError={onError} />}
+				{open && <ResumeList activeId={id} onOpenResume={onOpenResume} />}
 				<DropdownMenuGroup>
 					<DropdownMenuItem
 						onSelect={() => {
-							void editorStore.getState().createResume().catch(onError);
+							void editorStore
+								.getState()
+								.createResume()
+								.then((resume) => onOpenResume(resume.id))
+								.catch(onError);
 						}}
 					>
 						<PlusIcon />
@@ -127,7 +129,11 @@ function ResumeSwitcher({
 						<>
 							<DropdownMenuItem
 								onSelect={() => {
-									void editorStore.getState().duplicateResume(id).catch(onError);
+									void editorStore
+										.getState()
+										.duplicateResume(id)
+										.then((resume) => onOpenResume(resume.id))
+										.catch(onError);
 								}}
 							>
 								<CopyIcon />
@@ -144,78 +150,15 @@ function ResumeSwitcher({
 							</DropdownMenuItem>
 							<DropdownMenuItem
 								variant="destructive"
-								onSelect={() => openDialog("delete", triggerId, id)}
+								onSelect={() =>
+									openDialog({ type: "delete", triggerId, resumeId: id, title: title ?? "" })
+								}
 							>
 								<Trash2Icon />
 								Delete
 							</DropdownMenuItem>
 						</>
 					)}
-				</DropdownMenuGroup>
-			</DropdownMenuContent>
-		</DropdownMenu>
-	);
-}
-
-function BackupMenu({
-	disabled,
-	onError,
-	openDialog,
-}: {
-	disabled: boolean;
-	onError: OnError;
-	openDialog: OpenDialog;
-}) {
-	const hasResume = useStore(editorStore, (state) => state.metadata !== null);
-	const open = useStore(uiStore, (state) => state.overlay?.type === "backup");
-	const triggerId = "workspace-backup";
-
-	return (
-		<DropdownMenu
-			open={open}
-			onOpenChange={(next) => {
-				const { overlay, setOverlay } = uiStore.getState();
-				if (next || overlay?.type === "backup") setOverlay(next ? { type: "backup" } : null);
-			}}
-		>
-			<DropdownMenuTrigger asChild>
-				<Button id={triggerId} variant="ghost" size="sm" disabled={disabled}>
-					<DatabaseBackupIcon data-icon="inline-start" />
-					Backup
-				</Button>
-			</DropdownMenuTrigger>
-			<DropdownMenuContent
-				align="end"
-				onCloseAutoFocus={(event) => {
-					if (uiStore.getState().overlay?.type === "import") event.preventDefault();
-				}}
-			>
-				<DropdownMenuGroup>
-					<DropdownMenuItem
-						disabled={!hasResume}
-						onSelect={() => {
-							try {
-								exportActiveResume();
-							} catch (error) {
-								onError(error);
-							}
-						}}
-					>
-						<DownloadIcon />
-						Export JSON
-					</DropdownMenuItem>
-					<DropdownMenuItem
-						onSelect={() => {
-							void exportWorkspace().catch(onError);
-						}}
-					>
-						<FilePlus2Icon />
-						Export all
-					</DropdownMenuItem>
-					<DropdownMenuItem onSelect={() => openDialog("import", triggerId)}>
-						<UploadIcon />
-						Import JSON
-					</DropdownMenuItem>
 				</DropdownMenuGroup>
 			</DropdownMenuContent>
 		</DropdownMenu>
@@ -294,11 +237,10 @@ function SaveStatus() {
 export const WorkspaceToolbar = memo(function WorkspaceToolbar({
 	onError,
 	openDialog,
+	onOpenResume,
 	print,
 	canPrint,
-}: {
-	onError: OnError;
-	openDialog: OpenDialog;
+}: ToolbarActions & {
 	print: () => void;
 	canPrint: boolean;
 }) {
@@ -307,33 +249,30 @@ export const WorkspaceToolbar = memo(function WorkspaceToolbar({
 		<header className="workspace-toolbar border-b bg-surface" data-print-hide="true">
 			<div className="workspace-toolbar-inner grid gap-x-4 gap-y-2 lg:flex lg:items-center lg:justify-between">
 				<div className="flex min-w-0 items-center gap-2 sm:gap-3">
-					<div className="flex shrink-0 items-center gap-0.5">
-						<svg
-							viewBox="0 0 64 64"
-							className="size-8"
-							aria-hidden="true"
-							focusable="false"
-							fill="currentColor"
-						>
-							<path
-								d="M18 30L31 23V43.5C31 44.6 30.4 45.6 29.4 46.1L19.8 51.2C18.8 51.7 18 51 18 49.9V30Z"
-								className="fill-zinc-400 dark:fill-zinc-500"
-							/>
-							<path d="M18 17.5C18 15.6 19.5 14 21.5 14H41.5C45.6 14 48.5 17 48.5 21.2C48.5 25.4 45.6 28.4 41.5 28.4H29.5L18 34.6V17.5Z" />
-							<circle cx="43.5" cy="45.5" r="4" />
-						</svg>
-						<h1 className="font-display text-2xl leading-none" translate="no">
-							Pahina
-						</h1>
-					</div>
-					<ResumeSwitcher disabled={busy} onError={onError} openDialog={openDialog} />
+					<Button asChild variant="ghost" className="shrink-0 pointer-coarse:min-h-11">
+						<LibraryLink>
+							<ArrowLeftIcon data-icon="inline-start" />
+							Library
+						</LibraryLink>
+					</Button>
+					<ResumeSwitcher
+						disabled={busy}
+						onError={onError}
+						openDialog={openDialog}
+						onOpenResume={onOpenResume}
+					/>
 					<SaveStatus />
 				</div>
 				<div className="flex min-w-0 flex-wrap items-center gap-x-1 gap-y-1.5 md:gap-x-2">
 					<HistoryControls disabled={busy} />
 					<AtsPanel disabled={busy} />
 					<LayoutControls disabled={busy} />
-					<BackupMenu disabled={busy} onError={onError} openDialog={openDialog} />
+					<BackupMenu
+						disabled={busy}
+						includeCurrent={canPrint}
+						onError={onError}
+						openDialog={openDialog}
+					/>
 					<ThemeMenu onError={onError} />
 					<ExportMenu disabled={busy} canPrint={canPrint} print={print} onError={onError} />
 				</div>

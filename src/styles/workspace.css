@@ -12,6 +12,17 @@
 	padding-bottom: calc(0.625rem + env(safe-area-inset-bottom, 0px));
 }
 
+.resume-library {
+	padding-block: clamp(1.5rem, 5vh, 3.5rem);
+	padding-inline: max(1rem, env(safe-area-inset-left, 0px))
+		max(1rem, env(safe-area-inset-right, 0px));
+}
+
+.workspace-shell .workspace-recovery {
+	min-height: 0;
+	flex: 1;
+}
+
 .resume-preview-scroll {
 	scrollbar-gutter: stable;
 }

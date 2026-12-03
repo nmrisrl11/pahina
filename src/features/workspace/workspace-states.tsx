@@ -25,7 +25,7 @@ export function EmptyWorkspace({ onCreateBlank, onCreateSample }: EmptyWorkspace
 				<span className="page-state-sheet page-state-sheet-front" />
 			</EmptyMedia>
 			<EmptyHeader className="page-state-copy">
-				<h2 className="page-state-heading">No pages yet</h2>
+				<h2 className="page-state-heading">No resumes yet</h2>
 				<EmptyDescription className="page-state-description">
 					Start a resume here, or restore one from Backup.
 				</EmptyDescription>
@@ -64,6 +64,8 @@ export function WorkspaceRecovery({
 
 	return (
 		<main
+			id="workspace-main"
+			tabIndex={-1}
 			className="workspace-recovery grid min-h-dvh content-center text-center"
 			aria-labelledby="recovery-heading"
 			data-print-hide="true"

@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useRef, useState, type FormEvent } from "react";
 import {
 	AlertDialog,
 	AlertDialogAction,
@@ -24,7 +24,7 @@ import { readJsonBackup } from "@/lib/exporters/json-exporter";
 import type { BackupParseResult } from "@/schemas/backup-schema";
 import { editorStore } from "@/stores/editor-store";
 
-type DialogKind = "delete" | "import";
+type DialogKind = "delete" | "import" | "rename";
 type MaybeError = string | undefined;
 const visibleIssueLimit = 12;
 
@@ -41,8 +41,9 @@ function DeleteDialog({
 	title,
 	id,
 	onClose,
+	onDeleted,
 	restoreFocus,
-}: DialogProps & { title: string; id: string }) {
+}: DialogProps & { title: string; id: string; onDeleted: (id: string) => void }) {
 	const [busy, setBusy] = useState(false);
 	const [error, setError] = useState<MaybeError>();
 
@@ -51,6 +52,7 @@ function DeleteDialog({
 		try {
 			await editorStore.getState().deleteResume(id);
 			onClose();
+			onDeleted(id);
 		} catch (cause) {
 			setError(errorMessage(cause));
 		} finally {
@@ -88,6 +90,94 @@ function DeleteDialog({
 				</AlertDialogFooter>
 			</AlertDialogContent>
 		</AlertDialog>
+	);
+}
+
+function RenameDialog({
+	title,
+	id,
+	onClose,
+	restoreFocus,
+}: DialogProps & { title: string; id: string }) {
+	const [name, setName] = useState(title);
+	const [error, setError] = useState<MaybeError>();
+	const [busy, setBusy] = useState(false);
+	const input = useRef<HTMLInputElement>(null);
+
+	async function rename(event: FormEvent<HTMLFormElement>) {
+		event.preventDefault();
+		if (busy) return;
+		if (!name.trim()) {
+			setError("Enter a resume title.");
+			input.current?.focus();
+			return;
+		}
+
+		setBusy(true);
+		setError(undefined);
+		try {
+			await editorStore.getState().renameResume(id, name);
+			onClose();
+		} catch (cause) {
+			setError(errorMessage(cause));
+		} finally {
+			setBusy(false);
+		}
+	}
+
+	return (
+		<Dialog
+			open
+			onOpenChange={(open) => {
+				if (!open && !busy) onClose();
+			}}
+		>
+			<DialogContent
+				showCloseButton={!busy}
+				onOpenAutoFocus={(event) => {
+					event.preventDefault();
+					input.current?.focus();
+					input.current?.select();
+				}}
+				onCloseAutoFocus={restoreFocus}
+			>
+				<DialogHeader>
+					<DialogTitle>Rename resume</DialogTitle>
+					<DialogDescription>The title appears in the Library.</DialogDescription>
+				</DialogHeader>
+				<form
+					className="grid gap-4"
+					onSubmit={(event) => {
+						void rename(event);
+					}}
+				>
+					<Field data-invalid={Boolean(error)}>
+						<FieldLabel htmlFor="library-resume-title">Resume title</FieldLabel>
+						<Input
+							id="library-resume-title"
+							ref={input}
+							value={name}
+							readOnly={busy}
+							aria-invalid={Boolean(error)}
+							aria-describedby={error ? "library-resume-title-error" : undefined}
+							onChange={(event) => {
+								setName(event.target.value);
+								setError(undefined);
+							}}
+						/>
+						<FieldError id="library-resume-title-error">{error}</FieldError>
+					</Field>
+					<DialogFooter>
+						<Button type="button" variant="outline" disabled={busy} onClick={onClose}>
+							Cancel
+						</Button>
+						<Button type="submit" disabled={busy}>
+							{busy ? "Saving…" : "Save title"}
+						</Button>
+					</DialogFooter>
+				</form>
+			</DialogContent>
+		</Dialog>
 	);
 }
 
@@ -260,13 +350,17 @@ export default function WorkspaceDialogs({
 	onClose,
 	restoreFocus,
 	onImported,
+	onDeleted,
 }: DialogProps & {
 	kind: DialogKind;
 	id?: string;
 	title: string;
 	onImported: (count: number) => void;
+	onDeleted: (id: string) => void;
 }) {
 	const props = { onClose, restoreFocus };
-	if (kind === "delete" && id) return <DeleteDialog {...props} title={title} id={id} />;
+	if (kind === "delete" && id)
+		return <DeleteDialog {...props} title={title} id={id} onDeleted={onDeleted} />;
+	if (kind === "rename" && id) return <RenameDialog {...props} title={title} id={id} />;
 	if (kind === "import") return <ImportDialog {...props} onImported={onImported} />;
 }

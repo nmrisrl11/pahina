@@ -13,18 +13,27 @@ export class ResumeSaveConflictError extends Error {
 	}
 }
 
+export class ResumeUnavailableError extends Error {
+	constructor() {
+		super("This resume is no longer available in this browser.");
+		this.name = "ResumeUnavailableError";
+	}
+}
+
+export type ResumeSummary = Pick<ResumeDocument, "id" | "title" | "updatedAt" | "isSample">;
+
 export const resumeRepository = {
 	list(): Promise<ResumeDocument[]> {
 		return db.resumes.orderBy("updatedAt").reverse().toArray();
 	},
 
-	async listSummaries(): Promise<Pick<ResumeDocument, "id" | "title">[]> {
-		const summaries: Pick<ResumeDocument, "id" | "title">[] = [];
+	async listSummaries(): Promise<ResumeSummary[]> {
+		const summaries: ResumeSummary[] = [];
 		await db.resumes
 			.orderBy("updatedAt")
 			.reverse()
-			.each(({ id, title }) => {
-				summaries.push({ id, title });
+			.each(({ id, title, updatedAt, isSample }) => {
+				summaries.push({ id, title, updatedAt, isSample });
 			});
 		return summaries;
 	},

@@ -1,0 +1,99 @@
+import { InfoIcon, XIcon } from "lucide-react";
+import { useCallback, useEffect } from "react";
+import { useNavigate, useOutletContext, useParams } from "react-router";
+import { useStore } from "zustand";
+import { Alert, AlertDescription } from "@/components/ui/alert";
+import { Button } from "@/components/ui/button";
+import { useEditorFocus } from "@/features/editor/editor-controls";
+import { printActiveResume } from "@/features/workspace/workspace-commands";
+import { resumePath, type WorkspaceContext } from "@/features/workspace/workspace-navigation";
+import { WorkspacePanes } from "@/features/workspace/workspace-panes";
+import { WorkspaceToolbar } from "@/features/workspace/workspace-toolbar";
+import { useKeyboardShortcuts } from "@/hooks/use-keyboard-shortcuts";
+import { editorStore } from "@/stores/editor-store";
+import { uiStore } from "@/stores/ui-store";
+
+function SampleBanner({ onError }: { onError: (error: unknown) => void }) {
+	const isSample = useStore(editorStore, (state) => state.metadata?.isSample);
+	const dismissed = useStore(uiStore, (state) => state.hasDismissedSampleBanner);
+	if (!isSample || dismissed) return null;
+
+	return (
+		<Alert
+			className="flex items-start gap-2.5 rounded-none border-x-0 border-t-0 bg-surface-subtle px-4 sm:px-6"
+			role="note"
+			data-print-hide="true"
+		>
+			<InfoIcon className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
+			<AlertDescription className="flex-1">
+				You&apos;re viewing a sample resume. Edit freely or start a blank page — everything stays on
+				your device.
+			</AlertDescription>
+			<Button
+				variant="ghost"
+				size="icon-sm"
+				className="-my-1 shrink-0"
+				aria-label="Dismiss sample notice"
+				onClick={() => {
+					void uiStore.getState().dismissSampleBanner().catch(onError);
+				}}
+			>
+				<XIcon />
+			</Button>
+		</Alert>
+	);
+}
+
+export function Component() {
+	const { id } = useParams();
+	const { isInitialLocation, onError, openDialog } = useOutletContext<WorkspaceContext>();
+	const activeId = useStore(editorStore, (state) => state.metadata?.id);
+	const canPrint = activeId === id;
+	const navigate = useNavigate();
+	const focusEditor = useEditorFocus();
+	const openResume = useCallback(
+		(resumeId: string) => {
+			void navigate(resumePath(resumeId));
+		},
+		[navigate],
+	);
+	const print = useCallback(() => {
+		void printActiveResume().catch(onError);
+	}, [onError]);
+	useKeyboardShortcuts({ print, ready: canPrint, canPrint });
+
+	useEffect(() => {
+		if (!canPrint) return;
+		uiStore.getState().setMode("edit");
+		if (!isInitialLocation) focusEditor("resume-heading");
+	}, [canPrint, id, isInitialLocation, focusEditor]);
+
+	return (
+		<>
+			<WorkspaceToolbar
+				onError={onError}
+				openDialog={openDialog}
+				onOpenResume={openResume}
+				print={print}
+				canPrint={canPrint}
+			/>
+			{canPrint && <SampleBanner onError={onError} />}
+			<main
+				id="workspace-main"
+				tabIndex={-1}
+				className="flex min-h-0 flex-1 flex-col"
+				data-resume-print-flow="true"
+			>
+				{canPrint ? (
+					<WorkspacePanes onError={onError} />
+				) : (
+					<p role="status" className="p-6 text-sm text-muted-foreground">
+						Opening resume…
+					</p>
+				)}
+			</main>
+		</>
+	);
+}
+
+export { EditorRouteError as ErrorBoundary } from "@/features/workspace/workspace-route-errors";

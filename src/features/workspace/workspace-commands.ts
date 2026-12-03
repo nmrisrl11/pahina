@@ -1,20 +1,9 @@
 import { loadResumeFonts } from "@/features/preview/resume-fonts";
-import { downloadJsonBackup } from "@/lib/exporters/json-exporter";
 import { printExporter } from "@/lib/exporters/print-exporter";
-import { resumeExportFilename, workspaceBackupFilename } from "@/lib/filename";
+import { resumeExportFilename } from "@/lib/filename";
 import { editorStore } from "@/stores/editor-store";
 
 let printPending = false;
-
-export function exportActiveResume() {
-	const resume = editorStore.getState().getActiveResume();
-	if (resume) downloadJsonBackup([resume], resumeExportFilename(resume, "json"));
-}
-
-export async function exportWorkspace() {
-	const resumes = await editorStore.getState().getWorkspaceBackupResumes();
-	downloadJsonBackup(resumes, workspaceBackupFilename());
-}
 
 export type ResumeDownloadFormat = "pdf" | "docx" | "txt";
 

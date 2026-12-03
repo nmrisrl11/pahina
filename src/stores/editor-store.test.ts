@@ -25,6 +25,58 @@ async function initializedEditor() {
 }
 
 describe("editor store", () => {
+	it("seeds the library without loading an editor draft", async () => {
+		const editor = createEditorStore();
+		await editor.getState().initialize({ restoreActive: false });
+
+		expect(editor.getState().getActiveResume()).toBeNull();
+		const summaries = await resumeRepository.listSummaries();
+		expect(summaries).toEqual([
+			{
+				id: expect.any(String),
+				title: "Sample resume",
+				updatedAt: expect.any(Number),
+				isSample: true,
+			},
+		]);
+		await editor.getState().openResume(summaries[0].id);
+		expect(editor.getState().getActiveResume()?.id).toBe(summaries[0].id);
+	});
+
+	it("renames a library row by ID and reopens the updated title in another editor", async () => {
+		const editor = await initializedEditor();
+		const original = editor.getState().getActiveResume()!;
+		const library = createEditorStore();
+		await library.getState().initialize({ restoreActive: false });
+		const blank = await library.getState().createResume("Other resume");
+
+		await expect(library.getState().renameResume(original.id, "  ")).rejects.toThrow();
+		await library.getState().renameResume(original.id, "  Retail application  ");
+		expect(library.getState().getActiveResume()).toEqual(blank);
+		expect(await editor.getState().openResume(original.id)).toMatchObject({
+			title: "Retail application",
+			basics: original.basics,
+		});
+		expect(editor.getState().getActiveResume()?.title).toBe("Retail application");
+	});
+
+	it("does not activate a resume when its route request is canceled", async () => {
+		const editor = await initializedEditor();
+		const original = editor.getState().getActiveResume();
+		const other = await resumeRepository.create(createBlankResume("Other resume"));
+		const controller = new AbortController();
+		vi.spyOn(resumeRepository, "getById").mockImplementationOnce(async () => {
+			controller.abort();
+			return other;
+		});
+
+		await expect(editor.getState().openResume(other.id, controller.signal)).rejects.toMatchObject({
+			name: "AbortError",
+		});
+		expect(editor.getState().getActiveResume()).toEqual(original);
+		expect((await settingsRepository.get()).lastActiveResumeId).toBe(original?.id);
+	});
+
 	it("restores an omitted core section ahead of optional sections as one undoable edit", async () => {
 		const editor = await initializedEditor();
 		const actions = editor.getState();

@@ -31,7 +31,7 @@ export type EditorFocusTarget = {
 type WorkspaceOverlay =
 	| { type: "resume-switcher" | "layout" | "backup" | "export" | "ats" | "theme" }
 	| { type: "import" }
-	| { type: "delete"; resumeId: string };
+	| { type: "delete" | "rename"; resumeId: string; title: string };
 
 export type ResumeTitleEdit = { resumeId: string; triggerId: string };
 

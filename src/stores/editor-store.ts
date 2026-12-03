@@ -2,12 +2,13 @@ import { shallow } from "zustand/shallow";
 import { createStore } from "zustand/vanilla";
 import { temporal } from "zundo";
 import { createBlankResume } from "@/data/sample-resume";
-import { resumeRepository } from "@/db/repositories/resume-repository";
+import { resumeRepository, ResumeUnavailableError } from "@/db/repositories/resume-repository";
 import { settingsRepository } from "@/db/repositories/settings-repository";
 import { createSampleInEmptyWorkspace, seedInitialResume } from "@/db/seed";
 import {
 	coreSectionTitles,
 	isCoreSectionType,
+	resumeDocumentSchema,
 	type CoreSectionType,
 } from "@/schemas/resume-schema";
 import type {
@@ -41,11 +42,12 @@ interface EditorState {
 	isInitialized: boolean;
 	isTransitioning: boolean;
 	getActiveResume(): ResumeDocument | null;
-	initialize(): Promise<void>;
-	openResume(id: string): Promise<ResumeDocument>;
+	initialize(options?: { restoreActive?: boolean }): Promise<string | undefined>;
+	openResume(id: string, signal?: AbortSignal): Promise<ResumeDocument>;
 	createResume(title?: string): Promise<ResumeDocument>;
-	createSampleResume(): Promise<void>;
+	createSampleResume(): Promise<ResumeDocument | null>;
 	duplicateResume(id: string, title?: string): Promise<ResumeDocument>;
+	renameResume(id: string, title: string): Promise<void>;
 	deleteResume(id: string): Promise<void>;
 	importResumes(
 		resumes: readonly ResumeDocument[],
@@ -125,23 +127,27 @@ export function createEditorStore() {
 					const { draft, metadata } = get();
 					return draft && metadata ? { ...draft, ...metadata } : null;
 				},
-				initialize: () =>
+				initialize: ({ restoreActive = true } = {}) =>
 					runWorkspace(async () => {
 						if (get().isInitialized) return;
 
-						await seedInitialResume();
-						const settings = await settingsRepository.get();
-						await selectFallback(settings.lastActiveResumeId, true);
+						const sample = await seedInitialResume();
+						if (restoreActive) {
+							const settings = await settingsRepository.get();
+							await selectFallback(settings.lastActiveResumeId, true);
+						}
 						store.setState({ isInitialized: true });
+						return sample?.id;
 					}),
-				openResume: (id) =>
+				openResume: (id, signal) =>
 					runWorkspace(async () => {
-						const current = get().getActiveResume();
-						if (current?.id === id) return current;
-
+						signal?.throwIfAborted();
 						const resume = await resumeRepository.getById(id);
-						if (!resume) throw new Error("This resume is no longer available.");
-						await activate(resume);
+						signal?.throwIfAborted();
+						if (!resume) throw new ResumeUnavailableError();
+						if (savedResume?.id !== id || JSON.stringify(savedResume) !== JSON.stringify(resume)) {
+							await activate(resume, signal);
+						}
 						return resume;
 					}),
 				createResume: (title) =>
@@ -161,13 +167,23 @@ export function createEditorStore() {
 							const settings = await settingsRepository.get();
 							await selectFallback(settings.lastActiveResumeId, true);
 						}
+						return get().getActiveResume();
 					}),
 				duplicateResume: (id, title) =>
 					runWorkspace(async () => {
 						const resume = await resumeRepository.duplicate(id, title?.trim() || undefined);
-						if (!resume) throw new Error("This resume is no longer available.");
+						if (!resume) throw new ResumeUnavailableError();
 						await activate(resume);
 						return resume;
+					}),
+				renameResume: (id, title) =>
+					runWorkspace(async () => {
+						const name = resumeDocumentSchema.shape.title.parse(title.trim());
+						const resume = await resumeRepository.getById(id);
+						if (!resume) throw new ResumeUnavailableError();
+						if (resume.title === name) return;
+						const saved = await resumeRepository.save({ ...resume, title: name }, resume);
+						if (get().metadata?.id === id) resetDraft(saved);
 					}),
 				deleteResume: (id) =>
 					runWorkspace(async () => {
@@ -427,8 +443,9 @@ export function createEditorStore() {
 		}
 	}
 
-	async function activate(resume: ResumeDocument | null) {
+	async function activate(resume: ResumeDocument | null, signal?: AbortSignal) {
 		await settingsRepository.update({ lastActiveResumeId: resume?.id ?? null });
+		signal?.throwIfAborted();
 		resetDraft(resume);
 	}
 
