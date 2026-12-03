@@ -80,25 +80,21 @@ Pahina should feel:
 
 ### Brand & Icon Asset Inventory (`public/`)
 
-| Path                                     | Size / Format                 | Usage                                                |
-| :--------------------------------------- | :---------------------------- | :--------------------------------------------------- |
-| `public/favicon.svg`                     | `64×64` SVG                   | Primary modern browser SVG favicon                   |
-| `public/favicon.ico`                     | `16 / 32 / 48` multi-size ICO | Legacy browser & Windows tab favicon                 |
-| `public/apple-touch-icon.png`            | `180×180` PNG                 | iOS home screen icon                                 |
-| `public/og-image.jpg`                    | `1200×630` JPEG               | Open Graph & Twitter social sharing card             |
-| `public/icons/favicon-16x16.png`         | `16×16` PNG                   | Small PNG favicon fallback                           |
-| `public/icons/favicon-32x32.png`         | `32×32` PNG                   | Standard PNG favicon fallback                        |
-| `public/icons/icon-192.png`              | `192×192` PNG                 | Web app manifest / Android icon                      |
-| `public/icons/icon-512.png`              | `512×512` PNG                 | High-res PWA / splash icon                           |
-| `public/icons/icon-maskable-512.png`     | `512×512` PNG                 | Full-bleed safe-zone padded maskable PWA icon        |
-| `public/brand/pahina-mark-dark.svg`      | `64×64` SVG                   | Primary dark rounded-square app badge                |
-| `public/brand/pahina-mark-light.svg`     | `64×64` SVG                   | Inverted light rounded-square app badge              |
-| `public/brand/pahina-symbol-dark.svg`    | `64×64` SVG                   | Unboxed standalone symbol for dark surfaces          |
-| `public/brand/pahina-symbol-light.svg`   | `64×64` SVG                   | Unboxed standalone symbol for light surfaces         |
-| `public/brand/pahina-wordmark-light.svg` | `220×64` SVG                  | Horizontal `[mark] Pahina` lockup for light surfaces |
-| `public/brand/pahina-wordmark-dark.svg`  | `220×64` SVG                  | Horizontal `[mark] Pahina` lockup for dark surfaces  |
+| Path                                 | Size / Format                 | Usage                                         |
+| :----------------------------------- | :---------------------------- | :-------------------------------------------- |
+| `public/favicon.svg`                 | `64×64` SVG                   | Browser favicon and dark rounded-square badge |
+| `public/favicon.ico`                 | `16 / 32 / 48` multi-size ICO | Legacy browser & Windows tab favicon          |
+| `public/apple-touch-icon.png`        | `180×180` PNG                 | iOS home screen icon                          |
+| `public/og-image.jpg`                | `1200×630` JPEG               | Open Graph & Twitter social sharing card      |
+| `public/icons/favicon-16x16.png`     | `16×16` PNG                   | Small PNG favicon fallback                    |
+| `public/icons/favicon-32x32.png`     | `32×32` PNG                   | Standard PNG favicon fallback                 |
+| `public/icons/icon-192.png`          | `192×192` PNG                 | Web app manifest / Android icon               |
+| `public/icons/icon-512.png`          | `512×512` PNG                 | High-res PWA / splash icon                    |
+| `public/icons/icon-maskable-512.png` | `512×512` PNG                 | Full-bleed safe-zone padded maskable PWA icon |
 
 ### Documentation & Repository Assets (`docs/assets/`)
+
+The workspace renders the standalone symbol inline. The [brand originals](assets/brand/) include the light badge, both standalone symbols, and both horizontal wordmarks.
 
 | Path                                          | Size / Format   | Usage                                      |
 | :-------------------------------------------- | :-------------- | :----------------------------------------- |

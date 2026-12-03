@@ -1,6 +1,7 @@
 import fontPackage from "@fontsource-variable/noto-sans-sc/package.json";
 import ranges from "@fontsource-variable/noto-sans-sc/unicode.json";
 import type { FontRegistration } from "@formepdf/react";
+import { loadPdfFontBytes } from "@/lib/exporters/pdf-font-bytes";
 
 export function getCjkSubsets(codePoints: ReadonlySet<number>) {
 	const remaining = new Set(codePoints);
@@ -28,17 +29,19 @@ export function getCjkSubsets(codePoints: ReadonlySet<number>) {
 
 export async function loadCjkFonts(codePoints: ReadonlySet<number>): Promise<FontRegistration[]> {
 	const subsets = getCjkSubsets(codePoints);
-	return Promise.all(
-		subsets.map(async (id) => {
-			const path = `${import.meta.env.BASE_URL}pdf-fonts/${fontPackage.version}/noto-sans-sc-${id}-wght-normal.ttf`;
+	const fonts: FontRegistration[] = [];
+	const batchSize = 8;
+	for (let index = 0; index < subsets.length; index += batchSize) {
+		const batch = subsets.slice(index, index + batchSize).map(async (id) => {
+			const path = `${import.meta.env.BASE_URL}pdf-fonts/${fontPackage.version}/noto-sans-sc-${id}-wght-normal.ttf.gzip`;
 			const url = new URL(path, self.location.origin);
-			const response = await fetch(url);
-			if (!response.ok) throw new Error("A PDF font subset could not be loaded.");
 			return {
 				family: `Pahina CJK ${id}`,
-				src: new Uint8Array(await response.arrayBuffer()),
+				src: await loadPdfFontBytes(url),
 				fontWeight: 400,
 			};
-		}),
-	);
+		});
+		fonts.push(...(await Promise.all(batch)));
+	}
+	return fonts;
 }

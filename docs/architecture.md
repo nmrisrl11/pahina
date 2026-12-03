@@ -135,7 +135,7 @@ export interface ResumeExporter {
 
 - **Browser print (`print-exporter.ts`)** sets `document.title` to the sanitized export name, triggers `window.print()`, and restores the title on `afterprint`. For example, a browser may suggest `Mara Reyes - Resume.pdf`.
 - **Direct PDF (`pdf-exporter.ts`)** sends the visible document and layout settings to a dedicated worker. Forme generates a tagged PDF using same-origin fonts. The worker terminates after each attempt, and rendering warnings put the browser print option in the error message.
-- **Font preparation (`scripts/prepare-pdf-fonts.mjs`)** converts Noto Sans SC subsets to TrueType at dev and build time. The worker fetches only the subsets needed for a given resume.
+- **Font preparation (`scripts/prepare-pdf-fonts.mjs`)** converts Noto Sans SC subsets to TrueType and stores the PDF fonts as gzip assets. The worker fetches only the fonts needed for a given resume and decompresses them locally.
 
 ---
 

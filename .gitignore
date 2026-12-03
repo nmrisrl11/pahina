@@ -15,3 +15,4 @@ Thumbs.db
 
 temp
 /public/pdf-fonts/
+/src/lib/exporters/fonts/*.ttf.gzip

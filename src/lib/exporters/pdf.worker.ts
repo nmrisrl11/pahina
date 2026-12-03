@@ -3,9 +3,10 @@
 import wasmUrl from "@formepdf/core/pkg-web/forme_bg.wasm?url";
 import { init, renderDocumentWithLayout } from "@formepdf/core/worker";
 import type { FontRegistration } from "@formepdf/react";
-import sansBold from "@/lib/exporters/fonts/liberation-sans-bold.ttf?url";
-import sansRegular from "@/lib/exporters/fonts/liberation-sans-regular.ttf?url";
-import serifBold from "@/lib/exporters/fonts/liberation-serif-bold.ttf?url";
+import sansBold from "@/lib/exporters/fonts/liberation-sans-bold.ttf.gzip?url";
+import sansRegular from "@/lib/exporters/fonts/liberation-sans-regular.ttf.gzip?url";
+import serifBold from "@/lib/exporters/fonts/liberation-serif-bold.ttf.gzip?url";
+import { loadPdfFontBytes } from "@/lib/exporters/pdf-font-bytes";
 import {
 	createPdfDocument,
 	getCjkCodePoints,
@@ -21,9 +22,7 @@ async function loadFont(
 	family: string,
 	fontWeight: number,
 ): Promise<FontRegistration> {
-	const response = await fetch(url);
-	if (!response.ok) throw new Error("A PDF font could not be loaded.");
-	return { family, fontWeight, src: new Uint8Array(await response.arrayBuffer()) };
+	return { family, fontWeight, src: await loadPdfFontBytes(url) };
 }
 
 self.onmessage = async ({ data }: MessageEvent<PdfRequest>) => {
