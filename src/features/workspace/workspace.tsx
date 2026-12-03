@@ -200,7 +200,7 @@ export default function Workspace() {
 					className="workspace-footer border-t bg-surface px-4 py-2.5 text-xs text-muted-foreground sm:px-6"
 					data-print-hide="true"
 				>
-					Local-first · Your data never leaves this browser.
+					Local-first · Your resumes stay in this browser.
 				</footer>
 			</div>
 			{dialog && (

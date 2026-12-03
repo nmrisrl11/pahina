@@ -48,7 +48,9 @@ Text fields keep their native undo history while focused.
 
 ## Privacy and backups
 
-Pahina has no account, server-side resume storage, or resume telemetry. Saved data belongs to the current browser profile and site origin. Use a JSON backup before clearing site data, moving to a different browser, or changing the app’s host or port.
+Pahina has no account or server-side resume storage. Saved data belongs to the current browser profile and site origin. Use a JSON backup before clearing site data, moving to a different browser, or changing the app’s host or port.
+
+The production site uses cookieless Vercel Web Analytics to count public homepage openings. It records one page view per eligible load and strips query strings and fragments. Editor and recovery routes, previews, and development builds are excluded. Pahina never sends resume content, resume IDs, pasted job descriptions, or editing events to Analytics.
 
 **Backup → Import JSON** validates the file before changing the workspace. **Merge resumes** adds imported resumes alongside existing ones, including a copy when IDs match. **Replace workspace** replaces the stored resumes after confirmation. JSON backups contain the full resume data, including hidden content. Keep them somewhere you trust.
 
@@ -93,6 +95,8 @@ Inside a Git checkout, `npm ci` installs the Lefthook hooks through the `prepare
 ### CI and production deployment
 
 The [CI workflow](.github/workflows/ci.yml) runs lint, formatting, and type checks in one job, with separate test and build jobs. On a push to `main`, the workflow builds for Vercel and deploys the prebuilt output after all three jobs pass. Pull requests and manual runs verify the build. Connected Vercel projects can still build branch previews through the Git integration.
+
+When setting up a replacement Vercel project, run `vercel project web-analytics enable` from the linked workspace before deploying. The client accepts only Pahina’s canonical production origin, so a domain change also needs an update in [the Analytics entry point](src/lib/web-analytics.ts).
 
 The [environment template](.env.example) lists the Vercel settings. Before pushing to `main`, add these **repository secrets** under **Settings → Secrets and variables → Actions** in GitHub.
 

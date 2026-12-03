@@ -2,6 +2,7 @@ import { data, replace, type LoaderFunctionArgs } from "react-router";
 import { ResumeUnavailableError } from "@/db/repositories/resume-repository";
 import { settingsRepository } from "@/db/repositories/settings-repository";
 import { resumePath } from "@/features/workspace/workspace-navigation";
+import { trackPublicEntry } from "@/lib/web-analytics";
 import { resumeDocumentSchema } from "@/schemas/resume-schema";
 import { editorStore } from "@/stores/editor-store";
 import { uiStore } from "@/stores/ui-store";
@@ -42,7 +43,10 @@ export async function loadWorkspace({ request }: LoaderFunctionArgs) {
 	request.signal.throwIfAborted();
 	const sampleId = firstVisitSampleId;
 	firstVisitSampleId = undefined;
-	if (sampleId && new URL(request.url).pathname === "/") return replace(resumePath(sampleId));
+	if (new URL(request.url).pathname === "/") {
+		trackPublicEntry();
+		if (sampleId) return replace(resumePath(sampleId));
+	}
 	return null;
 }
 

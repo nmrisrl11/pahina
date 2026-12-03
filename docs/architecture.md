@@ -160,6 +160,10 @@ export interface ResumeExporter {
 
 The inline script in `index.html` applies the saved theme or current system preference before the workspace loads. IndexedDB remains authoritative. The UI store mirrors the saved theme to `localStorage` when it loads or changes a preference. The mirror holds only the theme choice.
 
+### Web Analytics
+
+After a successful workspace startup from the production homepage, the app loads Vercel Web Analytics and queues a single page view for `/`. That public opening counts even when onboarding opens a sample. The initial URL determines eligibility, so a direct resume link or a later navigation back to the Library generates no page view. Automatic route tracking is disabled. Page views use the canonical homepage URL and require an empty or origin-only referrer. Resume identifiers, content, job descriptions, and editing activity stay in the browser.
+
 If startup is still pending after 160 ms, the page shows the animated Pahina splash. A flag in `sessionStorage` limits it to once per tab session. Later loads in that tab show a short text status when startup takes longer than the threshold. The editor becomes interactive as soon as it is ready. Reduced-motion mode shows the brand and status without animation.
 
 ### Build and browser caching

@@ -152,7 +152,7 @@
    - Center/Right: `Undo` / `Redo` icon buttons with shortcut tooltips, `ATS Check` status pill, `Layout` popover (`A4`/`Letter`, 3 font presets, 3 densities, 3 margins), `Backup` menu (`Export JSON`, `Export All`, `Import JSON`), App UI Theme toggle (`Light`/`Dark`/`System`), and primary **`Export`** menu.
 3. **Sample Data Banner & Privacy Footer:**
    - Dismissible sample banner using exact brand copy from `docs/brand.md`.
-   - Quiet local-first privacy cue (`Local-first · Your data never leaves this browser.`).
+   - Quiet local-first privacy cue (`Local-first · Your resumes stay in this browser.`).
 4. **Responsive Split-Pane & Shortcuts:**
    - Desktop (`>= 1024px`): Left editor (`44–48%`) + Right live preview (`52–56%`).
    - Tablet/Mobile (`< 1024px`): Segmented `Edit` | `Preview` switcher in the top bar.

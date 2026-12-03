@@ -205,5 +205,5 @@ Users can export either a **single resume** or their **entire Pahina workspace**
 
 - On first boot, initialize the workspace in a single transaction. If there are no resumes, randomly choose a fictional profile from `src/data/sample-profiles.ts`, save it as a sample resume (`isSample: true`), and select it. Record initialization independently of banner dismissal so deleting the last resume leaves the workspace empty after reload.
 - **Try a sample** lets the user draw from the same profiles after deleting the last resume. The transaction checks that the workspace is still empty before saving and selecting the new sample.
-- Display a quiet, dismissible banner: _"You're viewing a sample resume. Edit freely or start a blank page — everything stays on your device."_
+- Display a quiet, dismissible banner: _“You’re viewing a sample resume. Edit it or start a new one.”_
 - As soon as the user edits the sample or creates a new resume, they own it locally with zero friction.

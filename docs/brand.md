@@ -70,7 +70,7 @@ Pahina should feel:
 | Empty workspace heading   | `No resumes yet`                                              |
 | Empty workspace message   | `Have a backup? Import it from the Backup menu.`              |
 | Save status indicator     | `Saved locally`                                               |
-| Privacy footer note       | `Local-first · Your data never leaves this browser.`          |
+| Privacy footer note       | `Local-first · Your resumes stay in this browser.`            |
 
 ---
 
