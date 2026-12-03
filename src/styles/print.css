@@ -40,6 +40,22 @@
 		display: none !important;
 	}
 
+	[data-resume-print-flow="true"] {
+		position: static !important;
+		display: block !important;
+		width: auto !important;
+		height: auto !important;
+		min-height: 0 !important;
+		overflow: visible !important;
+		margin: 0 !important;
+		padding: 0 !important;
+		border: 0 !important;
+		background: transparent !important;
+		box-shadow: none !important;
+		transform: none !important;
+		scrollbar-gutter: auto !important;
+	}
+
 	[data-resume-sheet="true"] {
 		display: block !important;
 		width: auto !important;
@@ -70,13 +86,17 @@
 		page: resume-letter-wide;
 	}
 
-	[data-resume-sheet="true"] h2 {
+	[data-resume-sheet="true"] :is(h2, h3) {
 		page-break-after: avoid;
 		break-after: avoid;
 	}
 
 	[data-resume-sheet="true"] .resume-entry {
 		page-break-inside: avoid;
+		break-inside: avoid;
+	}
+
+	[data-resume-sheet="true"] li {
 		break-inside: avoid;
 	}
 }

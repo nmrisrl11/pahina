@@ -12,11 +12,23 @@
 	padding-bottom: calc(0.625rem + env(safe-area-inset-bottom, 0px));
 }
 
-.workspace-paper {
-	border-color: var(--sheet-rule);
+.resume-preview-scroll {
+	scrollbar-gutter: stable;
+}
+
+.resume-preview-frame {
+	position: relative;
+	margin-inline: auto;
+	overflow: clip;
 	background: var(--sheet-bg);
-	color: var(--sheet-ink-muted);
 	box-shadow: 0 8px 32px rgb(0 0 0 / 0.08);
+}
+
+.resume-preview-canvas {
+	position: absolute;
+	inset: 0 auto auto 0;
+	width: max-content;
+	transform-origin: top left;
 }
 
 .workspace-shell :is(button, [role="tab"]),

@@ -17,6 +17,7 @@ import { WorkspacePanes } from "@/features/workspace/workspace-panes";
 import { WorkspaceToolbar } from "@/features/workspace/workspace-toolbar";
 import { useKeyboardShortcuts } from "@/hooks/use-keyboard-shortcuts";
 import { useTheme } from "@/hooks/use-theme";
+import type { SheetPreset } from "@/schemas/resume-schema";
 import { ResumeSaveConflictError } from "@/db/repositories/resume-repository";
 import { editorStore } from "@/stores/editor-store";
 import { uiStore } from "@/stores/ui-store";
@@ -147,10 +148,12 @@ function EmptyWorkspace({
 }
 
 export default function Workspace() {
+	const [printReadyPreset, setPrintReadyPreset] = useState<SheetPreset | null>(null);
 	const [attempt, setAttempt] = useState(0);
 	const [boot, setBoot] = useState<"loading" | "ready" | "error">("loading");
 	const [notice, setNotice] = useState<{ message: string; error: boolean }>();
 	const resumeId = useStore(editorStore, (state) => state.metadata?.id);
+	const preset = useStore(editorStore, (state) => state.draft?.appearance.preset);
 	const theme = useStore(uiStore, (state) => state.theme);
 	const dialog = useStore(uiStore, (state) => {
 		const overlay = state.overlay;
@@ -215,7 +218,8 @@ export default function Workspace() {
 	const print = useCallback(() => {
 		void printActiveResume().catch(onError);
 	}, [onError]);
-	useKeyboardShortcuts({ print, ready: boot === "ready" });
+	const canPrint = Boolean(resumeId && preset === printReadyPreset);
+	useKeyboardShortcuts({ print, ready: boot === "ready", canPrint });
 
 	if (boot !== "ready") {
 		return (
@@ -248,12 +252,15 @@ export default function Workspace() {
 
 	return (
 		<TooltipProvider delayDuration={400}>
-			<div className="workspace-shell flex min-h-dvh flex-col lg:h-dvh">
+			<div
+				className="workspace-shell flex min-h-dvh flex-col lg:h-dvh"
+				data-resume-print-flow="true"
+			>
 				<WorkspaceToolbar
 					onError={onError}
 					openDialog={openDialog}
 					print={print}
-					canPrint={false}
+					canPrint={canPrint}
 				/>
 				<SampleBanner onError={onError} />
 				<SaveError onError={onError} />
@@ -275,10 +282,11 @@ export default function Workspace() {
 						</Button>
 					</Alert>
 				)}
-				<main className="flex min-h-0 flex-1 flex-col">
+				<main className="flex min-h-0 flex-1 flex-col" data-resume-print-flow="true">
 					{resumeId ? (
 						<WorkspacePanes
 							onError={onError}
+							onPrintReady={setPrintReadyPreset}
 							onRename={() => openDialog("rename", "editor-rename", resumeId)}
 						/>
 					) : (

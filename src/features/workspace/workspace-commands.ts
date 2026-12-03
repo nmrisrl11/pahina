@@ -1,7 +1,10 @@
+import { loadResumeFonts } from "@/features/preview/resume-fonts";
 import { downloadJsonBackup } from "@/lib/exporters/json-exporter";
 import { printExporter } from "@/lib/exporters/print-exporter";
 import { resumeExportFilename, workspaceBackupFilename } from "@/lib/filename";
 import { editorStore } from "@/stores/editor-store";
+
+let printPending = false;
 
 export function exportActiveResume() {
 	const resume = editorStore.getState().getActiveResume();
@@ -14,8 +17,25 @@ export async function exportWorkspace() {
 }
 
 export async function printActiveResume() {
-	const resume = editorStore.getState().getActiveResume();
-	if (resume && document.querySelector('[data-resume-sheet="true"]')) {
+	const { draft, getActiveResume, isTransitioning } = editorStore.getState();
+	const resume = getActiveResume();
+	const sheet = document.querySelector<HTMLElement>('[data-resume-sheet="true"]');
+	if (printPending || isTransitioning || !resume || !sheet) return;
+
+	printPending = true;
+	try {
+		await loadResumeFonts(sheet, sheet.textContent ?? "");
+		const current = editorStore.getState();
+		if (
+			!sheet.isConnected ||
+			current.draft !== draft ||
+			current.metadata?.id !== resume.id ||
+			current.isTransitioning
+		) {
+			throw new Error("The active resume changed. Try exporting it again.");
+		}
 		await printExporter.export(resume, { filename: resumeExportFilename(resume, "pdf") });
+	} finally {
+		printPending = false;
 	}
 }

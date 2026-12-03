@@ -2,8 +2,8 @@ import { EyeIcon, EyeOffIcon, FileTextIcon, PencilIcon } from "lucide-react";
 import { useStore } from "zustand";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
-import { cn } from "@/lib/utils";
+import { PreviewPane } from "@/features/preview/preview-pane";
+import type { SheetPreset } from "@/schemas/resume-schema";
 import { editorStore } from "@/stores/editor-store";
 import { uiStore } from "@/stores/ui-store";
 
@@ -60,69 +60,14 @@ function EditorPane({ onRename }: { onRename: () => void }) {
 	);
 }
 
-function PreviewPane({ onError }: { onError: (error: unknown) => void }) {
-	const zoom = useStore(uiStore, (state) => state.previewZoom);
-	const paperSize = useStore(editorStore, (state) => state.draft?.appearance.paperSize);
-	return (
-		<section className="flex min-w-0 flex-1 flex-col" aria-labelledby="preview-heading">
-			<header
-				className="flex flex-wrap items-center justify-between gap-3 border-b bg-surface px-4 py-2.5 sm:px-6"
-				data-print-hide="true"
-			>
-				<div className="flex items-baseline gap-2">
-					<h2 id="preview-heading" className="text-sm font-medium">
-						Preview
-					</h2>
-					<span className="font-mono text-xs text-muted-foreground">
-						{paperSize === "letter" ? "Letter" : "A4"}
-					</span>
-				</div>
-				<ToggleGroup
-					type="single"
-					size="sm"
-					variant="outline"
-					aria-label="Preview zoom"
-					value={String(zoom)}
-					onValueChange={(value) => {
-						if (value === "fit" || value === "75" || value === "100") {
-							void uiStore
-								.getState()
-								.setPreviewZoom(value === "fit" ? value : value === "75" ? 75 : 100)
-								.catch(onError);
-						}
-					}}
-				>
-					<ToggleGroupItem value="fit">Fit</ToggleGroupItem>
-					<ToggleGroupItem value="75">75%</ToggleGroupItem>
-					<ToggleGroupItem value="100">100%</ToggleGroupItem>
-				</ToggleGroup>
-			</header>
-			<div
-				className="min-w-0 flex-1 overflow-auto overscroll-contain px-4 py-7 sm:px-7 sm:py-9"
-				data-print-hide="true"
-			>
-				<div
-					className={cn(
-						"workspace-paper mx-auto grid aspect-210/297 place-items-center border p-6 text-center data-[paper=letter]:aspect-8.5/11",
-						zoom === "fit" ? "w-full max-w-116" : zoom === 75 ? "w-[157.5mm]" : "w-[210mm]",
-						paperSize === "letter" && zoom === 75 && "w-153",
-						paperSize === "letter" && zoom === 100 && "w-204",
-					)}
-					data-paper={paperSize}
-				>
-					<p className="text-sm">Live resume preview will appear here.</p>
-				</div>
-			</div>
-		</section>
-	);
-}
-
 export function WorkspacePanes({
 	onRename,
 	onError,
+	onPrintReady,
 }: {
 	onRename: () => void;
 	onError: (error: unknown) => void;
+	onPrintReady: (preset: SheetPreset | null) => void;
 }) {
 	const mode = useStore(uiStore, (state) => state.mode);
 	return (
@@ -132,6 +77,7 @@ export function WorkspacePanes({
 				if (value === "edit" || value === "preview") uiStore.getState().setMode(value);
 			}}
 			className="min-h-0 flex-1 gap-0"
+			data-resume-print-flow="true"
 		>
 			<div className="border-b bg-surface px-4 py-2.5 lg:hidden" data-print-hide="true">
 				<TabsList aria-label="Workspace view" className="w-full">
@@ -139,7 +85,10 @@ export function WorkspacePanes({
 					<TabsTrigger value="preview">Preview</TabsTrigger>
 				</TabsList>
 			</div>
-			<div className="min-h-0 flex-1 lg:grid lg:grid-cols-[minmax(0,46fr)_minmax(0,54fr)]">
+			<div
+				className="min-h-0 flex-1 lg:grid lg:grid-cols-[minmax(0,46fr)_minmax(0,54fr)]"
+				data-resume-print-flow="true"
+			>
 				<TabsContent
 					value="edit"
 					forceMount
@@ -152,8 +101,9 @@ export function WorkspacePanes({
 					value="preview"
 					forceMount
 					className="flex min-h-0 min-w-0 bg-surface-subtle data-[state=inactive]:hidden lg:border-l lg:data-[state=inactive]:flex"
+					data-resume-print-flow="true"
 				>
-					<PreviewPane onError={onError} />
+					<PreviewPane onError={onError} onPrintReady={onPrintReady} />
 				</TabsContent>
 			</div>
 		</Tabs>

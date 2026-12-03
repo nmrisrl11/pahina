@@ -2,7 +2,15 @@ import { useEffect, useEffectEvent } from "react";
 import { editorStore } from "@/stores/editor-store";
 import { uiStore } from "@/stores/ui-store";
 
-export function useKeyboardShortcuts({ print, ready }: { print: () => void; ready: boolean }) {
+export function useKeyboardShortcuts({
+	print,
+	ready,
+	canPrint,
+}: {
+	print: () => void;
+	ready: boolean;
+	canPrint: boolean;
+}) {
 	const handleShortcut = useEffectEvent((event: KeyboardEvent) => {
 		if (
 			!ready ||
@@ -19,7 +27,7 @@ export function useKeyboardShortcuts({ print, ready }: { print: () => void; read
 		const key = event.key.toLowerCase();
 		if (key === "p" && !event.shiftKey && document.querySelector('[data-resume-sheet="true"]')) {
 			event.preventDefault();
-			print();
+			if (canPrint) print();
 			return;
 		}
 
