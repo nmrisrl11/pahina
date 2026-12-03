@@ -109,4 +109,4 @@ The core editing and export workflow is implemented. Release preparation and the
 
 Pahina is created and maintained by [Nomer Icban Israel (`nmrisrl11`)](https://github.com/nmrisrl11).
 
-The repository currently has no project-wide license file. Third-party packages and fonts carry their own license terms.
+Pahina’s original source code and documentation are available under the [MIT License](LICENSE). Third-party code, fonts, and vendored skills are governed by their respective upstream terms. See [Third-party notices](THIRD_PARTY_NOTICES.md).
