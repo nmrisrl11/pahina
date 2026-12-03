@@ -32,6 +32,7 @@ pahina/
 ├── AGENTS.md
 ├── README.md
 ├── docs/
+│   ├── assets/                   # README banners and brand sheet
 │   ├── architecture.md
 │   ├── brand.md
 │   ├── data-schema.md

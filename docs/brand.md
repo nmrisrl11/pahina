@@ -76,7 +76,7 @@ Pahina should feel:
 
 - **Color Philosophy:** Strict neutral monochrome (zinc/stone grayscale) in both light and dark UI modes. Semantic accents are used _only_ for status cues (e.g., emerald for ATS pass, amber for ATS warning, red for destructive confirmation).
 - **UI Typography:** `Newsreader` (display/editorial serif) + `Inter` (UI sans) + `JetBrains Mono` (metadata/shortcuts/ATS metrics).
-- **Logo Mark (Finalized — Ribbon-Fold `P` + Period):** Two interlocking folded paper planes forming a geometric **`P`** paired with a typesetter's full-stop dot (`#FAFAFA` + `#71717A` on `#0A0A0A` dark badge; inverted `#0A0A0A` + `#A1A1AA` on `#FAFAFA` light badge). Visual reference saved at `docs/brand-sheet.png`.
+- **Logo Mark (Finalized — Ribbon-Fold `P` + Period):** Two interlocking folded paper planes forming a geometric **`P`** paired with a typesetter's full-stop dot (`#FAFAFA` + `#71717A` on `#0A0A0A` dark badge; inverted `#0A0A0A` + `#A1A1AA` on `#FAFAFA` light badge). Visual reference saved at `docs/assets/brand-sheet.png`.
 
 ### Brand & Icon Asset Inventory (`public/`)
 
@@ -96,3 +96,11 @@ Pahina should feel:
 | `public/brand/pahina-symbol-light.svg`   | `64×64` SVG                   | Unboxed standalone symbol for light surfaces         |
 | `public/brand/pahina-wordmark-light.svg` | `220×64` SVG                  | Horizontal `[mark] Pahina` lockup for light surfaces |
 | `public/brand/pahina-wordmark-dark.svg`  | `220×64` SVG                  | Horizontal `[mark] Pahina` lockup for dark surfaces  |
+
+### Documentation & Repository Assets (`docs/assets/`)
+
+| Path                                          | Size / Format   | Usage                                      |
+| :-------------------------------------------- | :-------------- | :----------------------------------------- |
+| `docs/assets/brand-sheet.png`                 | PNG             | Brand & icon system visual reference sheet |
+| `docs/assets/pahina-readme-banner-light.webp` | `1280×720` WebP | GitHub README cover banner for light mode  |
+| `docs/assets/pahina-readme-banner-dark.webp`  | `1280×720` WebP | GitHub README cover banner for dark mode   |

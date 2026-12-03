@@ -1,6 +1,6 @@
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="public/brand/pahina-symbol-dark.svg" />
-  <img src="public/brand/pahina-symbol-light.svg" alt="Pahina’s folded-paper mark" width="64" height="64" />
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/pahina-readme-banner-dark.webp" />
+  <img src="docs/assets/pahina-readme-banner-light.webp" alt="Pahina — Your career, cleanly typeset. Local-first, ATS-safe resume builder." width="1280" height="720" />
 </picture>
 
 # Pahina
