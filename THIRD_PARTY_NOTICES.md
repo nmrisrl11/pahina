@@ -12,6 +12,11 @@
 
 The [skills lockfile](skills-lock.json) records the exact sources and revisions. Dependencies and fonts are distributed with their own license files.
 
+## PDF export fonts
+
+- Liberation Sans and Liberation Serif are distributed under the [SIL Open Font License 1.1](src/lib/exporters/fonts/OFL.txt), with their [original author list](src/lib/exporters/fonts/AUTHORS).
+- Pahina builds TrueType subsets from [Fontsource Noto Sans SC](https://fontsource.org/fonts/noto-sans-sc) and includes its SIL Open Font License in the generated font directory.
+
 ## MIT notices for shadcn/ui, Emil Kowalski’s skills, and ECC
 
 Copyright (c) 2023 shadcn

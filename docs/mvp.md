@@ -15,7 +15,7 @@
   - `Layout` popover with paper silhouettes for `A4` and `Letter`, type samples, line spacing, and margin guides
   - `Backup` menu (`Export JSON`, `Export All`, `Import JSON`)
   - Theme toggle (`Light` / `Dark` for app UI only)
-  - `Export` menu for browser PDF printing, editable Word documents, and UTF-8 plain text
+  - `Export` menu for direct PDF downloads, browser printing, editable Word documents, and UTF-8 plain text
 
 ### Split-Pane Workspace
 
@@ -72,7 +72,6 @@ A pure, deterministic checklist (zero AI/API calls) that runs live against the v
 - No multi-column / infographic / photo-heavy templates (intentional: ATS safety first)
 - No PWA service worker (`vite-plugin-pwa`) — deferred to Phase 2
 - No P2P device sync (`PeerJS`) — deferred to Phase 2
-- No WASM direct-download PDF engine (`pdfcn.dev`) — deferred to Phase 2
 
 ---
 
@@ -82,5 +81,5 @@ A pure, deterministic checklist (zero AI/API calls) that runs live against the v
 2. User can duplicate the resume, toggle specific roles/bullets/skills off, reorder items via drag-and-drop, and undo/redo edits seamlessly.
 3. Reloading the browser restores all resumes and active settings from Dexie with zero data loss.
 4. Exporting JSON produces a clean, Zod-valid `.json` file; importing it on a fresh browser session restores the exact resume(s).
-5. **Export → Print / save as PDF** prints the resume sheet with selectable text and clickable hyperlinks in single-column reading order. Word and plain-text exports follow the same visible section order.
+5. **Export → Download PDF** saves a tagged PDF with selectable text and clickable links in single-column reading order. **Print / save as PDF** uses the browser’s print layout. Word and plain-text exports follow the same visible section order.
 6. `oxlint --deny-warnings`, `oxfmt --check`, `tsc -b`, and `vitest run` all pass cleanly.

@@ -73,7 +73,8 @@ pahina/
 │   │   ├── resume-link.ts         # Shared validation for HTTPS and email links
 │   │   ├── exporters/
 │   │   │   ├── types.ts           # ResumeExporter interface
-│   │   │   ├── print-exporter.ts  # v1.0 native @media print implementation
+│   │   │   ├── print-exporter.ts  # native @media print implementation
+│   │   │   ├── pdf-exporter.ts    # direct download with a dedicated PDF worker
 │   │   │   └── json-exporter.ts   # .json backup download & validated import
 │   │   ├── filename.ts            # Safe PDF and JSON filenames
 │   │   └── utils.ts               # cn() class name helper
@@ -131,8 +132,9 @@ export interface ResumeExporter {
 }
 ```
 
-- **v1.0 (`print-exporter.ts`)** sets `document.title` to the sanitized export name, triggers `window.print()`, and restores the title on `afterprint`. For example, a browser may suggest `Mara Reyes - Resume.pdf`.
-- **Future v2 (`pdfcn-exporter.ts`):** Can implement the exact same `ResumeExporter` interface using `@pdfcn/forme` WASM without touching the editor or store.
+- **Browser print (`print-exporter.ts`)** sets `document.title` to the sanitized export name, triggers `window.print()`, and restores the title on `afterprint`. For example, a browser may suggest `Mara Reyes - Resume.pdf`.
+- **Direct PDF (`pdf-exporter.ts`)** sends the visible document and layout settings to a dedicated worker. Forme generates a tagged PDF using same-origin fonts. The worker terminates after each attempt, and rendering warnings put the browser print option in the error message.
+- **Font preparation (`scripts/prepare-pdf-fonts.mjs`)** converts Noto Sans SC subsets to TrueType at dev and build time. The worker fetches only the subsets needed for a given resume.
 
 ---
 

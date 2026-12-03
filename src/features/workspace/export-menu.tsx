@@ -11,8 +11,8 @@ import {
 	DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import {
-	exportEditableResume,
-	type EditableExportFormat,
+	downloadActiveResume,
+	type ResumeDownloadFormat,
 } from "@/features/workspace/workspace-commands";
 import { editorStore } from "@/stores/editor-store";
 import { uiStore } from "@/stores/ui-store";
@@ -33,12 +33,12 @@ export function ExportMenu({
 	const [preparing, setPreparing] = useState(false);
 	const pending = useRef(false);
 
-	async function download(format: EditableExportFormat) {
+	async function download(format: ResumeDownloadFormat) {
 		if (pending.current) return;
 		pending.current = true;
 		setPreparing(true);
 		try {
-			await exportEditableResume(format);
+			await downloadActiveResume(format);
 		} catch (error) {
 			onError(error);
 		} finally {
@@ -69,6 +69,10 @@ export function ExportMenu({
 			</DropdownMenuTrigger>
 			<DropdownMenuContent align="end" className="min-w-52">
 				<DropdownMenuGroup>
+					<DropdownMenuItem disabled={preparing} onSelect={() => void download("pdf")}>
+						<DownloadIcon />
+						Download PDF
+					</DropdownMenuItem>
 					<DropdownMenuItem disabled={!canPrint} onSelect={print}>
 						<PrinterIcon />
 						Print / save as PDF

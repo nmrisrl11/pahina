@@ -20,11 +20,10 @@ Inspired by the proven local-first patterns in **Sulok** and **DayBook**:
 
 ---
 
-## Phase 3 — Direct 1-Click PDF Exporter (`pdfcn.dev` Evaluation)
+## Phase 3 — Direct PDF export (implemented)
 
-- Implement a second `ResumeExporter` adapter (`src/lib/exporters/pdfcn-exporter.ts`) using **`pdfcn.dev`** (`@pdfcn/forme` or `@pdfcn/takumi` Rust/WASM engine) if 1-click direct `.pdf` download (bypassing the browser Print dialog) is desired.
-- **Validation gate before enabling:** Exported PDF must pass the same OCR & ATS checks as the v1.0 `@media print` engine (100% linear text extraction, clean `h1` word spacing, clickable hyperlinks, and exact A4/Letter pagination).
-- Verify exact Unicode text extraction, including names with accented characters and body text with mixed scripts. The browser-side Forme probe extracted accented Latin text. Its standard fonts lacked Chinese glyphs, and page breaks differed from the print preview.
+- **Export → Download PDF** renders a tagged PDF locally in a Forme worker. It preserves selectable text, standard headings, clickable links, the visible section order, and A4 or Letter paper size.
+- The PDF renderer uses embedded fonts and can paginate differently from the browser. The browser print option is available for matching the print layout or exporting text the PDF fonts cannot render.
 
 ---
 

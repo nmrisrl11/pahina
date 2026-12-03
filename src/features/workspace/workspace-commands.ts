@@ -16,16 +16,19 @@ export async function exportWorkspace() {
 	downloadJsonBackup(resumes, workspaceBackupFilename());
 }
 
-export type EditableExportFormat = "docx" | "txt";
+export type ResumeDownloadFormat = "pdf" | "docx" | "txt";
 
-export async function exportEditableResume(format: EditableExportFormat) {
+const loadExporter = {
+	pdf: () => import("@/lib/exporters/pdf-exporter").then(({ pdfExporter }) => pdfExporter),
+	docx: () => import("@/lib/exporters/word-exporter").then(({ wordExporter }) => wordExporter),
+	txt: () => import("@/lib/exporters/text-exporter").then(({ textExporter }) => textExporter),
+};
+
+export async function downloadActiveResume(format: ResumeDownloadFormat) {
 	const editor = editorStore.getState();
 	const resume = editor.getActiveResume();
 	if (!resume || editor.isTransitioning) return;
-	const exporter =
-		format === "txt"
-			? (await import("@/lib/exporters/text-exporter")).textExporter
-			: (await import("@/lib/exporters/word-exporter")).wordExporter;
+	const exporter = await loadExporter[format]();
 	await exporter.export(resume, { filename: resumeExportFilename(resume, format) });
 }
 

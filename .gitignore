@@ -14,3 +14,4 @@ coverage/
 Thumbs.db
 
 temp
+/public/pdf-fonts/
