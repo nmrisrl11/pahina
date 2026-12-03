@@ -32,6 +32,7 @@
 	html,
 	body {
 		background: #ffffff !important;
+		color-scheme: light !important;
 		-webkit-print-color-adjust: exact;
 		print-color-adjust: exact;
 	}
@@ -98,5 +99,10 @@
 
 	[data-resume-sheet="true"] li {
 		break-inside: avoid;
+	}
+
+	[data-resume-sheet="true"] :is(p, li) {
+		orphans: 2;
+		widows: 2;
 	}
 }

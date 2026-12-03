@@ -31,6 +31,21 @@
 	transform-origin: top left;
 }
 
+.resume-page-guide {
+	position: absolute;
+	inset-inline: 0;
+	display: flex;
+	justify-content: space-between;
+	pointer-events: none;
+}
+
+.resume-page-guide::before,
+.resume-page-guide::after {
+	width: min(0.875rem, 5%);
+	border-top: 1px dashed var(--sheet-ink-muted);
+	content: "";
+}
+
 .workspace-shell :is(button, [role="tab"]),
 :is(
 		[data-slot="dialog-content"],

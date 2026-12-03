@@ -93,14 +93,20 @@ Every print stylesheet rule in `src/styles/print.css` must preserve these invari
 
 ```css
 @page {
-	size: var(--sheet-page-size, A4);
-	margin: var(--sheet-margin-y, 15mm) var(--sheet-margin-x, 16mm);
+	size: A4;
+	margin: 15mm 16mm;
+}
+
+@page resume-letter {
+	size: letter;
+	margin: 15mm 16mm;
 }
 
 @media print {
 	html,
 	body {
 		background: #ffffff !important;
+		color-scheme: light !important;
 		-webkit-print-color-adjust: exact;
 		print-color-adjust: exact;
 	}
@@ -130,6 +136,8 @@ Every print stylesheet rule in `src/styles/print.css` must preserve these invari
   - `.resume-entry { break-inside: avoid; page-break-inside: avoid; }`
 - **Hyperlinks:** Render clean display labels (`nmrisrl.dev`, `github.com/nmrisrl11`) with full `https://` / `mailto:` `href` attributes and zero decorative icons inside link text.
 - **No columns / tables for layout:** Strictly linear top-to-bottom block flow so every ATS parses sections in exact reading order.
+
+The print stylesheet uses named pages for paper and margin presets. The workspace uses the same sheet on screen and in print. The preview marks estimated breaks at the paper edges, and the browser applies its final pagination when exporting.
 
 ---
 

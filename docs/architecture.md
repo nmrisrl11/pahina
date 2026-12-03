@@ -49,6 +49,7 @@ pahina/
 │   │   ├── tokens.css             # Monochrome light/dark CSS variables + @theme
 │   │   ├── base.css               # Global base element defaults
 │   │   ├── scrollbars.css         # Minimal cross-browser scrollbars
+│   │   ├── resume-sheet.css       # Physical paper, margins, and document typography
 │   │   ├── workspace.css          # Workspace safe areas, paper surface, and reduced motion
 │   │   └── print.css              # Isolated @page + @media print rules
 │   ├── db/

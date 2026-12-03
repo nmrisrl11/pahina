@@ -1,5 +1,6 @@
 import { createStore } from "zustand/vanilla";
 import { settingsRepository } from "@/db/repositories/settings-repository";
+import type { AtsPageEstimate } from "@/lib/ats-checker";
 import { defaultAppSettings, type AppSettingsRecord } from "@/schemas/settings-schema";
 
 type PreviewZoom = AppSettingsRecord["previewZoom"];
@@ -15,8 +16,10 @@ interface UiState {
 	theme: WorkspaceTheme;
 	hasDismissedSampleBanner: boolean;
 	overlay: WorkspaceOverlay | null;
+	pageEstimate: AtsPageEstimate | null;
 	setMode(mode: UiState["mode"]): void;
 	setOverlay(overlay: WorkspaceOverlay | null): void;
+	setPageEstimate(estimate: AtsPageEstimate | null): void;
 	loadPreferences(): Promise<void>;
 	setPreviewZoom(zoom: PreviewZoom): Promise<void>;
 	setTheme(theme: WorkspaceTheme): Promise<void>;
@@ -32,8 +35,17 @@ export function createUiStore() {
 		theme: defaultAppSettings.theme,
 		hasDismissedSampleBanner: defaultAppSettings.hasDismissedSampleBanner,
 		overlay: null,
+		pageEstimate: null,
 		setMode: (mode) => set({ mode }),
 		setOverlay: (overlay) => set({ overlay }),
+		setPageEstimate: (pageEstimate) =>
+			set((state) => {
+				const current = state.pageEstimate;
+				return current?.pageCount === pageEstimate?.pageCount &&
+					current?.lastPageLineCount === pageEstimate?.lastPageLineCount
+					? state
+					: { pageEstimate };
+			}),
 		loadPreferences: async () => {
 			const zoom = zoomVersion;
 			const theme = themeVersion;

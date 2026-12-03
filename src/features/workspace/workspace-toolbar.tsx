@@ -306,10 +306,15 @@ function AtsSummary({ disabled }: { disabled: boolean }) {
 		}),
 	);
 	const deferredDraft = useDeferredValue(content);
+	const pageEstimate = useStore(uiStore, (state) => state.pageEstimate);
 	const notes = useMemo(
 		() =>
-			deferredDraft ? checkAts(deferredDraft).filter(({ severity }) => severity !== "pass") : [],
-		[deferredDraft],
+			deferredDraft
+				? checkAts(deferredDraft, pageEstimate ?? undefined).filter(
+						({ severity }) => severity !== "pass",
+					)
+				: [],
+		[deferredDraft, pageEstimate],
 	);
 	const open = useStore(uiStore, (state) => state.overlay?.type === "ats");
 

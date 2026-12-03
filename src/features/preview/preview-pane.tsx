@@ -2,6 +2,7 @@ import { memo, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useStore } from "zustand";
 import { useShallow } from "zustand/react/shallow";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
+import { measurePagination, type PreviewPagination } from "@/features/preview/pagination";
 import { paperDimensions } from "@/features/preview/paper-size";
 import { loadResumeFonts } from "@/features/preview/resume-fonts";
 import { ResumeSheet, type ResumeSheetContent } from "@/features/preview/resume-sheet";
@@ -32,7 +33,9 @@ const PreviewDocument = memo(function PreviewDocument({
 	const paper = paperDimensions[paperSize];
 	const viewportRef = useRef<HTMLDivElement>(null);
 	const sheetRef = useRef<HTMLElement>(null);
+	const scheduleRef = useRef<((remeasure: boolean, contentChanged?: boolean) => void) | null>(null);
 	const [dimensions, setDimensions] = useState({ width: 0, sheetHeight: 0 });
+	const [pagination, setPagination] = useState<PreviewPagination | null>(null);
 
 	useLayoutEffect(() => {
 		const viewport = viewportRef.current;
@@ -40,32 +43,72 @@ const PreviewDocument = memo(function PreviewDocument({
 		if (!viewport || !sheet) return;
 
 		let frame = 0;
+		let pagesChanged = true;
+		let invalidate = false;
 		const measure = () => {
 			const width = viewport.clientWidth;
 			const sheetHeight = sheet.offsetHeight;
-			if (width === 0 || sheetHeight === 0) return;
+			if (width === 0 || sheetHeight === 0) {
+				if (invalidate) {
+					setPagination(null);
+					uiStore.getState().setPageEstimate(null);
+				}
+				invalidate = false;
+				return;
+			}
 
 			setDimensions((previous) =>
 				width === previous.width && sheetHeight === previous.sheetHeight
 					? previous
 					: { width, sheetHeight },
 			);
+			if (!pagesChanged) return;
+
+			pagesChanged = false;
+			invalidate = false;
+			const next = measurePagination(sheet);
+			setPagination((previous) =>
+				previous?.pageCount === next.pageCount &&
+				previous.lastPageLineCount === next.lastPageLineCount &&
+				previous.guideOffsets.every(
+					(offset, index) => Math.abs(offset - next.guideOffsets[index]) < 0.5,
+				)
+					? previous
+					: next,
+			);
+			uiStore
+				.getState()
+				.setPageEstimate({ pageCount: next.pageCount, lastPageLineCount: next.lastPageLineCount });
 		};
-		const observer = new ResizeObserver(() => {
+		const schedule = (remeasure: boolean, contentChanged = false) => {
+			pagesChanged ||= remeasure;
+			invalidate ||= contentChanged;
 			if (frame) return;
 			frame = requestAnimationFrame(() => {
 				frame = 0;
 				measure();
 			});
-		});
-		measure();
+		};
+		const observer = new ResizeObserver((entries) =>
+			schedule(entries.some(({ target }) => target === sheet)),
+		);
+		const onFontsReady = () => schedule(true);
+		scheduleRef.current = schedule;
 		observer.observe(viewport);
 		observer.observe(sheet);
+		document.fonts.addEventListener("loadingdone", onFontsReady);
 		return () => {
 			observer.disconnect();
+			document.fonts.removeEventListener("loadingdone", onFontsReady);
 			cancelAnimationFrame(frame);
+			scheduleRef.current = null;
+			uiStore.getState().setPageEstimate(null);
 		};
 	}, []);
+
+	useLayoutEffect(() => {
+		scheduleRef.current?.(true, true);
+	}, [resume]);
 
 	useEffect(() => {
 		const sheet = sheetRef.current;
@@ -107,6 +150,15 @@ const PreviewDocument = memo(function PreviewDocument({
 					<span className="font-mono text-xs text-muted-foreground">
 						{paperSize === "letter" ? "Letter" : "A4"}
 					</span>
+					{pagination && (
+						<span
+							className="font-mono text-xs text-muted-foreground"
+							title="Estimated page count"
+							role="status"
+						>
+							· {pagination.pageCount} {pagination.pageCount === 1 ? "page" : "pages"}
+						</span>
+					)}
 				</div>
 				<ToggleGroup
 					type="single"
@@ -148,6 +200,15 @@ const PreviewDocument = memo(function PreviewDocument({
 						>
 							<ResumeSheet ref={sheetRef} resume={resume} />
 						</div>
+						{pagination?.guideOffsets.map((offset) => (
+							<div
+								key={offset}
+								className="resume-page-guide"
+								style={{ top: offset * scale }}
+								aria-hidden="true"
+								data-print-hide="true"
+							/>
+						))}
 					</div>
 				</div>
 			</div>

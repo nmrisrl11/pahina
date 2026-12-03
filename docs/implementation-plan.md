@@ -31,7 +31,7 @@
 | **1** | Domain Schemas, Sample Data & Local Persistence       | Complete |
 | **2** | Editor State, Undo/Redo, ATS Checker & Exporters      | Complete |
 | **3** | shadcn/ui Primitives, Workspace Shell & Settings      | Complete |
-| **4** | Live Paper Preview & ATS-Safe `ResumeSheet`           | Pending  |
+| **4** | Live Paper Preview & ATS-Safe `ResumeSheet`           | Complete |
 | **5** | Structured Editor, Drag-and-Drop & ATS Health Panel   | Pending  |
 | **6** | Performance, Anti-FOUC, SEO, Caching & Release Polish | Pending  |
 
@@ -174,7 +174,8 @@
 - `src/features/preview/resume-sheet.tsx`
 - `src/features/preview/preview-pane.tsx`
 - `src/features/preview/inline-rich-text.tsx`
-- `src/features/preview/sheet-sections/*` (memoized section renderers)
+- `src/features/preview/sheet-sections.tsx` (memoized section renderers)
+- `src/features/preview/pagination.ts`, `src/styles/resume-sheet.css`, and `src/styles/print.css`
 
 ### Deliverables
 
@@ -188,12 +189,13 @@
 2. **Preview Desk (`preview-pane.tsx`):**
    - Neutral `--surface-subtle` desk backdrop with scaled paper sheet.
    - `ResizeObserver`-driven `Fit` zoom plus explicit `75%` and `100%` options.
-   - Non-printing visual page-break indicator line(s) and live estimated page count (`1 page`, `2 pages`), feeding estimated page count into the ATS checker.
+   - Screen-only page-break guides and a live estimated page count feed the ATS checker. The browser determines the final page breaks during export.
    - Memoize section components so typing in one section does not re-render unrelated sections.
+3. **Native PDF export:** Print the mounted sheet after its typefaces load. Make it printable from the desktop workspace and either mobile tab.
 
 ### Exit Criteria
 
-- Preview matches printed PDF output for all A4/Letter × Narrow/Standard/Wide × Compact/Balanced/Airy × 3 font preset combinations.
+- Confirm paper dimensions, margins, and typography in the preview and PDF for all 54 appearance combinations. Check native pagination with representative one-page and multipage resumes.
 - Printed PDF has selectable linear text, intact name spacing, clickable links, and zero leaked UI chrome.
 
 ---
