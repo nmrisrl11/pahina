@@ -5,6 +5,22 @@ import { defaultAppSettings, type AppSettingsRecord } from "@/schemas/settings-s
 
 type PreviewZoom = AppSettingsRecord["previewZoom"];
 export type WorkspaceTheme = AppSettingsRecord["theme"];
+
+function initialTheme(): WorkspaceTheme {
+	const theme =
+		typeof document === "undefined" ? undefined : document.documentElement.dataset.theme;
+	return theme === "dark" || theme === "light" ? theme : defaultAppSettings.theme;
+}
+
+function mirrorTheme(theme: WorkspaceTheme) {
+	if (typeof window === "undefined") return;
+	try {
+		// Keep this key in sync with the first-paint script in index.html.
+		window.localStorage.setItem("pahina:theme:v1", theme);
+	} catch {
+		// IndexedDB remains the source for saved settings when this mirror is unavailable.
+	}
+}
 export type EditorFocusTarget = {
 	resumeId: string;
 	panelId: string;
@@ -47,7 +63,7 @@ export function createUiStore() {
 	return createStore<UiState>()((set) => ({
 		mode: "edit",
 		previewZoom: defaultAppSettings.previewZoom,
-		theme: defaultAppSettings.theme,
+		theme: initialTheme(),
 		hasDismissedSampleBanner: defaultAppSettings.hasDismissedSampleBanner,
 		overlay: null,
 		pageEstimate: null,
@@ -79,6 +95,7 @@ export function createUiStore() {
 			const zoom = zoomVersion;
 			const theme = themeVersion;
 			const settings = await settingsRepository.get();
+			if (theme === themeVersion) mirrorTheme(settings.theme);
 			set({
 				...(zoom === zoomVersion && { previewZoom: settings.previewZoom }),
 				...(theme === themeVersion && { theme: settings.theme }),
@@ -101,7 +118,10 @@ export function createUiStore() {
 		setTheme: async (theme) => {
 			const version = ++themeVersion;
 			await settingsRepository.update({ theme });
-			if (version === themeVersion) set({ theme });
+			if (version === themeVersion) {
+				mirrorTheme(theme);
+				set({ theme });
+			}
 		},
 		dismissSampleBanner: async () => {
 			await settingsRepository.update({ hasDismissedSampleBanner: true });

@@ -7,6 +7,34 @@
 			content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content"
 		/>
 		<meta name="theme-color" content="#fafafa" />
+		<style>
+			html {
+				background: var(--background, #fafafa);
+				color-scheme: light;
+			}
+			html.dark {
+				background: var(--background, #0a0a0a);
+				color-scheme: dark;
+			}
+		</style>
+		<script>
+			(() => {
+				let theme;
+				try {
+					theme = localStorage.getItem("pahina:theme:v1");
+				} catch {
+					// The system theme also works when storage is unavailable.
+				}
+				if (theme !== "light" && theme !== "dark") theme = "system";
+				const root = document.documentElement;
+				root.dataset.theme = theme;
+				const dark =
+					theme === "dark" ||
+					(theme === "system" && matchMedia("(prefers-color-scheme: dark)").matches);
+				root.classList.toggle("dark", dark);
+				document.querySelector('meta[name="theme-color"]').content = dark ? "#0a0a0a" : "#fafafa";
+			})();
+		</script>
 		<meta name="description" content="Pahina is a local-first, ATS-friendly resume builder." />
 		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
 		<title>Pahina — Your career, cleanly typeset.</title>

@@ -12,6 +12,7 @@ import {
 	EmptyTitle,
 } from "@/components/ui/empty";
 import { TooltipProvider } from "@/components/ui/tooltip";
+import { settingsRepository } from "@/db/repositories/settings-repository";
 import { exportActiveResume, printActiveResume } from "@/features/workspace/workspace-commands";
 import { WorkspacePanes } from "@/features/workspace/workspace-panes";
 import { WorkspaceToolbar } from "@/features/workspace/workspace-toolbar";
@@ -26,10 +27,11 @@ const WorkspaceDialogs = lazy(() => import("@/features/workspace/workspace-dialo
 let bootPromise: Promise<void> | undefined;
 
 function startWorkspace() {
-	bootPromise ??= Promise.all([
-		editorStore.getState().initialize(),
-		uiStore.getState().loadPreferences(),
-	])
+	bootPromise ??= settingsRepository
+		.open()
+		.then(() =>
+			Promise.all([editorStore.getState().initialize(), uiStore.getState().loadPreferences()]),
+		)
 		.then(() => undefined)
 		.catch((error: unknown) => {
 			bootPromise = undefined;
@@ -126,7 +128,9 @@ function EmptyWorkspace({
 				<EmptyMedia variant="icon">
 					<FilePlus2Icon />
 				</EmptyMedia>
-				<EmptyTitle>No pages yet</EmptyTitle>
+				<EmptyTitle role="heading" aria-level={1}>
+					No pages yet
+				</EmptyTitle>
 				<EmptyDescription>Start from a clean sheet or import a JSON backup.</EmptyDescription>
 			</EmptyHeader>
 			<EmptyContent className="flex-row flex-wrap justify-center">

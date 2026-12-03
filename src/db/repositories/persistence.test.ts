@@ -92,6 +92,17 @@ describe("resume repository", () => {
 });
 
 describe("workspace initialization and settings", () => {
+	it("reopens storage after a failed connection attempt", async () => {
+		await settingsRepository.update({ theme: "dark" });
+		db.close();
+		vi.spyOn(db, "open").mockRejectedValueOnce(new Error("Storage unavailable"));
+
+		await expect(settingsRepository.open()).rejects.toThrow("Storage unavailable");
+		await settingsRepository.open();
+
+		expect((await settingsRepository.get()).theme).toBe("dark");
+	});
+
 	it("seeds exactly once when startup calls overlap", async () => {
 		const results = await Promise.all([seedInitialResume(), seedInitialResume()]);
 		const [sample] = await resumeRepository.list();

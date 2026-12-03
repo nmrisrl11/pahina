@@ -8,6 +8,10 @@ import {
 } from "@/schemas/settings-schema";
 
 export const settingsRepository = {
+	async open(): Promise<void> {
+		if (!db.isOpen()) await db.open();
+	},
+
 	async get(): Promise<AppSettingsRecord> {
 		const settings = await db.settings.get(defaultAppSettings.id);
 		return appSettingsSchema.parse({ ...defaultAppSettings, ...settings });

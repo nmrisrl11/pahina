@@ -14,6 +14,7 @@ beforeEach(async () => {
 afterEach(async () => {
 	vi.useRealTimers();
 	vi.restoreAllMocks();
+	vi.unstubAllGlobals();
 	await db.delete();
 });
 
@@ -287,4 +288,31 @@ it("loads saved preferences independently from transient workspace state", async
 		mode: "edit",
 		overlay: null,
 	});
+});
+
+it("starts from the first-paint theme and reconciles it with the saved preference", async () => {
+	vi.stubGlobal("document", { documentElement: { dataset: { theme: "dark" } } });
+	const mirror = vi.fn();
+	vi.stubGlobal("window", { localStorage: { setItem: mirror } });
+	await settingsRepository.update({ theme: "light" });
+	const ui = createUiStore();
+	expect(ui.getState().theme).toBe("dark");
+	await ui.getState().loadPreferences();
+	expect(ui.getState().theme).toBe("light");
+	expect(mirror).toHaveBeenLastCalledWith("pahina:theme:v1", "light");
+	await ui.getState().setTheme("system");
+	expect((await settingsRepository.get()).theme).toBe("system");
+	expect(mirror).toHaveBeenLastCalledWith("pahina:theme:v1", "system");
+});
+
+it("keeps saved theme settings usable when the first-paint mirror is blocked", async () => {
+	vi.stubGlobal("window", {
+		get localStorage() {
+			throw new Error("Storage unavailable");
+		},
+	});
+	const ui = createUiStore();
+	await ui.getState().setTheme("dark");
+	expect((await settingsRepository.get()).theme).toBe("dark");
+	expect(ui.getState().theme).toBe("dark");
 });
