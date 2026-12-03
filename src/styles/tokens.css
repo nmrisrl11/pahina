@@ -24,7 +24,7 @@
 	--color-accent-foreground: var(--foreground);
 	--color-destructive: var(--danger);
 	--color-border: var(--border);
-	--color-input: var(--border);
+	--color-input: var(--input);
 	--color-ring: var(--muted-foreground);
 	--color-pass: var(--pass);
 	--color-warn: var(--warn);
@@ -45,6 +45,7 @@
 	--foreground: #0a0a0a;
 	--muted-foreground: #52525b;
 	--border: #e4e4e7;
+	--input: #83838c;
 	--primary: #18181b;
 	--primary-foreground: #fafafa;
 	--pass: #15803d;
@@ -67,6 +68,7 @@
 	--foreground: #fafafa;
 	--muted-foreground: #a1a1aa;
 	--border: #27272a;
+	--input: #686870;
 	--primary: #fafafa;
 	--primary-foreground: #0a0a0a;
 	--pass: #4ade80;

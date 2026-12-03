@@ -67,6 +67,9 @@ export function ExportMenu({
 					<ChevronDownIcon data-icon="inline-end" />
 				</Button>
 			</DropdownMenuTrigger>
+			<span role="status" className="sr-only">
+				{preparing ? "Preparing download…" : ""}
+			</span>
 			<DropdownMenuContent align="end" className="min-w-52">
 				<DropdownMenuGroup>
 					<DropdownMenuItem disabled={preparing} onSelect={() => void download("pdf")}>

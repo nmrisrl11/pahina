@@ -70,6 +70,7 @@ function ResumeTitleForm({
 				<Input
 					ref={input}
 					id={titleInputId}
+					name="resume-title"
 					className="h-12 font-display text-2xl md:text-3xl"
 					enterKeyHint="done"
 					aria-required="true"
@@ -117,7 +118,7 @@ export function ResumeTitle({ resumeId, busy }: { resumeId?: string; busy: boole
 	}
 	return (
 		<div className="flex min-w-0 items-start justify-between gap-3">
-			<h1
+			<h2
 				id="resume-heading"
 				className={
 					request
@@ -126,7 +127,7 @@ export function ResumeTitle({ resumeId, busy }: { resumeId?: string; busy: boole
 				}
 			>
 				{title}
-			</h1>
+			</h2>
 			{request ? (
 				<div className="min-w-0 flex-1">
 					<ResumeTitleForm title={title} busy={busy} onFinish={() => finish(request)} />

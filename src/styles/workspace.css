@@ -16,6 +16,11 @@
 	scrollbar-gutter: stable;
 }
 
+.resume-preview-scroll:focus-visible {
+	outline: 2px solid var(--muted-foreground);
+	outline-offset: -2px;
+}
+
 .resume-preview-frame {
 	position: relative;
 	margin-inline: auto;

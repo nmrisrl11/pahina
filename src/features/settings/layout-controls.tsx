@@ -118,13 +118,13 @@ export function LayoutControls({ disabled }: { disabled: boolean }) {
 			</PopoverTrigger>
 			<PopoverContent
 				align="end"
-				aria-label="Page layout"
+				aria-labelledby="page-layout-title"
 				collisionPadding={12}
 				sideOffset={14}
 				className="subtle-scrollbar max-h-(--radix-popover-content-available-height) w-[min(22rem,calc(100vw-2rem))] gap-3 overflow-y-auto overscroll-contain p-3"
 			>
 				<PopoverHeader>
-					<PopoverTitle>Page layout</PopoverTitle>
+					<PopoverTitle id="page-layout-title">Page layout</PopoverTitle>
 				</PopoverHeader>
 				{appearance && (
 					<FieldGroup className="gap-3">

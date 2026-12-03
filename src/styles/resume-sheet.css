@@ -91,6 +91,11 @@
 	text-underline-offset: 0.12em;
 }
 
+.resume-sheet a:focus-visible {
+	outline: 2px solid var(--sheet-ink-muted);
+	outline-offset: 2px;
+}
+
 .resume-sheet > .resume-section + .resume-section,
 .resume-sheet > .resume-header + .resume-section {
 	margin-top: var(--resume-section-gap);

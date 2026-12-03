@@ -53,7 +53,7 @@ const ContactDetails = memo(function ContactDetails() {
 	if (!basics) return null;
 
 	return (
-		<FieldGroup className="grid min-w-0 gap-3 sm:grid-cols-2">
+		<FieldGroup className="@container-normal grid min-w-0 gap-3 sm:grid-cols-2">
 			{contactFields.map((field) => (
 				<EditorField
 					key={field.key}

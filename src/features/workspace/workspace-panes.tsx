@@ -2,19 +2,14 @@ import { useStore } from "zustand";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { ResumeEditor } from "@/features/editor/resume-editor";
 import { PreviewPane } from "@/features/preview/preview-pane";
-import type { SheetPreset } from "@/schemas/resume-schema";
+import { useWideWorkspace } from "@/hooks/use-wide-workspace";
 import { editorStore } from "@/stores/editor-store";
 import { uiStore } from "@/stores/ui-store";
 
-export function WorkspacePanes({
-	onError,
-	onPrintReady,
-}: {
-	onError: (error: unknown) => void;
-	onPrintReady: (preset: SheetPreset | null) => void;
-}) {
+export function WorkspacePanes({ onError }: { onError: (error: unknown) => void }) {
 	const mode = useStore(uiStore, (state) => state.mode);
 	const resumeId = useStore(editorStore, (state) => state.metadata?.id);
+	const desktop = useWideWorkspace();
 	return (
 		<Tabs
 			value={mode}
@@ -37,6 +32,11 @@ export function WorkspacePanes({
 				<TabsContent
 					value="edit"
 					forceMount
+					{...(desktop && {
+						role: "region",
+						"aria-label": "Scrollable resume editor",
+						"aria-labelledby": undefined,
+					})}
 					className="subtle-scrollbar min-w-0 bg-background p-5 data-[state=inactive]:hidden sm:p-8 lg:overflow-y-auto lg:overscroll-contain lg:data-[state=inactive]:block"
 					data-print-hide="true"
 				>
@@ -45,10 +45,11 @@ export function WorkspacePanes({
 				<TabsContent
 					value="preview"
 					forceMount
+					{...(desktop && { role: undefined, "aria-labelledby": undefined, tabIndex: undefined })}
 					className="flex min-h-0 min-w-0 bg-surface-subtle data-[state=inactive]:hidden lg:border-l lg:data-[state=inactive]:flex"
 					data-resume-print-flow="true"
 				>
-					<PreviewPane onError={onError} onPrintReady={onPrintReady} />
+					<PreviewPane onError={onError} />
 				</TabsContent>
 			</div>
 		</Tabs>

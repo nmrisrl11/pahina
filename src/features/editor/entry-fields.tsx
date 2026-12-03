@@ -31,7 +31,7 @@ export function EntryFields<Item extends EditableItem>({
 	fields,
 }: ItemFieldsProps<Item> & { fields: readonly EntryField<Item>[] }) {
 	return (
-		<FieldGroup className="grid min-w-0 gap-3 sm:grid-cols-2">
+		<FieldGroup className="@container-normal grid min-w-0 gap-3 sm:grid-cols-2">
 			{fields.map(({ key, label, multiline, inputMode, validate }) => {
 				const id = entryFieldId(scope, item.id, key);
 				const value = item[key];

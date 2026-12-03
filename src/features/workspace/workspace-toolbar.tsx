@@ -308,9 +308,23 @@ export const WorkspaceToolbar = memo(function WorkspaceToolbar({
 			<div className="workspace-toolbar-inner grid gap-x-4 gap-y-2 lg:flex lg:items-center lg:justify-between">
 				<div className="flex min-w-0 items-center gap-2 sm:gap-3">
 					<div className="flex shrink-0 items-center gap-0.5">
-						<img src="/brand/pahina-symbol-light.svg" alt="" className="size-8 dark:hidden" />
-						<img src="/brand/pahina-symbol-dark.svg" alt="" className="hidden size-8 dark:block" />
-						<span className="font-display text-2xl leading-none">Pahina</span>
+						<svg
+							viewBox="0 0 64 64"
+							className="size-8"
+							aria-hidden="true"
+							focusable="false"
+							fill="currentColor"
+						>
+							<path
+								d="M18 30L31 23V43.5C31 44.6 30.4 45.6 29.4 46.1L19.8 51.2C18.8 51.7 18 51 18 49.9V30Z"
+								className="fill-zinc-400 dark:fill-zinc-500"
+							/>
+							<path d="M18 17.5C18 15.6 19.5 14 21.5 14H41.5C45.6 14 48.5 17 48.5 21.2C48.5 25.4 45.6 28.4 41.5 28.4H29.5L18 34.6V17.5Z" />
+							<circle cx="43.5" cy="45.5" r="4" />
+						</svg>
+						<h1 className="font-display text-2xl leading-none" translate="no">
+							Pahina
+						</h1>
 					</div>
 					<ResumeSwitcher disabled={busy} onError={onError} openDialog={openDialog} />
 					<SaveStatus />

@@ -18,7 +18,6 @@ import { WorkspacePanes } from "@/features/workspace/workspace-panes";
 import { WorkspaceToolbar } from "@/features/workspace/workspace-toolbar";
 import { useKeyboardShortcuts } from "@/hooks/use-keyboard-shortcuts";
 import { useTheme } from "@/hooks/use-theme";
-import type { SheetPreset } from "@/schemas/resume-schema";
 import { ResumeSaveConflictError } from "@/db/repositories/resume-repository";
 import { editorStore } from "@/stores/editor-store";
 import { uiStore } from "@/stores/ui-store";
@@ -128,7 +127,7 @@ function EmptyWorkspace({
 				<EmptyMedia variant="icon">
 					<FilePlus2Icon />
 				</EmptyMedia>
-				<EmptyTitle role="heading" aria-level={1}>
+				<EmptyTitle role="heading" aria-level={2}>
 					No pages yet
 				</EmptyTitle>
 				<EmptyDescription>Start from a clean sheet or import a JSON backup.</EmptyDescription>
@@ -152,12 +151,10 @@ function EmptyWorkspace({
 }
 
 export default function Workspace() {
-	const [printReadyPreset, setPrintReadyPreset] = useState<SheetPreset | null>(null);
 	const [attempt, setAttempt] = useState(0);
 	const [boot, setBoot] = useState<"loading" | "ready" | "error">("loading");
 	const [notice, setNotice] = useState<{ message: string; error: boolean }>();
 	const resumeId = useStore(editorStore, (state) => state.metadata?.id);
-	const preset = useStore(editorStore, (state) => state.draft?.appearance.preset);
 	const theme = useStore(uiStore, (state) => state.theme);
 	const dialog = useStore(uiStore, (state) => {
 		const overlay = state.overlay;
@@ -223,7 +220,7 @@ export default function Workspace() {
 	const print = useCallback(() => {
 		void printActiveResume().catch(onError);
 	}, [onError]);
-	const canPrint = Boolean(resumeId && preset === printReadyPreset);
+	const canPrint = Boolean(resumeId);
 	useKeyboardShortcuts({ print, ready: boot === "ready", canPrint });
 
 	if (boot !== "ready") {
@@ -261,6 +258,13 @@ export default function Workspace() {
 				className="workspace-shell flex min-h-dvh flex-col lg:h-dvh"
 				data-resume-print-flow="true"
 			>
+				<a
+					href="#workspace-main"
+					className="sr-only focus:not-sr-only focus:fixed focus:inset-s-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-primary focus:px-4 focus:py-2 focus:text-primary-foreground focus:outline-2 focus:outline-offset-2 focus:outline-ring"
+					data-print-hide="true"
+				>
+					Skip to workspace
+				</a>
 				<WorkspaceToolbar
 					onError={onError}
 					openDialog={openDialog}
@@ -287,9 +291,14 @@ export default function Workspace() {
 						</Button>
 					</Alert>
 				)}
-				<main className="flex min-h-0 flex-1 flex-col" data-resume-print-flow="true">
+				<main
+					id="workspace-main"
+					tabIndex={-1}
+					className="flex min-h-0 flex-1 flex-col"
+					data-resume-print-flow="true"
+				>
 					{resumeId ? (
-						<WorkspacePanes onError={onError} onPrintReady={setPrintReadyPreset} />
+						<WorkspacePanes onError={onError} />
 					) : (
 						<EmptyWorkspace
 							onError={onError}

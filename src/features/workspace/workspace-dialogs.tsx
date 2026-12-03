@@ -26,6 +26,7 @@ import { editorStore } from "@/stores/editor-store";
 
 type DialogKind = "delete" | "import";
 type MaybeError = string | undefined;
+const visibleIssueLimit = 12;
 
 interface DialogProps {
 	onClose: () => void;
@@ -135,6 +136,7 @@ function ImportDialog({
 	}
 
 	const issues = parsed && !parsed.success ? parsed.issues : [];
+	const remainingIssues = Math.max(0, issues.length - visibleIssueLimit);
 	const valid = parsed?.success === true;
 	const count = valid ? parsed.data.length : 0;
 
@@ -170,13 +172,21 @@ function ImportDialog({
 								void readFile(event.target.files?.[0]);
 							}}
 						/>
-						<FieldError
-							id="backup-issues"
-							className="subtle-scrollbar max-h-36 overflow-y-auto wrap-anywhere"
-							errors={issues.map(({ path, message }) => ({
-								message: path ? `${path} · ${message}` : message,
-							}))}
-						/>
+						{issues.length > 0 && (
+							<div id="backup-issues" className="wrap-anywhere">
+								<FieldError
+									errors={issues.slice(0, visibleIssueLimit).map(({ path, message }) => ({
+										message: path ? `${path} · ${message}` : message,
+									}))}
+								/>
+								{remainingIssues > 0 && (
+									<p className="mt-1 text-sm text-muted-foreground">
+										{remainingIssues} more {remainingIssues === 1 ? "issue" : "issues"} in this
+										file.
+									</p>
+								)}
+							</div>
+						)}
 					</Field>
 				</FieldGroup>
 				<span role="status" className="text-sm text-muted-foreground">

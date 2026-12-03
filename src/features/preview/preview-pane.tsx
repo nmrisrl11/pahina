@@ -1,12 +1,10 @@
-import { memo, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { memo, useLayoutEffect, useRef, useState } from "react";
 import { useStore } from "zustand";
 import { useShallow } from "zustand/react/shallow";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { measurePagination, type PreviewPagination } from "@/features/preview/pagination";
 import { paperDimensions } from "@/features/preview/paper-size";
-import { loadResumeFonts } from "@/features/preview/resume-fonts";
 import { ResumeSheet, type ResumeSheetContent } from "@/features/preview/resume-sheet";
-import type { SheetPreset } from "@/schemas/resume-schema";
 import { editorStore } from "@/stores/editor-store";
 import { uiStore } from "@/stores/ui-store";
 
@@ -20,16 +18,14 @@ function selectSheet({
 
 type PreviewPaneProps = {
 	onError: (error: unknown) => void;
-	onPrintReady: (preset: SheetPreset | null) => void;
 };
 
 const PreviewDocument = memo(function PreviewDocument({
 	resume,
 	onError,
-	onPrintReady,
 }: PreviewPaneProps & { resume: ResumeSheetContent }) {
 	const zoom = useStore(uiStore, (state) => state.previewZoom);
-	const { paperSize, preset } = resume.appearance;
+	const { paperSize } = resume.appearance;
 	const paper = paperDimensions[paperSize];
 	const viewportRef = useRef<HTMLDivElement>(null);
 	const sheetRef = useRef<HTMLElement>(null);
@@ -110,25 +106,6 @@ const PreviewDocument = memo(function PreviewDocument({
 		scheduleRef.current?.(true, true);
 	}, [resume]);
 
-	useEffect(() => {
-		const sheet = sheetRef.current;
-		if (!sheet) return;
-
-		let current = true;
-		void loadResumeFonts(sheet).then(
-			() => {
-				if (current) onPrintReady(preset);
-			},
-			(error: unknown) => {
-				if (current) onError(error);
-			},
-		);
-		return () => {
-			current = false;
-			onPrintReady(null);
-		};
-	}, [onError, onPrintReady, preset]);
-
 	const scale =
 		zoom === "fit" ? Math.min(1, (dimensions.width || paper.width) / paper.width) : zoom / 100;
 	const height = Math.max(paper.height, dimensions.sheetHeight);
@@ -164,6 +141,7 @@ const PreviewDocument = memo(function PreviewDocument({
 					type="single"
 					size="sm"
 					variant="outline"
+					className="**:aria-checked:border-ring"
 					aria-label="Preview zoom"
 					value={String(zoom)}
 					onValueChange={(value) => {

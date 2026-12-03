@@ -1,5 +1,5 @@
 import { CheckIcon, InfoIcon, ShieldCheckIcon, TriangleAlertIcon } from "lucide-react";
-import { useDeferredValue, useMemo, useRef, useSyncExternalStore } from "react";
+import { useDeferredValue, useMemo, useRef } from "react";
 import { useStore } from "zustand";
 import { useShallow } from "zustand/react/shallow";
 import { Button } from "@/components/ui/button";
@@ -20,20 +20,11 @@ import {
 } from "@/components/ui/popover";
 import { findingEditorTarget } from "@/features/ats-panel/ats-navigation";
 import { useEditorFocus } from "@/features/editor/editor-controls";
+import { useWideWorkspace } from "@/hooks/use-wide-workspace";
 import { checkAts, type AtsFinding } from "@/lib/ats-checker";
 import { editorStore } from "@/stores/editor-store";
 import { uiStore } from "@/stores/ui-store";
 
-const wideScreen = "(min-width: 64rem)";
-
-function subscribeToWidth(notify: () => void) {
-	const query = window.matchMedia(wideScreen);
-	query.addEventListener("change", notify);
-	return () => query.removeEventListener("change", notify);
-}
-
-const isWideScreen = () => window.matchMedia(wideScreen).matches;
-const serverScreen = () => false;
 const setOpen = (open: boolean) => {
 	const { overlay, setOverlay } = uiStore.getState();
 	if (open || overlay?.type === "ats") setOverlay(open ? { type: "ats" } : null);
@@ -109,7 +100,7 @@ function AtsFindings({
 }
 
 export function AtsPanel({ disabled }: { disabled: boolean }) {
-	const desktop = useSyncExternalStore(subscribeToWidth, isWideScreen, serverScreen);
+	const desktop = useWideWorkspace();
 	const focus = useEditorFocus();
 	const navigating = useRef(false);
 	const content = useStore(
@@ -184,7 +175,7 @@ export function AtsPanel({ disabled }: { disabled: boolean }) {
 				align="end"
 				sideOffset={14}
 				collisionPadding={12}
-				aria-label="ATS Check"
+				aria-labelledby="ats-check-title"
 				className="subtle-scrollbar max-h-[min(26rem,var(--radix-popover-content-available-height))] w-80 overflow-y-auto overscroll-contain"
 				onCloseAutoFocus={onCloseAutoFocus}
 			>

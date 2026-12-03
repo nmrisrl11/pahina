@@ -64,6 +64,7 @@ export const EditorField = memo(function EditorField({
 	const describedBy = [descriptionId, errorId].filter(Boolean).join(" ") || undefined;
 	const props = {
 		id,
+		name: id,
 		value,
 		onChange: (event: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) =>
 			update(event.target.value),
@@ -86,7 +87,13 @@ export const EditorField = memo(function EditorField({
 			{multiline ? (
 				<Textarea className={multiline === "long" ? "max-h-72 min-h-24" : undefined} {...props} />
 			) : (
-				<Input {...inputOptions} {...props} />
+				<Input
+					{...inputOptions}
+					spellCheck={
+						inputOptions.type === "email" || inputOptions.inputMode === "url" ? false : undefined
+					}
+					{...props}
+				/>
 			)}
 			{description && (
 				<FieldDescription id={descriptionId} className="text-xs">
