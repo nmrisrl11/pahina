@@ -215,13 +215,24 @@ describe("editor store", () => {
 	});
 });
 
-it("loads and persists zoom independently from transient workspace state", async () => {
+it("loads saved preferences independently from transient workspace state", async () => {
 	const ui = createUiStore();
 	ui.getState().setMode("preview");
 	ui.getState().setOverlay({ type: "layout" });
-	await Promise.all([ui.getState().setPreviewZoom(75), ui.getState().setPreviewZoom(100)]);
+	await Promise.all([
+		ui.getState().setPreviewZoom(75),
+		ui.getState().setPreviewZoom(100),
+		ui.getState().setTheme("dark"),
+		ui.getState().dismissSampleBanner(),
+	]);
 
 	const reopened = createUiStore();
-	await reopened.getState().loadPreviewZoom();
-	expect(reopened.getState()).toMatchObject({ previewZoom: 100, mode: "edit", overlay: null });
+	await reopened.getState().loadPreferences();
+	expect(reopened.getState()).toMatchObject({
+		previewZoom: 100,
+		theme: "dark",
+		hasDismissedSampleBanner: true,
+		mode: "edit",
+		overlay: null,
+	});
 });

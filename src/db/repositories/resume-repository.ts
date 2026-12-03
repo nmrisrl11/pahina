@@ -18,6 +18,17 @@ export const resumeRepository = {
 		return db.resumes.orderBy("updatedAt").reverse().toArray();
 	},
 
+	async listSummaries(): Promise<Pick<ResumeDocument, "id" | "title">[]> {
+		const summaries: Pick<ResumeDocument, "id" | "title">[] = [];
+		await db.resumes
+			.orderBy("updatedAt")
+			.reverse()
+			.each(({ id, title }) => {
+				summaries.push({ id, title });
+			});
+		return summaries;
+	},
+
 	getById(id: string): Promise<ResumeDocument | undefined> {
 		return db.resumes.get(id);
 	},

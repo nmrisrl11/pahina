@@ -3,32 +3,46 @@ import { settingsRepository } from "@/db/repositories/settings-repository";
 import { defaultAppSettings, type AppSettingsRecord } from "@/schemas/settings-schema";
 
 type PreviewZoom = AppSettingsRecord["previewZoom"];
+export type WorkspaceTheme = AppSettingsRecord["theme"];
 type WorkspaceOverlay =
-	| { type: "resume-switcher" | "layout" | "backup" | "ats" | "theme" | "import" }
+	| { type: "resume-switcher" | "layout" | "backup" | "ats" | "theme" }
+	| { type: "import" }
 	| { type: "rename" | "delete"; resumeId: string };
 
 interface UiState {
 	mode: "edit" | "preview";
 	previewZoom: PreviewZoom;
+	theme: WorkspaceTheme;
+	hasDismissedSampleBanner: boolean;
 	overlay: WorkspaceOverlay | null;
 	setMode(mode: UiState["mode"]): void;
 	setOverlay(overlay: WorkspaceOverlay | null): void;
-	loadPreviewZoom(): Promise<void>;
+	loadPreferences(): Promise<void>;
 	setPreviewZoom(zoom: PreviewZoom): Promise<void>;
+	setTheme(theme: WorkspaceTheme): Promise<void>;
+	dismissSampleBanner(): Promise<void>;
 }
 
 export function createUiStore() {
 	let zoomVersion = 0;
+	let themeVersion = 0;
 	return createStore<UiState>()((set) => ({
 		mode: "edit",
 		previewZoom: defaultAppSettings.previewZoom,
+		theme: defaultAppSettings.theme,
+		hasDismissedSampleBanner: defaultAppSettings.hasDismissedSampleBanner,
 		overlay: null,
 		setMode: (mode) => set({ mode }),
 		setOverlay: (overlay) => set({ overlay }),
-		loadPreviewZoom: async () => {
-			const version = zoomVersion;
-			const { previewZoom } = await settingsRepository.get();
-			if (version === zoomVersion) set({ previewZoom });
+		loadPreferences: async () => {
+			const zoom = zoomVersion;
+			const theme = themeVersion;
+			const settings = await settingsRepository.get();
+			set({
+				...(zoom === zoomVersion && { previewZoom: settings.previewZoom }),
+				...(theme === themeVersion && { theme: settings.theme }),
+				hasDismissedSampleBanner: settings.hasDismissedSampleBanner,
+			});
 		},
 		setPreviewZoom: async (previewZoom) => {
 			const version = ++zoomVersion;
@@ -42,6 +56,15 @@ export function createUiStore() {
 				}
 				throw error;
 			}
+		},
+		setTheme: async (theme) => {
+			const version = ++themeVersion;
+			await settingsRepository.update({ theme });
+			if (version === themeVersion) set({ theme });
+		},
+		dismissSampleBanner: async () => {
+			await settingsRepository.update({ hasDismissedSampleBanner: true });
+			set({ hasDismissedSampleBanner: true });
 		},
 	}));
 }

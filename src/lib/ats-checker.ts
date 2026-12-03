@@ -28,6 +28,11 @@ export interface AtsPageEstimate {
 	lastPageLineCount?: number;
 }
 
+type AtsContent = Pick<
+	ResumeContent,
+	"basics" | "summary" | "experience" | "projects" | "customSections" | "sectionOrder"
+>;
+
 const wordSegmenter =
 	typeof Intl.Segmenter === "function"
 		? new Intl.Segmenter("en", { granularity: "word" })
@@ -88,7 +93,7 @@ function checkBullets(
 	}
 }
 
-export function checkAts(resume: ResumeContent, pages?: AtsPageEstimate): AtsFinding[] {
+export function checkAts(resume: AtsContent, pages?: AtsPageEstimate): AtsFinding[] {
 	const findings: AtsFinding[] = [];
 	const { fullName, email, location, links } = resume.basics;
 	const missing = [
