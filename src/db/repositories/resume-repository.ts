@@ -23,19 +23,19 @@ export class ResumeUnavailableError extends Error {
 export type ResumeSummary = Pick<ResumeDocument, "id" | "title" | "updatedAt" | "isSample">;
 
 export const resumeRepository = {
-	list(): Promise<ResumeDocument[]> {
-		return db.resumes.orderBy("updatedAt").reverse().toArray();
+	async list(): Promise<ResumeDocument[]> {
+		// Read the index in one batch, including on engines without reverse getAll().
+		return (await db.resumes.orderBy("updatedAt").toArray()).reverse();
 	},
 
 	async listSummaries(): Promise<ResumeSummary[]> {
-		const summaries: ResumeSummary[] = [];
-		await db.resumes
-			.orderBy("updatedAt")
-			.reverse()
-			.each(({ id, title, updatedAt, isSample }) => {
-				summaries.push({ id, title, updatedAt, isSample });
-			});
-		return summaries;
+		const resumes = await resumeRepository.list();
+		return resumes.map(({ id, title, updatedAt, isSample }) => ({
+			id,
+			title,
+			updatedAt,
+			isSample,
+		}));
 	},
 
 	getById(id: string): Promise<ResumeDocument | undefined> {
