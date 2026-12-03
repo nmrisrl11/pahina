@@ -49,6 +49,7 @@
 - `src/schemas/backup-schema.ts`
 - `src/schemas/settings-schema.ts`
 - `src/data/sample-resume.ts`
+- `src/data/sample-profiles.ts`
 - `src/db/db.ts`
 - `src/db/repositories/resume-repository.ts`
 - `src/db/repositories/settings-repository.ts`
@@ -62,13 +63,13 @@
    - Implement `backupEnvelopeSchema` (`app: "pahina"`, `exportVersion: 1`, `exportedAt`, `resumes[]`) plus helper parsing that accepts either an envelope or a bare single `ResumeDocument`.
    - Implement `appSettingsSchema` (`id: "singleton"`, `theme`, `lastActiveResumeId`, `previewZoom`, `hasDismissedSampleBanner`, `hasInitializedWorkspace`).
 2. **Starter sample resume (`sample-resume.ts`):**
-   - Provide one realistic, ATS-friendly sample resume (`isSample: true`) covering Header & Contact, Summary, 2–3 Work Experience roles with concise bullets and lightweight `**bold**` emphasis, grouped Technical Skills, and Education.
+   - Choose one ATS-friendly sample resume (`isSample: true`) at random when a new workspace is initialized. Curate fictional profiles from different fields and career stages, each with contact details, a summary, work experience, grouped skills, and education.
    - Provide a `createBlankResume(title?)` factory for clean-sheet creation.
 3. **Dexie database & repositories:**
    - `PahinaDatabase` with `resumes` (`id, title, updatedAt, createdAt`) and `settings` (`id`) stores. Store `isSample` as a resume field.
    - `resumeRepository`: `list()`, `getById(id)`, `create(input)`, `save(resume)`, `duplicate(id, newTitle?)`, `remove(id)`, and transactional `importMany(resumes, mode: "merge" | "replace")` with collision-safe UUID regeneration (`" (Imported)"`) on merge.
    - `settingsRepository`: `get()`, `update(patch)` with safe defaults.
-   - `seedInitialResume()`: seeds the sample resume once when `resumes.count() === 0` on first boot without overwriting user-cleared states unexpectedly.
+   - `seedInitialResume()` creates a sample on first boot in an empty workspace. The **Create sample resume** action lets users request a new sample whenever the workspace is empty.
 
 ### Exit Criteria
 

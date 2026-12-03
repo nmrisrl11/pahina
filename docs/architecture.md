@@ -57,7 +57,7 @@ pahina/
 │   │   └── print.css              # Isolated @page + @media print rules
 │   ├── db/
 │   │   ├── db.ts                  # PahinaDatabase (Dexie class + versioned stores)
-│   │   ├── seed.ts                # First-run sample resume seeding
+│   │   ├── seed.ts                # First-run and on-demand sample resume creation
 │   │   └── repositories/
 │   │       ├── resume-repository.ts
 │   │       └── settings-repository.ts
@@ -80,7 +80,8 @@ pahina/
 │   │   ├── filename.ts            # Safe PDF and JSON filenames
 │   │   └── utils.ts               # cn() class name helper
 │   ├── data/
-│   │   └── sample-resume.ts       # Realistic sample resume for first-time visitors
+│   │   ├── sample-profiles.ts     # Fictional profiles across fields and career stages
+│   │   └── sample-resume.ts       # Blank and randomly selected sample resume factories
 │   ├── components/
 │   │   └── ui/                    # shadcn/ui primitives
 │   ├── hooks/

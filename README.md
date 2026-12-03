@@ -26,6 +26,8 @@ _Pahina_ (pa-HI-na) means “page” in Filipino. The name reflects the app’s 
 
 ## Use Pahina
 
+On your first visit, Pahina picks an editable sample at random from five fictional resumes across different fields and career stages. Your workspace keeps that sample and any edits between visits. When the workspace is empty, choose **Create sample resume** to draw from the same set again.
+
 1. Open [Pahina](https://pahina-app.vercel.app/) and use the **Resume Switcher** to choose the sample, start a **New blank** resume, or **Duplicate & tailor** an existing one.
 2. Fill in your sections. Use the eye controls to hide details you want to keep for another application.
 3. Open **Layout** to adjust paper size, typography, density, and margins. Check **ATS** for actionable feedback before exporting.

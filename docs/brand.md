@@ -41,7 +41,7 @@ A Filipino (Tagalog) word meaning **"page"** (from Spanish _página_).
 | **Title Tag**         | `Pahina — Your career, cleanly typeset.`                                                                                                            |
 | **Tagline / Slogan**  | `Your career, cleanly typeset.`                                                                                                                     |
 | **Short Description** | A local-first, ATS-friendly resume builder with live A4/Letter preview, instant tailoring toggles, and direct PDF export. No accounts, no paywalls. |
-| **Audience**          | Developers, designers, and professionals who want full ownership of their resume data and crisp, recruiter-ready typography.                        |
+| **Audience**          | People across industries and career stages who want full ownership of their resume data and crisp, recruiter-ready typography.                      |
 | **Privacy Model**     | 100% browser-local (IndexedDB + JSON backup). Ships with a realistic sample resume for first-time visitors.                                         |
 
 ---
@@ -66,7 +66,7 @@ Pahina should feel:
 | Duplicate for tailoring   | `Duplicate & tailor`                                                                                   |
 | Visibility toggle tooltip | `Hide on this resume` / `Show on this resume`                                                          |
 | Sample data banner        | `You're viewing a sample resume. Edit freely or start a blank page — everything stays on your device.` |
-| Empty resume list         | `No pages yet. Start from a clean sheet or import a JSON backup.`                                      |
+| Empty resume list         | `No pages yet. Try the editor with a fictional resume.`                                                |
 | Save status indicator     | `Saved locally`                                                                                        |
 | Privacy footer note       | `Local-first · Your data never leaves this browser.`                                                   |
 
