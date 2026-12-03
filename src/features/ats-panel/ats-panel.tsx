@@ -19,6 +19,7 @@ import {
 	PopoverTrigger,
 } from "@/components/ui/popover";
 import { findingEditorTarget } from "@/features/ats-panel/ats-navigation";
+import { JobKeywordsDialog } from "@/features/ats-panel/job-keywords-dialog";
 import { useEditorFocus } from "@/features/editor/editor-controls";
 import { useWideWorkspace } from "@/hooks/use-wide-workspace";
 import { checkAts, type AtsFinding } from "@/lib/ats-checker";
@@ -29,6 +30,7 @@ const setOpen = (open: boolean) => {
 	const { overlay, setOverlay } = uiStore.getState();
 	if (open || overlay?.type === "ats") setOverlay(open ? { type: "ats" } : null);
 };
+const atsTriggerId = "ats-check-trigger";
 
 const groups = [
 	{ severity: "warning", title: "Warnings", Icon: TriangleAlertIcon, color: "text-warn" },
@@ -112,8 +114,10 @@ export function AtsPanel({ disabled }: { disabled: boolean }) {
 		}),
 	);
 	const deferred = useDeferredValue(content);
+	const resumeId = useStore(editorStore, (state) => state.metadata?.id);
 	const estimate = useStore(uiStore, ({ pageEstimate }) => pageEstimate);
 	const open = useStore(uiStore, ({ overlay }) => overlay?.type === "ats");
+	const keywordsOpen = useStore(uiStore, ({ overlay }) => overlay?.type === "job-keywords");
 	const findings = useMemo(
 		() => (deferred ? checkAts(deferred, estimate ?? undefined) : []),
 		[deferred, estimate],
@@ -152,6 +156,7 @@ export function AtsPanel({ disabled }: { disabled: boolean }) {
 	};
 	const trigger = (
 		<Button
+			id={atsTriggerId}
 			variant="outline"
 			size="sm"
 			disabled={disabled || !content}
@@ -167,8 +172,26 @@ export function AtsPanel({ disabled }: { disabled: boolean }) {
 			</span>
 		</Button>
 	);
+	const panelBody = (
+		<>
+			<div className="border-b pb-3">
+				<Button
+					type="button"
+					variant="outline"
+					className="pointer-coarse:min-h-11"
+					onClick={() => {
+						navigating.current = true;
+						uiStore.getState().setOverlay({ type: "job-keywords" });
+					}}
+				>
+					Match job keywords
+				</Button>
+			</div>
+			<AtsFindings findings={findings} onAction={act} />
+		</>
+	);
 
-	return desktop ? (
+	const panel = desktop ? (
 		<Popover open={open} onOpenChange={setOpen}>
 			<PopoverTrigger asChild>{trigger}</PopoverTrigger>
 			<PopoverContent
@@ -184,7 +207,7 @@ export function AtsPanel({ disabled }: { disabled: boolean }) {
 						ATS Check
 					</PopoverTitle>
 				</PopoverHeader>
-				<AtsFindings findings={findings} onAction={act} />
+				{panelBody}
 			</PopoverContent>
 		</Popover>
 	) : (
@@ -202,8 +225,21 @@ export function AtsPanel({ disabled }: { disabled: boolean }) {
 					</DialogTitle>
 					<DialogDescription>Review warnings and suggestions for this resume.</DialogDescription>
 				</DialogHeader>
-				<AtsFindings findings={findings} onAction={act} />
+				{panelBody}
 			</DialogContent>
 		</Dialog>
+	);
+	return (
+		<>
+			{panel}
+			<JobKeywordsDialog
+				key={resumeId}
+				open={keywordsOpen}
+				onCloseAutoFocus={(event) => {
+					event.preventDefault();
+					focus(atsTriggerId);
+				}}
+			/>
+		</>
 	);
 }

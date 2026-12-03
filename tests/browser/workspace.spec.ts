@@ -104,6 +104,42 @@ test("searches and sorts resumes without losing the Library view on return", asy
 	await expect(rows).toHaveCount(2);
 });
 
+for (const width of [390, 1280]) {
+	test(`compares job keywords and restores focus at ${width}px`, async ({ page }) => {
+		await page.setViewportSize({ width, height: 844 });
+		await page.goto("/");
+		const headline = page.getByRole("textbox", { name: "Headline" });
+		await headline.fill("WebGPU engineer");
+		const ats = page.getByRole("button", { name: /^ATS Check/ });
+		async function openMatcher() {
+			await ats.click();
+			await page.getByRole("button", { name: "Match job keywords" }).click();
+		}
+		await openMatcher();
+		const dialog = page.getByRole("dialog", { name: "Job keywords" });
+		await expect(dialog.getByRole("heading", { name: "Job keywords" })).toBeFocused();
+		const job = dialog.getByRole("textbox", { name: "Job description" });
+		await job.fill("Experience with WebGPU and Crostini.");
+		await dialog.getByRole("button", { name: "Compare keywords" }).click();
+		const matched = dialog.getByRole("region", { name: "In your resume", exact: true });
+		const missing = dialog.getByRole("region", { name: "Missing from your resume", exact: true });
+		await expect(matched.getByText("WebGPU", { exact: true })).toBeVisible();
+		await expect(missing.getByText("Crostini", { exact: true })).toBeVisible();
+		await page.keyboard.press("Escape");
+		await expect(dialog).toBeHidden();
+		await expect(ats).toBeFocused();
+
+		await headline.fill("Crostini engineer");
+		await openMatcher();
+		await expect(job).toHaveValue("Experience with WebGPU and Crostini.");
+		await expect(matched.getByText("Crostini", { exact: true })).toBeVisible();
+		await expect(missing.getByText("WebGPU", { exact: true })).toBeVisible();
+		await page.reload();
+		await openMatcher();
+		await expect(job).toHaveValue("");
+	});
+}
+
 test("keeps the editor open when Back would leave an unsaved draft", async ({ page }) => {
 	await page.addInitScript(() => {
 		let failSaves = false;
