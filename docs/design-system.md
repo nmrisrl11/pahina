@@ -144,7 +144,7 @@ The print stylesheet uses named pages for paper and margin presets. The workspac
 ## 5. Interaction & Motion Principles
 
 - **Calm workspace:** No decorative animations, no bounce or press-scale on buttons/rows.
-- **Overlay depth:** Modal backdrops use a plain black tint at 18% opacity in light mode and 28% in dark mode. Anchored popovers and menus use solid surfaces and subtle shadows.
+- **Overlay depth:** Dialogs and alert dialogs use a blur-free black backdrop at 26% opacity in light mode and 36% in dark mode. A nested confirmation uses a single tint. Anchored popovers and menus use a lighter backdrop at 8% in light mode and 14% in dark mode. The tint passes pointer input through to the app’s existing dismissal behavior.
 - **Responsive split-pane:**
   - Desktop (`>= 1024px`): Left collapsible editor (`44–48%`) + Right live scaled paper preview (`52–56%`) with zoom controls (`Fit`, `75%`, `100%`).
   - Tablet/Mobile (`< 1024px`): Clean segmented toggle between `Edit` and `Preview`.
