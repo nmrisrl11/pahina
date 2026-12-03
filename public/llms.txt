@@ -1,0 +1,8 @@
+# Pahina
+
+> Pahina is a local-first resume builder with live A4 and Letter preview, tailoring controls, and an ATS health checklist.
+
+Your career, cleanly typeset.
+
+- [Resume builder](https://pahina-app.vercel.app/): Build a resume from the sample or a blank page. Preview and download it as PDF, Word, or plain text.
+- Resumes are stored in the current browser. Use a JSON backup to transfer or restore the workspace.
