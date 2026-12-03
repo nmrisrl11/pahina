@@ -1,6 +1,6 @@
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/assets/pahina-readme-banner-dark.webp" />
-  <img src="docs/assets/pahina-readme-banner-light.webp" alt="Pahina — Your career, cleanly typeset. Local-first, ATS-safe resume builder." width="1280" height="720" />
+  <img src="docs/assets/pahina-readme-banner-light.webp" alt="Pahina — Your career, cleanly typeset. Local-first, ATS-safe resume builder." />
 </picture>
 
 # Pahina
