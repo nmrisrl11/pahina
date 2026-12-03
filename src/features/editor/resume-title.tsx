@@ -120,6 +120,7 @@ export function ResumeTitle({ resumeId, busy }: { resumeId?: string; busy: boole
 		<div className="flex min-w-0 items-start justify-between gap-3">
 			<h2
 				id="resume-heading"
+				tabIndex={-1}
 				className={
 					request
 						? "sr-only"

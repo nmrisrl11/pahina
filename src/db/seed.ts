@@ -6,12 +6,20 @@ import { resumeDocumentSchema, type ResumeDocument } from "@/schemas/resume-sche
 export async function seedInitialResume(): Promise<ResumeDocument | undefined> {
 	if ((await settingsRepository.get()).hasInitializedWorkspace) return undefined;
 
+	return createSampleInEmptyWorkspace({ firstRunOnly: true });
+}
+
+export function createSampleInEmptyWorkspace({ firstRunOnly = false } = {}): Promise<
+	ResumeDocument | undefined
+> {
 	return db.transaction("rw", db.resumes, db.settings, async () => {
 		const settings = await settingsRepository.get();
-		if (settings.hasInitializedWorkspace) return undefined;
+		if (firstRunOnly && settings.hasInitializedWorkspace) return undefined;
 
 		if ((await db.resumes.count()) > 0) {
-			await settingsRepository.update({ hasInitializedWorkspace: true });
+			if (!settings.hasInitializedWorkspace) {
+				await settingsRepository.update({ hasInitializedWorkspace: true });
+			}
 			return undefined;
 		}
 

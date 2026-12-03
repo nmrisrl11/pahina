@@ -266,6 +266,45 @@ describe("editor store", () => {
 		await actions.importResumes([imported], "merge");
 		expect((await settingsRepository.get()).lastActiveResumeId).toBe(imported.id);
 	});
+
+	it("creates and selects one new sample after the workspace is emptied", async () => {
+		const random = vi.spyOn(Math, "random").mockReturnValue(0);
+		const editor = await initializedEditor();
+		const actions = editor.getState();
+		const original = actions.getActiveResume()!;
+		await actions.deleteResume(original.id);
+		const reopened = (await initializedEditor()).getState();
+		expect(reopened.getActiveResume()).toBeNull();
+
+		random.mockReturnValue(0.3);
+		await Promise.all([actions.createSampleResume(), reopened.createSampleResume()]);
+
+		const sample = reopened.getActiveResume();
+		expect(sample).toMatchObject({
+			title: "Sample resume",
+			isSample: true,
+			basics: { headline: "Retail Operations Supervisor" },
+		});
+		expect(sample?.id).not.toBe(original.id);
+		expect(actions.getActiveResume()).toEqual(sample);
+		expect(await resumeRepository.list()).toEqual([sample]);
+		expect((await initializedEditor()).getState().getActiveResume()).toEqual(sample);
+	});
+
+	it("can retry sample creation after the active selection fails to save", async () => {
+		const editor = await initializedEditor();
+		const actions = editor.getState();
+		await actions.deleteResume(actions.getActiveResume()!.id);
+		vi.spyOn(settingsRepository, "update").mockRejectedValueOnce(new Error("Storage unavailable"));
+
+		await expect(actions.createSampleResume()).rejects.toThrow("Storage unavailable");
+		expect(actions.getActiveResume()).toBeNull();
+		expect(await resumeRepository.list()).toEqual([]);
+
+		await actions.createSampleResume();
+		expect(actions.getActiveResume()?.isSample).toBe(true);
+		expect(await resumeRepository.list()).toEqual([actions.getActiveResume()]);
+	});
 });
 
 it("loads saved preferences independently from transient workspace state", async () => {

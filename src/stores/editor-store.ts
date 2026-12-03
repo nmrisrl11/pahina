@@ -4,7 +4,7 @@ import { temporal } from "zundo";
 import { createBlankResume } from "@/data/sample-resume";
 import { resumeRepository } from "@/db/repositories/resume-repository";
 import { settingsRepository } from "@/db/repositories/settings-repository";
-import { seedInitialResume } from "@/db/seed";
+import { createSampleInEmptyWorkspace, seedInitialResume } from "@/db/seed";
 import {
 	coreSectionTitles,
 	isCoreSectionType,
@@ -44,6 +44,7 @@ interface EditorState {
 	initialize(): Promise<void>;
 	openResume(id: string): Promise<ResumeDocument>;
 	createResume(title?: string): Promise<ResumeDocument>;
+	createSampleResume(): Promise<void>;
 	duplicateResume(id: string, title?: string): Promise<ResumeDocument>;
 	deleteResume(id: string): Promise<void>;
 	importResumes(
@@ -150,6 +151,16 @@ export function createEditorStore() {
 						);
 						await activate(resume);
 						return resume;
+					}),
+				createSampleResume: () =>
+					runWorkspace(async () => {
+						const sample = await createSampleInEmptyWorkspace();
+						if (sample) {
+							resetDraft(sample);
+						} else {
+							const settings = await settingsRepository.get();
+							await selectFallback(settings.lastActiveResumeId, true);
+						}
 					}),
 				duplicateResume: (id, title) =>
 					runWorkspace(async () => {

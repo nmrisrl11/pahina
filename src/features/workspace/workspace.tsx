@@ -13,6 +13,7 @@ import {
 } from "@/components/ui/empty";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { settingsRepository } from "@/db/repositories/settings-repository";
+import { useEditorFocus } from "@/features/editor/editor-controls";
 import { exportActiveResume, printActiveResume } from "@/features/workspace/workspace-commands";
 import { WorkspacePanes } from "@/features/workspace/workspace-panes";
 import { WorkspaceToolbar } from "@/features/workspace/workspace-toolbar";
@@ -114,9 +115,11 @@ function SaveError({ onError }: { onError: (error: unknown) => void }) {
 }
 
 function EmptyWorkspace({
+	onCreateSample,
 	onError,
 	onImport,
 }: {
+	onCreateSample: () => void;
 	onError: (error: unknown) => void;
 	onImport: () => void;
 }) {
@@ -130,10 +133,14 @@ function EmptyWorkspace({
 				<EmptyTitle role="heading" aria-level={2}>
 					No pages yet
 				</EmptyTitle>
-				<EmptyDescription>Start from a clean sheet or import a JSON backup.</EmptyDescription>
+				<EmptyDescription>Try the editor with a fictional resume.</EmptyDescription>
 			</EmptyHeader>
 			<EmptyContent className="flex-row flex-wrap justify-center">
+				<Button type="button" disabled={busy} onClick={onCreateSample}>
+					Create sample resume
+				</Button>
 				<Button
+					variant="outline"
 					disabled={busy}
 					onClick={() => {
 						void editorStore.getState().createResume().catch(onError);
@@ -161,6 +168,7 @@ export default function Workspace() {
 		return overlay?.type === "delete" || overlay?.type === "import" ? overlay : null;
 	});
 	const focusReturn = useRef<string>(undefined);
+	const focusEditor = useEditorFocus();
 	useTheme(theme);
 	useEffect(() => {
 		const ui = uiStore.getState();
@@ -301,6 +309,16 @@ export default function Workspace() {
 						<WorkspacePanes onError={onError} />
 					) : (
 						<EmptyWorkspace
+							onCreateSample={() => {
+								void editorStore
+									.getState()
+									.createSampleResume()
+									.then(() => {
+										uiStore.getState().setMode("edit");
+										focusEditor("resume-heading");
+									})
+									.catch(onError);
+							}}
 							onError={onError}
 							onImport={() => openDialog("import", "empty-workspace-import")}
 						/>
