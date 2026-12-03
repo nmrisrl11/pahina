@@ -1,4 +1,5 @@
 import { PencilIcon } from "lucide-react";
+import { useCallback, useState } from "react";
 import { useStore } from "zustand";
 import { Accordion } from "@/components/ui/accordion";
 import { Button } from "@/components/ui/button";
@@ -8,13 +9,17 @@ import {
 	ExperienceSection,
 	SkillsSection,
 } from "@/features/editor/core-sections";
+import { AddOptionalSection, OptionalPanels } from "@/features/editor/optional-sections";
+import { sectionPanelId } from "@/features/editor/section-editor";
 import { SummarySection } from "@/features/editor/summary-section";
 import {
 	coreSectionTitles,
+	isCoreSectionType,
 	type CoreSectionType,
 	type ResumeSectionConfig,
 } from "@/schemas/resume-schema";
 import { editorStore } from "@/stores/editor-store";
+import type { OptionalSection } from "@/stores/resume-edits";
 
 const openByDefault = [contactPanelId];
 const coreEditors = {
@@ -27,11 +32,28 @@ const coreTypes = Object.keys(coreSectionTitles) as CoreSectionType[];
 const missingCore = Object.fromEntries(
 	coreTypes.map((type) => [type, { id: "", title: coreSectionTitles[type], type, visible: false }]),
 ) as Record<CoreSectionType, ResumeSectionConfig>;
+const fixedPanelIds = new Set([
+	contactPanelId,
+	...coreTypes.map((type) => sectionPanelId(missingCore[type])),
+]);
 
 export function ResumeEditor({ onRename }: { onRename: () => void }) {
 	const title = useStore(editorStore, ({ draft }) => draft?.title);
 	const sections = useStore(editorStore, ({ draft }) => draft?.sectionOrder);
 	const busy = useStore(editorStore, (state) => state.isTransitioning);
+	const [open, setOpen] = useState(openByDefault);
+	const openPanel = useCallback((panelId: string) => {
+		const existing = new Set(editorStore.getState().draft?.sectionOrder.map(sectionPanelId));
+		setOpen((current) => {
+			const next = current.filter((id) => fixedPanelIds.has(id) || existing.has(id));
+			return next.includes(panelId) ? next : [...next, panelId];
+		});
+	}, []);
+	const optional =
+		sections?.filter((section): section is OptionalSection => !isCoreSectionType(section.type)) ??
+		[];
+
+	const visiblePanelIds = new Set([...fixedPanelIds, ...optional.map(sectionPanelId)]);
 
 	return (
 		<section
@@ -56,16 +78,23 @@ export function ResumeEditor({ onRename }: { onRename: () => void }) {
 					<PencilIcon />
 				</Button>
 			</div>
-			<fieldset disabled={busy} className="min-w-0">
+			<fieldset disabled={busy} className="flex min-w-0 flex-col gap-3">
 				<legend className="sr-only">Resume editor</legend>
-				<Accordion type="multiple" defaultValue={openByDefault} className="border-t">
+				<Accordion
+					type="multiple"
+					value={open.filter((id) => visiblePanelIds.has(id))}
+					onValueChange={setOpen}
+					className="border-t"
+				>
 					<ContactSection />
 					{coreTypes.map((type) => {
 						const Editor = coreEditors[type];
 						const section = sections?.find((item) => item.type === type) ?? missingCore[type];
 						return <Editor key={type} section={section} />;
 					})}
+					<OptionalPanels sections={optional} />
 				</Accordion>
+				<AddOptionalSection sections={optional} openPanel={openPanel} />
 			</fieldset>
 		</section>
 	);
