@@ -1,4 +1,4 @@
-name: CI
+name: CI & Deploy
 
 on:
   push:
@@ -11,12 +11,15 @@ permissions:
   contents: read
 
 concurrency:
-  group: ci-${{ github.ref }}
+  group: ci-${{ github.event_name }}-${{ github.ref }}
   cancel-in-progress: true
 
+env:
+  VERCEL_CLI_VERSION: 65.12.1
+
 jobs:
-  verify:
-    name: Quality checks and production build
+  lint-and-typecheck:
+    name: Lint, Format & Typecheck
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -32,5 +35,113 @@ jobs:
       - run: npm run lint:all
       - run: npm run format:check
       - run: npm run typecheck
+
+  test:
+    name: Test
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: package-lock.json
+      - run: npm ci
       - run: npm run test
-      - run: npm run build
+
+  build:
+    name: Build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: package-lock.json
+      - name: Cache generated PDF fonts
+        uses: actions/cache@v5
+        with:
+          path: public/pdf-fonts
+          key: >-
+            ${{ runner.os }}-pdf-fonts-v1-${{ hashFiles('package-lock.json',
+            'scripts/prepare-pdf-fonts.mjs', 'src/lib/exporters/fonts/OFL.txt',
+            'src/lib/exporters/fonts/AUTHORS') }}
+      - name: Build for verification
+        if: github.event_name != 'push' || github.ref != 'refs/heads/main'
+        run: |
+          npm ci
+          npm run build
+      - name: Build for Vercel production
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+          VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+        run: |
+          if [[ -z "$VERCEL_TOKEN" || -z "$VERCEL_ORG_ID" || -z "$VERCEL_PROJECT_ID" ]]; then
+            echo "::error::Set VERCEL_TOKEN, VERCEL_ORG_ID, and VERCEL_PROJECT_ID in the repository's Actions secrets."
+            exit 1
+          fi
+          npx --yes "vercel@$VERCEL_CLI_VERSION" pull --yes --environment=production --token="$VERCEL_TOKEN"
+          npx --yes "vercel@$VERCEL_CLI_VERSION" build --prod --token="$VERCEL_TOKEN"
+          test -s .vercel/output/static/index.html
+          # Keep the pulled environment and project settings out of the deploy artifact.
+          tar -C .vercel -cf vercel-output.tar output
+      - name: Upload prebuilt Vercel output
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        uses: actions/upload-artifact@v7
+        with:
+          name: vercel-output
+          path: vercel-output.tar
+          if-no-files-found: error
+          retention-days: 7
+
+  deploy:
+    name: Deploy to Vercel (Production)
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: [lint-and-typecheck, test, build]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment:
+      name: production
+      url: ${{ steps.deploy.outputs.url }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - name: Download prebuilt Vercel output
+        uses: actions/download-artifact@v8
+        with:
+          name: vercel-output
+      - name: Deploy prebuilt output
+        id: deploy
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+          VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+        run: |
+          mkdir -p .vercel
+          tar -xf vercel-output.tar -C .vercel
+          if ! deployment=$(npx --yes "vercel@$VERCEL_CLI_VERSION" deploy --prebuilt --prod --yes --archive=tgz --json --token="$VERCEL_TOKEN"); then
+            printf '%s\n' "$deployment" >&2
+            exit 1
+          fi
+          url=$(node --input-type=module -e '
+            import { readFileSync } from "node:fs";
+            const result = JSON.parse(readFileSync(0, "utf8"));
+            const url = new URL(result.deployment?.url ?? result.url);
+            if (url.protocol !== "https:") throw new Error("Expected an HTTPS deployment URL");
+            console.log(url.href);
+          ' <<< "$deployment")
+          printf 'url=%s\n' "$url" >> "$GITHUB_OUTPUT"

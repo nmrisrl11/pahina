@@ -76,7 +76,21 @@ Open [localhost:5173](http://localhost:5173) or the address printed by Vite. The
 | `npm run build`        | Type-check and build the static app into `dist/` |
 | `npm run preview`      | Serve the production build locally               |
 
-Inside a Git checkout, `npm ci` installs the Lefthook hooks through the `prepare` script. Pre-commit checks staged files, and pre-push runs type checking and tests. The [CI workflow](.github/workflows/ci.yml) runs lint, formatting, type checks, tests, and the production build. If you change the editor or print styles, also check that the exported PDF preserves readable text, clickable links, and the intended section order.
+Inside a Git checkout, `npm ci` installs the Lefthook hooks through the `prepare` script. Pre-commit checks staged files. Pre-push runs type checking and tests in parallel. If you change the editor or print styles, also check that the exported PDF preserves readable text, clickable links, and the intended section order.
+
+### CI and production deployment
+
+The [CI workflow](.github/workflows/ci.yml) runs lint, formatting, and type checks in one job, with separate test and build jobs. On a push to `main`, the workflow builds for Vercel and deploys the prebuilt output after all three jobs pass. Pull requests and manual runs verify the build. Connected Vercel projects can still build branch previews through the Git integration.
+
+The [environment template](.env.example) lists the Vercel settings. Before pushing to `main`, add these **repository secrets** under **Settings → Secrets and variables → Actions** in GitHub.
+
+| Secret              | Value                                                                |
+| ------------------- | -------------------------------------------------------------------- |
+| `VERCEL_TOKEN`      | A Vercel access token scoped to the account or team that owns Pahina |
+| `VERCEL_ORG_ID`     | `orgId` in `.vercel/project.json`                                    |
+| `VERCEL_PROJECT_ID` | `projectId` in `.vercel/project.json`                                |
+
+In Vercel, check that the existing Pahina project uses Node.js 24.x and `main` as its production branch. If `.vercel/project.json` is missing locally, run `npx vercel link` from the repository root and select the existing project.
 
 ## Tech stack
 

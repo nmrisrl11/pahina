@@ -264,7 +264,7 @@
    - Audit `@fontsource-variable/*` subset/transfer cost per visit and verify total first-load transferred KB and heap usage.
    - Cache hashed `/assets/*` and versioned PDF font files immutably. Give public icons and metadata shorter lifetimes and revalidate the HTML entry point.
 4. **Final Release Verification:**
-   - The GitHub Actions workflow uses Node.js 24 and caches npm downloads by lockfile.
+   - The GitHub Actions workflow uses Node.js 24, caches npm downloads and generated PDF fonts, and gates production deployment on checks, tests, and the build.
    - All v1.0 acceptance criteria in `docs/mvp.md` verified.
    - `npm run lint:all`, `npm run format:check`, `npm run typecheck`, `npm run test`, and `npm run build` all pass cleanly.
 

@@ -146,8 +146,8 @@ export interface ResumeExporter {
   - `ats-checker.ts` deterministic rules
   - `resume-repository.ts` CRUD + duplicate + seed behavior (with `fake-indexeddb`)
 - **Pre-commit (Lefthook):** Oxlint, Tailwind Lint, and Oxfmt check staged files.
-- **Pre-push (Lefthook):** `npm run typecheck` and `npm run test`.
-- **CI (GitHub Actions):** A cached Node.js 24 job runs lint, format checking, type checking, tests, and a production build from the lockfile.
+- **Pre-push (Lefthook):** `npm run typecheck` and `npm run test` run in parallel.
+- **CI (GitHub Actions):** Node.js 24 runs quality checks, tests, and a production build in separate jobs. A push to `main` deploys the prebuilt Vercel output after all three jobs pass. [Production setup](../README.md#ci-and-production-deployment).
 
 ### Theme first paint
 
@@ -155,7 +155,7 @@ The inline script in `index.html` applies the saved theme or current system pref
 
 ### Build and browser caching
 
-Vite groups React and shared workspace dependencies into two vendor chunks. Exporters and workspace dialogs load on demand. Tailwind scans the application source so documentation changes do not add utility CSS. Vercel revalidates the HTML entry point, caches content-hashed assets and versioned PDF font subsets for one year, and uses shorter lifetimes for icons and public metadata. GitHub Actions caches npm downloads using `package-lock.json` and builds from a fresh `npm ci` install.
+Vite groups React and shared workspace dependencies into two vendor chunks. Exporters and workspace dialogs load on demand. Tailwind scans the application source so documentation changes do not add utility CSS. Vercel revalidates the HTML entry point, caches content-hashed assets and versioned PDF font subsets for one year, and uses shorter lifetimes for icons and public metadata. GitHub Actions caches npm downloads by lockfile and uses `npm ci` for installs. The build job caches the generated TrueType fonts by lockfile, preparation script, and license inputs.
 
 ### Project Agent Skills
 
