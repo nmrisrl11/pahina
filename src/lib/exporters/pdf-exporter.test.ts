@@ -99,7 +99,48 @@ it("places the next role below the wrapped final bullet in a tagged PDF", async 
 	expect(nextHeading.y).toBeGreaterThanOrEqual(lastLine.y + lastLine.height);
 });
 
-it.each(["success", "failure", "timeout"] as const)(
+it.each([
+	{ before: 2, firstLine: "Technical Skills" },
+	{ before: 4, firstLine: "Backend: PostgreSQL" },
+])(
+	"starts a new PDF page at the preview’s selected block ($firstLine)",
+	async ({ before, firstLine }) => {
+		const resume = createBlankResume();
+		resume.summary = "Builds accessible web applications.";
+		resume.skills = [
+			{ id: "frontend", visible: true, category: "Frontend", items: ["React", "TypeScript"] },
+			{ id: "backend", visible: true, category: "Backend", items: ["PostgreSQL"] },
+		];
+		const { layout, warnings } = await renderDocumentWithLayout(
+			createPdfDocument(
+				{
+					content: buildResumeDocument(resume),
+					appearance: resume.appearance,
+					pageBreaks: [before],
+				},
+				[],
+				[],
+			),
+			{ auditContent: true },
+		);
+
+		expect(warnings).toEqual([]);
+		expect(layout.pages).toHaveLength(2);
+		const [secondPageStart] = findElements(layout.pages[1], isNodeType("TextLine"));
+		expect(secondPageStart.textContent).toBe(firstLine);
+	},
+);
+
+it("offers browser print when the preview breaks inside a block", async () => {
+	const worker = vi.fn();
+	vi.stubGlobal("Worker", worker);
+	await expect(
+		pdfExporter.export(createBlankResume(), { filename: "Resume.pdf", pageBreaks: [null] }),
+	).rejects.toThrow("couldn’t match the preview page breaks");
+	expect(worker).not.toHaveBeenCalled();
+});
+
+it.each(["success", "failure", "page mismatch", "timeout"] as const)(
 	"releases the worker and browser resources after a PDF %s",
 	async (outcome) => {
 		vi.useFakeTimers();
@@ -115,7 +156,7 @@ it.each(["success", "failure", "timeout"] as const)(
 					send(request);
 					if (outcome !== "timeout") {
 						const pdf = outcome === "success" ? new ArrayBuffer(42) : null;
-						this.onmessage?.({ data: { pdf } });
+						this.onmessage?.({ data: { pdf, pageMismatch: outcome === "page mismatch" } });
 					}
 				}
 			},
@@ -126,7 +167,7 @@ it.each(["success", "failure", "timeout"] as const)(
 		const revoke = vi.spyOn(URL, "revokeObjectURL").mockImplementation(() => {});
 		const resume = createSampleResume("developer");
 		resume.experience[0].visible = false;
-		const exporting = pdfExporter.export(resume, { filename: "Resume.pdf" });
+		const exporting = pdfExporter.export(resume, { filename: "Resume.pdf", pageBreaks: [2] });
 
 		if (outcome === "success") {
 			await exporting;
@@ -136,12 +177,17 @@ it.each(["success", "failure", "timeout"] as const)(
 			await vi.advanceTimersByTimeAsync(1_000);
 			expect(revoke).toHaveBeenCalledWith("blob:resume");
 		} else {
-			const rejected = expect(exporting).rejects.toThrow("Use Print / save as PDF");
+			const rejected = expect(exporting).rejects.toThrow(
+				outcome === "page mismatch"
+					? "couldn’t match the preview page breaks. Use Print / save as PDF"
+					: "Use Print / save as PDF",
+			);
 			if (outcome === "timeout") await vi.advanceTimersByTimeAsync(60_000);
 			await rejected;
 			expect(create).not.toHaveBeenCalled();
 		}
 		expect(send).toHaveBeenCalledOnce();
+		expect(send.mock.calls[0][0].pageBreaks).toEqual([2]);
 		expect(JSON.stringify(send.mock.calls[0][0])).not.toContain("Harborfield Studio");
 		expect(terminate).toHaveBeenCalledOnce();
 		expect(vi.getTimerCount()).toBe(0);

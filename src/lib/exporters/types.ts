@@ -2,6 +2,7 @@ import type { ResumeDocument } from "@/schemas/resume-schema";
 
 export interface ExportOptions {
 	filename: string;
+	pageBreaks?: readonly (number | null)[];
 }
 
 export interface ResumeExporter {

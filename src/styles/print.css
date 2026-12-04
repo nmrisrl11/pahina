@@ -92,6 +92,10 @@
 		break-after: avoid;
 	}
 
+	[data-resume-sheet="true"] [data-resume-print-break] {
+		break-before: page;
+	}
+
 	[data-resume-sheet="true"] .resume-entry {
 		page-break-inside: avoid;
 		break-inside: avoid;

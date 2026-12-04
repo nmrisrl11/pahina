@@ -5,6 +5,8 @@ import { buildResumeDocument } from "@/lib/resume-document";
 
 const errorMessage =
 	"The PDF download could not finish. Use Print / save as PDF to export this resume.";
+const pageBreakError =
+	"Download PDF couldn’t match the preview page breaks. Use Print / save as PDF for this resume.";
 
 async function renderPdf(request: PdfRequest) {
 	const worker = new Worker(new URL("./pdf.worker.ts", import.meta.url), { type: "module" });
@@ -14,7 +16,7 @@ async function renderPdf(request: PdfRequest) {
 			timer = setTimeout(() => reject(new Error(errorMessage)), 60_000);
 			worker.onmessage = ({ data }: MessageEvent<PdfWorkerResult>) => {
 				if (data.pdf) resolve(data.pdf);
-				else reject(new Error(errorMessage));
+				else reject(new Error(data.pageMismatch ? pageBreakError : errorMessage));
 			};
 			worker.onerror = (event) => {
 				event.preventDefault();
@@ -32,10 +34,13 @@ async function renderPdf(request: PdfRequest) {
 export const pdfExporter: ResumeExporter = {
 	id: "pdf-download",
 	label: "Download PDF",
-	async export(resume, { filename }) {
+	async export(resume, { filename, pageBreaks }) {
+		const anchoredBreaks = pageBreaks?.filter((block) => block !== null);
+		if (anchoredBreaks?.length !== pageBreaks?.length) throw new Error(pageBreakError);
 		const pdf = await renderPdf({
 			content: buildResumeDocument(resume),
 			appearance: resume.appearance,
+			pageBreaks: anchoredBreaks,
 		});
 		downloadBlob(new Blob([pdf], { type: "application/pdf" }), filename);
 	},

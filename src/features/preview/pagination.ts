@@ -3,7 +3,8 @@ import type { AtsPageEstimate } from "@/lib/ats-checker";
 type BlockKind = "heading" | "entry" | "flow";
 type Position = { top: number; bottom: number };
 export type PaginationBlock = Position & { kind: BlockKind };
-export type PreviewPagination = AtsPageEstimate & { guideOffsets: number[] };
+export type PageBreak = { offset: number; beforeBlock: number | null };
+export type PreviewPagination = AtsPageEstimate & { breaks: PageBreak[] };
 
 const roundingAllowance = 0.5;
 
@@ -11,10 +12,10 @@ export function estimatePageBreaks(
 	blocks: readonly PaginationBlock[],
 	pageHeight: number,
 	lineHeight: number,
-): number[] {
+): PageBreak[] {
 	if (pageHeight <= 0) return [];
 	let pageStart = 0;
-	const breaks: number[] = [];
+	const breaks: PageBreak[] = [];
 
 	for (const [index, block] of blocks.entries()) {
 		const next = blocks[index + 1];
@@ -31,12 +32,14 @@ export function estimatePageBreaks(
 			keepThrough - block.top <= pageHeight + roundingAllowance
 		) {
 			pageStart = block.top;
-			breaks.push(pageStart);
+			breaks.push({ offset: pageStart, beforeBlock: index });
 		}
 
 		while (block.bottom > pageStart + pageHeight + roundingAllowance) {
-			pageStart += pageHeight;
-			breaks.push(pageStart);
+			const limit = pageStart + pageHeight;
+			const startsOnNextPage = block.top >= limit && block.top > pageStart;
+			pageStart = startsOnNextPage ? block.top : limit;
+			breaks.push({ offset: pageStart, beforeBlock: startsOnNextPage ? index : null });
 		}
 	}
 
@@ -84,7 +87,7 @@ export function measurePagination(sheet: HTMLElement): PreviewPagination {
 	const scale = sheetRect.width / Number.parseFloat(style.width);
 
 	if (sheetRect.height / scale <= paperHeight + roundingAllowance)
-		return { pageCount: 1, guideOffsets: [] };
+		return { pageCount: 1, breaks: [] };
 
 	const origin = sheetRect.top + paddingTop * scale;
 	const entries = Array.from(
@@ -101,7 +104,7 @@ export function measurePagination(sheet: HTMLElement): PreviewPagination {
 		},
 	);
 	const breaks = estimatePageBreaks(entries, paperHeight - paddingTop - paddingBottom, lineHeight);
-	const lastBreak = breaks.at(-1);
+	const lastBreak = breaks.at(-1)?.offset;
 	let lastPageLineCount: number | undefined;
 	if (lastBreak !== undefined && (entries.at(-1)?.bottom ?? 0) - lastBreak <= lineHeight * 4) {
 		const trailing = entries
@@ -117,7 +120,7 @@ export function measurePagination(sheet: HTMLElement): PreviewPagination {
 
 	return {
 		pageCount: breaks.length + 1,
-		guideOffsets: breaks.map((offset) => paddingTop + offset),
+		breaks: breaks.map(({ offset, beforeBlock }) => ({ offset: paddingTop + offset, beforeBlock })),
 		lastPageLineCount,
 	};
 }

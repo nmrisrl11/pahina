@@ -48,6 +48,10 @@ self.onmessage = async ({ data }: MessageEvent<PdfRequest>) => {
 			),
 			{ auditContent: true },
 		);
+		if (data.pageBreaks && rendered.layout.pages.length !== data.pageBreaks.length + 1) {
+			self.postMessage({ pdf: null, pageMismatch: true } satisfies PdfWorkerResult);
+			return;
+		}
 		const pdf = requireReadablePdf(rendered);
 		self.postMessage({ pdf } satisfies PdfWorkerResult, [pdf]);
 	} catch {

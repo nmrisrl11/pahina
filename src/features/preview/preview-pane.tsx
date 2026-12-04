@@ -68,8 +68,10 @@ const PreviewDocument = memo(function PreviewDocument({
 			setPagination((previous) =>
 				previous?.pageCount === next.pageCount &&
 				previous.lastPageLineCount === next.lastPageLineCount &&
-				previous.guideOffsets.every(
-					(offset, index) => Math.abs(offset - next.guideOffsets[index]) < 0.5,
+				previous.breaks.every(
+					({ offset, beforeBlock }, index) =>
+						beforeBlock === next.breaks[index].beforeBlock &&
+						Math.abs(offset - next.breaks[index].offset) < 0.5,
 				)
 					? previous
 					: next,
@@ -188,7 +190,7 @@ const PreviewDocument = memo(function PreviewDocument({
 						>
 							<ResumeSheet ref={sheetRef} resume={resume} />
 						</div>
-						{pagination?.guideOffsets.map((offset) => (
+						{pagination?.breaks.map(({ offset }) => (
 							<div
 								key={offset}
 								className="resume-page-guide"

@@ -13,6 +13,7 @@ import {
 	type FontRegistration,
 	type Style,
 } from "@formepdf/react";
+import type { ReactElement } from "react";
 import type { buildResumeDocument, DocumentEntry } from "@/lib/resume-document";
 import { splitInlineBold } from "@/lib/resume-text";
 import type { ResumeAppearance } from "@/schemas/resume-schema";
@@ -20,9 +21,10 @@ import type { ResumeAppearance } from "@/schemas/resume-schema";
 export type PdfRequest = {
 	content: ReturnType<typeof buildResumeDocument>;
 	appearance: ResumeAppearance;
+	pageBreaks?: readonly number[];
 };
 
-export type PdfWorkerResult = { pdf: ArrayBuffer | null };
+export type PdfWorkerResult = { pdf: ArrayBuffer | null; pageMismatch?: boolean };
 
 const density = {
 	compact: { fontSize: 9.25, lineHeight: 1.42, sectionGap: 9, entryGap: 4 },
@@ -86,7 +88,7 @@ function entryView(
 }
 
 export function createPdfDocument(
-	{ content, appearance }: PdfRequest,
+	{ content, appearance, pageBreaks }: PdfRequest,
 	fonts: FontRegistration[],
 	fallbackFamilies: string[],
 ) {
@@ -124,7 +126,126 @@ export function createPdfDocument(
 		marginBottom: 0,
 	};
 	const metadata: Style = { fontSize: fontSize * 0.92, color: "#52525b", marginTop: 1.5 };
-	const hasHeader = Boolean(name || headline || contact.length);
+	const pageStarts = new Set(pageBreaks);
+	// Separate Forme pages preserve the layout position after a break inside a section.
+	const pages: ReactElement[][] = [[]];
+	let page = pages[0];
+	let blockIndex = 0;
+	const startPage = () => {
+		page = [];
+		pages.push(page);
+	};
+
+	if (name || headline || contact.length) {
+		page.push(
+			<View
+				key="header"
+				wrap={!canStayOnPage(name, headline, contact.map(({ text }) => text).join(" · "))}
+			>
+				{name && <H1 style={{ ...heading, fontSize: 25 }}>{name}</H1>}
+				{headline && <Text style={{ fontWeight: 700, marginTop: 2 }}>{headline}</Text>}
+				{contact.length > 0 && (
+					<Text style={{ ...metadata, marginTop: 4 }}>
+						{contact.flatMap(({ key, text, href }, i) => [
+							i ? " · " : "",
+							href ? (
+								<Link key={key} href={href} style={linkStyle}>
+									{text}
+								</Link>
+							) : (
+								text
+							),
+						])}
+					</Text>
+				)}
+			</View>,
+		);
+		blockIndex++;
+	}
+
+	for (const section of sections) {
+		if (pageStarts.has(blockIndex++)) startPage();
+		let items: { canStay: boolean; node: ReactElement }[];
+		switch (section.kind) {
+			case "summary":
+				items = [
+					{
+						canStay: canStayOnPage(section.text),
+						node: <Text key={section.id}>{section.text}</Text>,
+					},
+				];
+				break;
+			case "skills":
+				items = section.groups.map(({ id, category, items }, i) => ({
+					canStay: canStayOnPage(category, items),
+					node: (
+						<Text key={id} style={{ marginTop: i ? entryGap : 0 }}>
+							{category && (
+								<Strong>
+									{category}
+									{items ? ": " : ""}
+								</Strong>
+							)}
+							{items}
+						</Text>
+					),
+				}));
+				break;
+			case "entries":
+				items = section.entries.map((entry, i) => {
+					const canStay = canStayOnPage(
+						entry.heading,
+						entry.details,
+						entry.link?.text,
+						entry.body,
+						...(entry.bullets?.map(({ text }) => text) ?? []),
+					);
+					return {
+						canStay,
+						node: entryView(entry, heading, metadata, i ? entryGap : 0, canStay, bulletWidth),
+					};
+				});
+				break;
+		}
+
+		let showHeading = true;
+		let segment: typeof items = [];
+		function addSegment() {
+			const [first, ...rest] = segment;
+			page.push(
+				<View key={`section-${section.id}`} style={{ marginTop: page.length ? sectionGap : 0 }}>
+					{showHeading ? (
+						<View wrap={!first?.canStay}>
+							<View
+								style={{
+									marginBottom: 4,
+									paddingBottom: 2.5,
+									borderBottomWidth: 0.75,
+									borderColor: "#e4e4e7",
+								}}
+							>
+								<H2 style={{ ...heading, fontSize: 11 }}>{section.title}</H2>
+							</View>
+							{first?.node}
+						</View>
+					) : (
+						first?.node
+					)}
+					{rest.map(({ node }) => node)}
+				</View>,
+			);
+		}
+		for (const item of items) {
+			if (pageStarts.has(blockIndex++)) {
+				addSegment();
+				startPage();
+				showHeading = false;
+				segment = [];
+			}
+			segment.push(item);
+		}
+		addSegment();
+	}
 
 	return (
 		<Document
@@ -134,91 +255,15 @@ export function createPdfDocument(
 			tagged
 			style={{ fontFamily: bodyFamily, fontSize, lineHeight, color: "#111111" }}
 		>
-			<Page size={letter ? "Letter" : "A4"} margin={{ top: y, right: x, bottom: y, left: x }}>
-				{hasHeader && (
-					<View wrap={!canStayOnPage(name, headline, contact.map(({ text }) => text).join(" · "))}>
-						{name && <H1 style={{ ...heading, fontSize: 25 }}>{name}</H1>}
-						{headline && <Text style={{ fontWeight: 700, marginTop: 2 }}>{headline}</Text>}
-						{contact.length > 0 && (
-							<Text style={{ ...metadata, marginTop: 4 }}>
-								{contact.flatMap(({ key, text, href }, i) => [
-									i ? " · " : "",
-									href ? (
-										<Link key={key} href={href} style={linkStyle}>
-											{text}
-										</Link>
-									) : (
-										text
-									),
-								])}
-							</Text>
-						)}
-					</View>
-				)}
-				{sections.map((section, index) => {
-					let items;
-					switch (section.kind) {
-						case "summary":
-							items = [
-								{
-									canStay: canStayOnPage(section.text),
-									node: <Text key={section.id}>{section.text}</Text>,
-								},
-							];
-							break;
-						case "skills":
-							items = section.groups.map(({ id, category, items }, i) => ({
-								canStay: canStayOnPage(category, items),
-								node: (
-									<Text key={id} style={{ marginTop: i ? entryGap : 0 }}>
-										{category && (
-											<Strong>
-												{category}
-												{items ? ": " : ""}
-											</Strong>
-										)}
-										{items}
-									</Text>
-								),
-							}));
-							break;
-						case "entries":
-							items = section.entries.map((entry, i) => {
-								const canStay = canStayOnPage(
-									entry.heading,
-									entry.details,
-									entry.link?.text,
-									entry.body,
-									...(entry.bullets?.map(({ text }) => text) ?? []),
-								);
-								return {
-									canStay,
-									node: entryView(entry, heading, metadata, i ? entryGap : 0, canStay, bulletWidth),
-								};
-							});
-							break;
-					}
-					const [first, ...rest] = items;
-					return (
-						<View key={section.id} style={{ marginTop: index || hasHeader ? sectionGap : 0 }}>
-							<View wrap={!first?.canStay}>
-								<View
-									style={{
-										marginBottom: 4,
-										paddingBottom: 2.5,
-										borderBottomWidth: 0.75,
-										borderColor: "#e4e4e7",
-									}}
-								>
-									<H2 style={{ ...heading, fontSize: 11 }}>{section.title}</H2>
-								</View>
-								{first?.node}
-							</View>
-							{rest.map(({ node }) => node)}
-						</View>
-					);
-				})}
-			</Page>
+			{pages.map((nodes, index) => (
+				<Page
+					key={index}
+					size={letter ? "Letter" : "A4"}
+					margin={{ top: y, right: x, bottom: y, left: x }}
+				>
+					{nodes}
+				</Page>
+			))}
 		</Document>
 	);
 }
