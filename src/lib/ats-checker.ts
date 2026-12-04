@@ -1,3 +1,4 @@
+import { documentSectionTitle } from "@/lib/resume-document";
 import { getResumeLinkHref } from "@/lib/resume-link";
 import {
 	countResumeCharacters,
@@ -111,16 +112,23 @@ export function checkAts(resume: AtsContent, pages?: AtsPageEstimate): AtsFindin
 	}
 
 	let usesStandardHeadings = true;
-	for (const { id, type, visible, title } of resume.sectionOrder) {
+	for (const section of resume.sectionOrder) {
+		const { id, type, visible } = section;
 		if (!visible) continue;
-		if (isCoreSectionType(type) && title.trim() !== coreSectionTitles[type]) {
-			usesStandardHeadings = false;
-			findings.push({
-				check: "standard-headings",
-				severity: "info",
-				message: `Use “${coreSectionTitles[type]}” as the section heading.`,
-				target: { sectionId: id },
-			});
+		if (isCoreSectionType(type)) {
+			const heading = documentSectionTitle(section);
+			if (
+				heading !== coreSectionTitles[type] &&
+				!(type === "skills" && heading === "Technical Skills")
+			) {
+				usesStandardHeadings = false;
+				findings.push({
+					check: "standard-headings",
+					severity: "info",
+					message: `Use “${coreSectionTitles[type]}” as the section heading.`,
+					target: { sectionId: id },
+				});
+			}
 		}
 
 		switch (type) {

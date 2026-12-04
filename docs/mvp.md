@@ -29,12 +29,13 @@
 
 - **Left Pane — Structured Editor (`44–48%` desktop):**
   - Edit the resume title in its heading. The **Resume Switcher** `Rename` action opens the same inline editor.
+  - Use **Rename section** in a section’s menu to edit its heading. Existing resumes and backups retain their saved headings.
   - Row and optional section removals ask for confirmation beside the item. Deleting a resume opens an alert dialog.
   - Clean collapsible section cards for:
     1. **Header & Contact** (Name, Headline, Location, Phone, Email, reorderable/toggleable Links)
     2. **Summary** (Auto-growing textarea with a height limit and a live word/character hint)
     3. **Work Experience** (Add/edit/delete roles, drag to reorder roles, drag to reorder bullets, inline `**bold**` syntax support, per-role & per-bullet `EyeIcon`/`EyeOffIcon` visibility toggle)
-    4. **Technical Skills** (Grouped rows: Category + comma/tag items, drag to reorder, per-group visibility toggle)
+    4. **Skills** (Grouped rows: Category + comma/tag items, drag to reorder, per-group visibility toggle)
     5. **Education** (Institution, Degree, Dates, optional notes)
     6. **Optional Sections** (`+ Add Section` -> `Projects`, `Certifications`, `Languages`, or `Custom Section` — all reorderable and toggleable in `sectionOrder`)
 - **Right Pane — Live Paper Preview (`52–56%` desktop):**
@@ -50,17 +51,17 @@
 
 A pure, deterministic checklist (zero AI/API calls) that runs live against the visible content of the active resume and surfaces actionable, non-annoying nudges:
 
-| Check                                      | Severity      | Trigger Condition                                                                                       |
-| :----------------------------------------- | :------------ | :------------------------------------------------------------------------------------------------------ |
-| **Missing core contact info**              | Warning       | `fullName`, `email`, or `location` is empty                                                             |
-| **Invalid contact email**                  | Warning       | The Email field contains a value that cannot be used as an email link                                   |
-| **Invalid link URLs**                      | Warning       | Any visible link lacks a valid `https://` / `mailto:` protocol                                          |
-| **Summary length**                         | Info          | Summary is over ~75 words (risks turning into a wall of text)                                           |
-| **Dense bullet warning**                   | Info          | Any visible bullet exceeds ~240 characters (~3+ lines)                                                  |
-| **Too many bullets in one role**           | Info          | Any visible role has more than 7 visible bullets                                                        |
-| **Estimated page overflow**                | Warning       | Estimated rendered sheet exceeds 2 pages (or barely spills 1–2 lines onto a new page)                   |
-| **Standard headings check**                | Pass / Info   | Confirms standard ATS headings (`Summary`, `Work Experience`, `Technical Skills`, `Education`) are used |
-| **Linear reading order & selectable text** | Pass (Always) | The template uses selectable text and places visible content in single-column reading order             |
+| Check                                      | Severity      | Trigger Condition                                                                                                 |
+| :----------------------------------------- | :------------ | :---------------------------------------------------------------------------------------------------------------- |
+| **Missing core contact info**              | Warning       | `fullName`, `email`, or `location` is empty                                                                       |
+| **Invalid contact email**                  | Warning       | The Email field contains a value that cannot be used as an email link                                             |
+| **Invalid link URLs**                      | Warning       | Any visible link lacks a valid `https://` / `mailto:` protocol                                                    |
+| **Summary length**                         | Info          | Summary is over ~75 words (risks turning into a wall of text)                                                     |
+| **Dense bullet warning**                   | Info          | Any visible bullet exceeds ~240 characters (~3+ lines)                                                            |
+| **Too many bullets in one role**           | Info          | Any visible role has more than 7 visible bullets                                                                  |
+| **Estimated page overflow**                | Warning       | Estimated rendered sheet exceeds 2 pages (or barely spills 1–2 lines onto a new page)                             |
+| **Standard headings check**                | Pass / Info   | Checks for `Summary`, `Work Experience`, `Skills` or `Technical Skills`, and `Education` in visible core sections |
+| **Linear reading order & selectable text** | Pass (Always) | The template uses selectable text and places visible content in single-column reading order                       |
 
 ### Job Keywords
 

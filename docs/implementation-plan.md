@@ -113,7 +113,7 @@
      - Dense bullets (> ~240 characters) -> `info`
      - Too many bullets in one role (> 7 visible bullets) -> `info`
      - Estimated page overflow (> 2 pages or slight spill onto a new page) -> `warning`
-     - Standard ATS headings check (`Summary`, `Work Experience`, `Technical Skills`, `Education`) -> `pass` / `info`
+     - Standard ATS headings check (`Summary`, `Work Experience`, `Skills` or `Technical Skills`, `Education`) -> `pass` / `info`
      - Linear reading order & selectable text structural guarantee -> `pass`
 4. **Exporters & Filename Utility:**
    - `filename.ts` preserves the candidate's name order in export filenames and falls back to the sanitized resume title.
@@ -210,7 +210,7 @@
 
 ### Target Files
 
-- `src/features/editor/*` (Section list, Header & Contact, Summary, Work Experience, Technical Skills, Education, Optional/Custom Sections, Sortable wrappers)
+- `src/features/editor/*` (Section list, Header & Contact, Summary, Work Experience, Skills, Education, Optional/Custom Sections, Sortable wrappers)
 - `src/features/ats-panel/*` (ATS Health Checker popover, dialog, and editor navigation)
 
 ### Deliverables
@@ -219,7 +219,7 @@
    - **Header & Contact:** Full name, headline, location, phone, email, plus add/edit/remove/reorder/toggle contact links.
    - **Summary:** Textarea with live word/character counter and quiet guidance hint.
    - **Work Experience:** Collapsible role cards with role, company, employment type, location, start/end dates, bullet list with `**bold**` formatting hint, and per-role + per-bullet `EyeIcon`/`EyeOffIcon` toggles.
-   - **Technical Skills:** Grouped category + comma/tag item rows with reorder and visibility toggles.
+   - **Skills:** Grouped category + comma/tag item rows with reorder and visibility toggles.
    - **Education:** Institution, degree, location, dates, optional notes, reorder, and visibility toggles.
    - **Optional Sections (`+ Add Section`):** `Projects`, `Certifications`, `Languages`, and `Custom Section`, all editable (including custom section heading title), reorderable in `sectionOrder`, and toggleable.
 2. **Accessible Drag-and-Drop (`@dnd-kit`):**

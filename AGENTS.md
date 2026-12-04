@@ -37,7 +37,7 @@ Read the relevant doc before scaffolding or implementing any feature:
    - Single-column, strictly linear DOM reading order (Header -> Summary -> Work Experience -> Skills -> Education -> Optional Sections).
    - Never rasterize text into images (`html2canvas` / `jsPDF` are forbidden).
    - Keep `h1` `letter-spacing: 0` (or positive) with explicit `word-spacing` so PDF OCR / ATS extractors never collapse spaces in the candidate's name.
-   - Use real `<a href="...">` links, real `<ul><li>` lists, and standard section headings (`Summary`, `Work Experience`, `Technical Skills`, `Education`).
+   - Use real `<a href="...">` links, real `<ul><li>` lists, and semantic headings. Default to `Summary`, `Work Experience`, `Skills`, and `Education`. The ATS checker also accepts `Technical Skills` for Skills.
    - Apply `break-inside: avoid` on individual role/entry blocks and `break-after: avoid` on section headings.
 
 4. **Data Layer & State Discipline:**

@@ -4,7 +4,7 @@ const coreSectionTypes = ["summary", "experience", "skills", "education"] as con
 export const coreSectionTitles = {
 	summary: "Summary",
 	experience: "Work Experience",
-	skills: "Technical Skills",
+	skills: "Skills",
 	education: "Education",
 } as const satisfies Record<(typeof coreSectionTypes)[number], string>;
 

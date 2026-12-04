@@ -127,6 +127,35 @@ test("guards an unsaved edit and flushes it on pagehide", async ({ page }) => {
 	await expect(name).toHaveValue("Pagehide draft");
 });
 
+test("renames a core section from its collapsed panel and persists undo and redo", async ({
+	page,
+}) => {
+	await page.goto("/");
+	const sheet = page.getByRole("article", { name: "Resume sheet" });
+	const heading = (name: string) => sheet.getByRole("heading", { name, exact: true });
+	await expect(heading("Skills")).toBeVisible();
+	for (const title of ["Summary", "Work Experience", "Education"]) {
+		await expect(page.getByRole("button", { name: `Section actions for ${title}` })).toBeEnabled();
+	}
+
+	await page.getByRole("button", { name: "Section actions for Skills" }).press("Enter");
+	await page.getByRole("menuitem", { name: "Rename section" }).press("Enter");
+	const title = page.getByRole("textbox", { name: "Section heading" });
+	await expect(title).toBeFocused();
+	await expect(title).toHaveValue("Skills");
+	expect(await title.evaluate((input: HTMLInputElement) => input.selectionEnd)).toBe(6);
+	await title.fill("Core Competencies");
+	await expect(heading("Core Competencies")).toBeVisible();
+
+	await page.getByRole("button", { name: "Undo", exact: true }).click();
+	await expect(heading("Skills")).toBeVisible();
+	await page.getByRole("button", { name: "Redo", exact: true }).click();
+	await expect(heading("Core Competencies")).toBeVisible();
+	await expect(page.getByText("Saved locally", { exact: true })).toBeVisible();
+	await page.reload();
+	await expect(heading("Core Competencies")).toBeVisible();
+});
+
 test.describe("first visit on mobile", () => {
 	test.use({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
 
@@ -260,6 +289,7 @@ test.describe("first visit on mobile", () => {
 	}) => {
 		await page.addInitScript(() => Object.defineProperty(navigator, "standalone", { value: true }));
 		await page.goto("/");
+		await page.getByRole("button", { name: "Header & Contact", exact: true }).click();
 		await page.getByRole("button", { name: "Work Experience", exact: true }).click();
 		const roles = page.getByRole("list", { name: "Role items" });
 		const handles = roles.getByRole("button", { name: /^Reorder / });

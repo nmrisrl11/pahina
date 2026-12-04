@@ -77,6 +77,7 @@ interface EditorState {
 		typingKey?: string,
 	): void;
 	editOptionalSections(edit: OptionalSectionEdit, typingKey?: string): void;
+	setSectionTitle(sectionId: string, title: string, typingKey: string): void;
 	toggleSection(sectionId: string): void;
 	showCoreSection(type: CoreSectionType): void;
 	restoreStandardHeading(sectionId: string): void;
@@ -272,6 +273,18 @@ export function createEditorStore() {
 					),
 				editOptionalSections: (edit, group) =>
 					changeDraft((draft) => editOptionalSection(draft, edit), group),
+				setSectionTitle: (id, title, group) =>
+					changeDraft(
+						(draft) =>
+							patch(draft, {
+								sectionOrder: editItemList(draft.sectionOrder, {
+									type: "update",
+									id,
+									changes: { title },
+								}),
+							}),
+						group,
+					),
 				toggleSection: (id) =>
 					changeDraft((draft) =>
 						patch(draft, {

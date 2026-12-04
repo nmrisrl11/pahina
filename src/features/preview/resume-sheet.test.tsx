@@ -11,7 +11,7 @@ describe("ResumeSheet", () => {
 			html
 				.match(/<h[12](?: [^>]+)?>(.*?)<\/h[12]>/gu)
 				?.map((heading) => heading.replace(/<[^>]+>/gu, "")),
-		).toEqual(["Jordan Santos", "Summary", "Work Experience", "Technical Skills", "Education"]);
+		).toEqual(["Jordan Santos", "Summary", "Work Experience", "Skills", "Education"]);
 		expect(html).toContain('<a href="mailto:jordan.santos@example.com">');
 		expect(html).toContain('<a href="https://example.com/">Portfolio</a>');
 		expect(html).toContain("<ul");
@@ -48,7 +48,7 @@ describe("ResumeSheet", () => {
 		expect(html).not.toContain("Summary");
 		expect(html).not.toContain("inventory dashboard");
 		expect(html).not.toContain("Cedarline");
-		expect(html).not.toContain("Technical Skills");
+		expect(html).not.toMatch(/<h2[^>]*>Skills<\/h2>/u);
 		expect(html).not.toContain("Hidden language");
 		expect(html).not.toContain("Awards");
 		expect(html.indexOf("Tagalog")).toBeLessThan(html.indexOf("Product catalogue"));

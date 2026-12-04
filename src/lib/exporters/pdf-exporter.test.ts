@@ -100,7 +100,7 @@ it("places the next role below the wrapped final bullet in a tagged PDF", async 
 });
 
 it.each([
-	{ before: 2, firstLine: "Technical Skills" },
+	{ before: 2, firstLine: "Skills" },
 	{ before: 4, firstLine: "Backend: PostgreSQL" },
 ])(
 	"starts a new PDF page at the preview’s selected block ($firstLine)",

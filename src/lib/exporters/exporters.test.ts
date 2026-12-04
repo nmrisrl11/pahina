@@ -75,7 +75,7 @@ describe("plain-text exporter", () => {
 			"Invalid link",
 			"Partnered with design",
 			"Junior Web Developer",
-			"Technical Skills",
+			"\nSkills\n",
 			"**",
 		]) {
 			expect(text).not.toContain(hidden);
@@ -111,6 +111,7 @@ describe("Word exporter", () => {
 describe("JSON exporter", () => {
 	it("round-trips one resume, a workspace, and a bare resume", async () => {
 		const sample = createSampleResume("developer");
+		sample.sectionOrder[2].title = "Technical Skills";
 		sample.appearance.paperSize = "letter";
 		sample.experience[0].visible = false;
 		const time = new Date("2026-12-03T12:00:00Z");

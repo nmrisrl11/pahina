@@ -126,6 +126,14 @@ describe("ATS check", () => {
 			{ check: "linear-reading-order", severity: "pass" },
 		]);
 	});
+
+	it.each(["Skills", "Technical Skills", "  "])("accepts the skills heading %j", (title) => {
+		const resume = createSampleResume("developer");
+		resume.sectionOrder[2].title = title;
+		expect(checkAts(resume).filter(({ check }) => check === "standard-headings")).toEqual([
+			{ check: "standard-headings", severity: "pass", message: expect.any(String) },
+		]);
+	});
 });
 
 it("accepts literal HTTPS and email links and rejects malformed addresses", () => {
