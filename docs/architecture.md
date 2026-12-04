@@ -119,7 +119,8 @@ Zustand `editor-store` (wrapped with `zundo` temporal middleware)
 - Typing into controlled inputs or dragging bullets directly against IndexedDB causes cursor jumps and makes undo/redo painful.
 - **Zustand + `zundo`** updates the draft synchronously and tracks undo and redo. **Dexie** persists the resume list and variants across reloads.
 - Switching resumes flushes pending changes, loads the selection from `resumeRepository`, and clears the undo history. Autosave checks the last saved snapshot before writing. A conflicting write or deletion leaves the draft in memory for recovery.
-- The Library filters and sorts resume summaries on the client. Its search and sort live in the UI store for the current page session.
+- `useDraftLifecycle` flushes pending writes on document hide and `pagehide`. It adds a `beforeunload` guard while a draft is unsaved and removes the listener after saving. It also cleans up its store subscription and lifecycle listeners on unmount.
+- The Library filters and sorts a lightweight IndexedDB summary table. The resume switcher reads the same table. Its records update atomically with their corresponding documents. Search input updates immediately and result filtering runs at a lower React priority. Library search and sort live in the UI store for the current page session.
 - The job keyword matcher uses the visible document structure shared by the preview and exporters. Pasted job text lives in the editor component for the active resume, outside IndexedDB and backup data.
 
 ---
@@ -142,7 +143,7 @@ export interface ResumeExporter {
 
 - **Browser print (`print-exporter.ts`)** sets `document.title` to the sanitized export name, triggers `window.print()`, and restores the title on `afterprint`. For example, a browser may suggest `Mara Reyes - Resume.pdf`.
 - **Direct PDF (`pdf-exporter.ts`)** sends the visible document and layout settings to a dedicated worker. Forme generates a tagged PDF using same-origin fonts. The worker terminates after each attempt, and rendering warnings put the browser print option in the error message.
-- **Font preparation (`scripts/prepare-pdf-fonts.mjs`)** converts Noto Sans SC subsets to TrueType and stores the PDF fonts as gzip assets. The worker fetches only the fonts needed for a given resume and decompresses them locally.
+- **Font preparation (`scripts/prepare-pdf-fonts.mjs`)** converts Noto Sans SC subsets to TrueType and stores the PDF fonts as gzip assets. Vite hashes the generated subset URLs. The worker fetches only the fonts needed for a given resume and decompresses them locally.
 
 ---
 
@@ -164,13 +165,15 @@ The inline script in `index.html` applies the saved theme or current system pref
 
 After a successful workspace startup from the production homepage, the app loads Vercel Web Analytics and queues a single page view for `/`. That public opening counts even when onboarding opens a sample. The initial URL determines eligibility, so a direct resume link or a later navigation back to the Library generates no page view. Automatic route tracking is disabled. Page views use the canonical homepage URL and require an empty or origin-only referrer. Resume identifiers, content, job descriptions, and editing activity stay in the browser.
 
-If startup is still pending after 160 ms, the page shows the animated Pahina splash. A flag in `sessionStorage` limits it to once per tab session. Later loads in that tab show a short text status when startup takes longer than the threshold. The editor becomes interactive as soon as it is ready. Reduced-motion mode shows the brand and status without animation.
+If startup is still pending after 500 ms, the page shows the animated Pahina splash. A flag in `sessionStorage` limits it to once per tab session. Later loads in that tab show a short text status when startup takes longer than the threshold. The editor becomes interactive as soon as it is ready. Reduced-motion mode shows the brand and status without animation.
 
 ### Build and browser caching
 
 React Router Data Mode renders the Library at `/` and loads the editor on demand at `/#/resume/<id>`. The Library reads resume summaries through the repository. The editor route opens the full document and uses a route blocker to flush pending edits before navigating away. Returning to the Library uses client-side navigation and removes the root fragment from the current history entry. Resume IDs in the fragment stay in the browser, so the routes use the existing static HTML entry point.
 
-Vite groups React, shared workspace dependencies, and editor drag-and-drop separately. On the first visit to `/`, the workspace loader opens the newly seeded sample and loads the editor. Returning visitors who open the library load the editor and drag-and-drop code when they open a resume. Workspace dialogs and document exporters load on demand. Tailwind scans the application source so documentation changes do not add utility CSS. Vercel revalidates the HTML entry point, caches content-hashed assets and versioned PDF font subsets for one year, and uses shorter lifetimes for icons and public metadata. GitHub Actions caches npm downloads by lockfile and uses `npm ci` for installs. The build job caches the generated TrueType fonts by lockfile, preparation script, and license inputs.
+Vite groups React, shared workspace dependencies, and editor drag-and-drop separately. On the first visit to `/`, the workspace loader opens the newly seeded sample and loads the editor. Returning visitors who open the Library load the editor and drag-and-drop code when they open a resume. Workspace dialogs and document exporters load on demand. If a lazy feature cannot load, its recovery action flushes the active draft before requesting fresh HTML. Tailwind scans the application source so documentation changes do not add utility CSS.
+
+Vercel revalidates both HTML entry points, caches content-hashed assets for one year, and uses shorter lifetimes for icons, font notices, and public metadata. GitHub Actions caches npm downloads by lockfile and uses `npm ci` for installs. The build job caches generated Noto Sans SC subsets by lockfile and preparation script. Vite hashes the resulting bytes independently of the build cache.
 
 Vite builds the standalone `404.html` alongside `index.html`. Both pages reference content-hashed stylesheets under `/assets/`. Vercel serves the custom 404 for unmatched page requests. The 404 renders with JavaScript disabled.
 

@@ -265,7 +265,7 @@
 3. **Bundle Grouping, Caching & Bandwidth Audit:**
    - Use Rolldown `codeSplitting.groups` for React and the shared workspace dependencies. Load the workspace at startup and keep document exporters and workspace dialogs on demand.
    - Audit `@fontsource-variable/*` subset/transfer cost per visit and verify total first-load transferred KB and heap usage.
-   - Cache hashed `/assets/*` and versioned PDF font files immutably. Give public icons and metadata shorter lifetimes and revalidate the HTML entry point.
+   - Cache hashed `/assets/*`, including generated PDF fonts, immutably. Give public icons, metadata, and font notices shorter lifetimes, and revalidate both HTML entry points.
    - Verify that a hosted missing path returns the branded page with HTTP 404, that the 404 stylesheet uses the immutable asset policy, and that missing asset URLs revalidate.
 4. **Final Release Verification:**
    - The GitHub Actions workflow uses Node.js 24, caches npm downloads and generated PDF fonts, and gates production deployment on checks, tests, and the build.
@@ -281,4 +281,13 @@
 - The release UI pass used the dev-only audit fixtures in Chromium and WebKit from 320 px through desktop, including dark mode and 200% text sizing. It covered the Library, editor, ATS matcher, recovery states, and a Library with 1,284 resumes.
 - A two-resume JSON backup restored exactly in a fresh browser profile. Representative A4 and multi-page Letter PDFs preserved selectable text, clickable links, and section order. Direct PDF preserved Vietnamese and Chinese text in both readers used during testing. One reader inserted spaces around a Vietnamese character in the browser-print PDF.
 - The installed iPhone shortcut exposed status-bar overlap and sideways drift while reordering. Local browser checks cover the reserved status-bar strip, vertical touch reordering, and keyboard reordering. The maintainer later tested the app on a physical phone in both the browser and the installed app and reported no UI or UX issues.
-- A later local pass verified the Library's first render, overlay positioning in standalone iPhone emulation, and long-title handling. The 1,284-resume fixture still exposed slow loading and filtering in the production build served locally. Malformed nonempty emails can also get an ATS all-clear, and a whitespace-only legacy title with an invalid timestamp can leave an unlabeled Library row.
+- A later local pass verified the Library’s first render, overlay positioning in standalone iPhone emulation, and long-title handling.
+
+### December 4 production audit
+
+- On Vercel, Chromium exercised the first visit, Library, bookmarked editor, missing resume, unknown hash route, and standalone 404 at 390 px and 1440 px. The run disabled the cache and throttled the connection to roughly 1.6 Mbps with 160 ms latency. It also slowed mobile CPU by 4×. The first visit transferred about 407 kB on mobile and 475 kB on desktop, excluding the HTML document. The monitored cold loads recorded zero unexpected layout shift. Warm editor reloads reused the app assets.
+- The live HTML revalidated, hashed assets and the old versioned PDF font path were immutable, and missing page and asset URLs returned HTTP 404 with revalidation. The updated local build makes each generated PDF subset content-addressed and applies explicit revalidation to `404.html`. A Chinese-name PDF exported using the new hashed subsets.
+- A Library fixture with 1,284 long resumes exposed bulk reads of full documents and delays rendering the complete list. The updated build reads a compact summary table, defers filtering, and renders Library rows in groups of 60. Library search covers the complete dataset. The switcher limits its options to recent resumes plus the current resume, with an action to browse the full Library. Version 2 upgrades existing databases in place. The direct editor loads the selected document and the summary list concurrently.
+- Repeated editor, switcher, and Library navigation showed stable document, DOM-node, and listener counts after warm-up. Post-GC JavaScript heap grew from roughly 9.2 MB after 20 cycles to 9.7 MB after 80 cycles. A longer run would help establish whether that growth continues.
+- The updated build flushes pending edits on page hide, adds an unload guard while edits are unsaved, and offers a safe reload when a lazy chunk fails to load. The release fixtures also cover invalid email warnings in ATS and a readable fallback for legacy blank titles.
+- After deployment, verify the new font URLs and HTML cache headers on the public origin. Reopen an installed app across the deployment and confirm that any missing lazy asset offers reload recovery.

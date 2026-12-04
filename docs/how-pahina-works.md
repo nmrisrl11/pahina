@@ -1,0 +1,51 @@
+# How Pahina works
+
+Pahina is a static React app. Vercel serves the app and its assets. The browser manages the workspace, keeps the resumes in IndexedDB, and creates documents locally.
+
+## From opening the app to editing a resume
+
+1. `index.html` sets the theme from a small `localStorage` mirror before React paints. If startup takes more than 500 ms, it shows the opening status. The first slow load per tab includes the brand treatment.
+2. `src/App.tsx` starts the hash router. The workspace loader opens Dexie and loads preferences. It creates one fictional sample for a new workspace. A first visit to `/` opens the sample, while subsequent visits show the Library. A bookmarked `/#/resume/<id>` looks up that ID in the current browser.
+3. The Library and resume switcher read an IndexedDB table with only IDs, titles, edit timestamps, and sample flags. The Library renders 60 results initially and searches every saved title. The switcher shows the most recent resumes and links to the full Library when there are more. The editor reads one full resume. The router and Vite load editor code when that route needs it.
+4. Editor fields update a Zustand draft immediately. zundo keeps up to 50 undo steps within the active resume. The preview, ATS checks, and exporters use the same document structure to interpret section order and visibility.
+
+```mermaid
+flowchart LR
+    Host["Vercel · static HTML and assets"] --> Router["HTML bootstrap and hash router"]
+    Router --> Library["Library and resume switcher"]
+    Router --> Editor["Active resume editor"]
+    Library --> Repo["Dexie repositories"]
+    Repo <--> DB[("IndexedDB · documents, summaries, settings")]
+    Editor -->|"Edit or undo"| Draft["Zustand draft and zundo history"]
+    Repo -->|"Open one resume"| Draft
+    Draft -->|"Autosave or flush"| Repo
+    Draft --> Document["Visible resume document"]
+    Document --> Preview["Paper preview and browser print"]
+    Document --> ATS["ATS and keyword checks"]
+    Document --> Exports["PDF worker, Word, and plain text"]
+    Repo <--> Backup["JSON import and workspace backup"]
+```
+
+## How changes reach IndexedDB
+
+The editor waits about 350 ms after an edit to save. It serializes saves and workspace actions, so switching resumes or exporting a workspace backup flushes pending edits first. Before writing, the repository checks the stored copy against the previous saved snapshot. If another tab changed or deleted that resume, the editor keeps the current draft in memory and offers a JSON export.
+
+The workspace also starts a save when the page becomes hidden or receives `pagehide`. While the draft is unsaved, the app registers a `beforeunload` guard so supporting browsers can prompt before leaving. The guard comes off after saving. Browser shutdown can still interrupt IndexedDB writes.
+
+The document and its Library summary update in the same transaction. Database version 2 backfills summaries for existing version 1 workspaces. JSON backup format version 1 continues to contain full documents and hidden fields. Merge and replace import modes validate the backup and update the stored summaries alongside the documents.
+
+## How preview and export work
+
+- The paper preview renders selectable HTML at A4 or Letter dimensions. Resize and font observers schedule pagination measurements. The app removes those observers and pending frames when the preview unmounts. The browser decides the final page breaks when printing.
+- Direct PDF export starts a worker only on request. The worker loads the Forme WebAssembly binary and the font bytes needed for that document. The caller terminates the worker after completion, failure, or timeout.
+- Word and plain text exporters load on demand. All three downloads are generated in the browser. Job descriptions for keyword matching stay in editor memory and clear when leaving or switching resumes.
+
+## How deployments and caching work
+
+GitHub Actions runs checks and builds a static Vite deployment. On `main`, it sends the prebuilt output to Vercel. The HTML entry points revalidate. JavaScript, stylesheets, WebAssembly, and PDF font subsets get immutable cache headers through content-hashed URLs. Public metadata, icons, and font notices have shorter lifetimes.
+
+An already open tab can ask for an older lazy-loaded file after a deployment. If a feature module fails to load, use **Reload Pahina** to request the current HTML and assets. The app flushes the draft before reloading. If saving fails, export the draft and reload manually.
+
+The manifest supports installing Pahina as a shortcut. There is no service worker or offline app-shell cache. Vercel Analytics can count an eligible opening of the public homepage. Resume IDs, resume data, and editing events stay on the device.
+
+For file-by-file details, see [Architecture](architecture.md), [Data schema](data-schema.md), and [Release verification](implementation-plan.md#release-candidate-verification).

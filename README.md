@@ -60,6 +60,8 @@ The matcher keeps the pasted job description in memory while you work on the act
 
 If the editor stops unexpectedly, choose **Restart editor** to return to your workspace. **Export draft** is available when there are unsaved edits to recover.
 
+If an app feature cannot load, **Reload Pahina** fetches the current app files after saving the draft.
+
 ## Run locally
 
 Use Git and Node.js 24 with npm. Clone the repository and start the Vite development server.
@@ -127,6 +129,7 @@ The editor updates a Zustand draft for immediate feedback and saves through repo
 
 | Guide                                              | What it covers                                                            |
 | -------------------------------------------------- | ------------------------------------------------------------------------- |
+| [How Pahina works](docs/how-pahina-works.md)       | Illustrated walkthrough of startup, editing, persistence, and exports     |
 | [MVP specification](docs/mvp.md)                   | Workspace behavior, ATS checks, and acceptance criteria                   |
 | [Architecture](docs/architecture.md)               | Repository structure, state and persistence flow, and exporter boundaries |
 | [Data schema](docs/data-schema.md)                 | Resume fields, persistence, and versioned JSON backups                    |
