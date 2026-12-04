@@ -1,5 +1,6 @@
 import { copyFile, mkdir, readFile, readdir, rename, rm, writeFile } from "node:fs/promises";
 import { createRequire } from "node:module";
+import { createHash } from "node:crypto";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { gzipSync } from "node:zlib";
@@ -8,9 +9,15 @@ import { decompress } from "wawoff2";
 const require = createRequire(import.meta.url);
 const fontManifest = require.resolve("@fontsource-variable/noto-sans-sc/package.json");
 const fontDirectory = dirname(fontManifest);
-const { version } = require(fontManifest);
 const source = join(fontDirectory, "files");
-const destination = fileURLToPath(new URL(`../public/pdf-fonts/${version}/`, import.meta.url));
+const destination = fileURLToPath(
+	new URL("../src/lib/exporters/fonts/noto-sans-sc/", import.meta.url),
+);
+const fingerprint = join(destination, ".inputs");
+const inputs = createHash("sha256")
+	.update(await readFile(new URL("../package-lock.json", import.meta.url)))
+	.update(await readFile(new URL(import.meta.url)))
+	.digest("hex");
 const subsets = (await readdir(source)).filter((name) =>
 	/^noto-sans-sc-\d+-wght-normal\.woff2$/u.test(name),
 );
@@ -29,12 +36,14 @@ async function writeCompressedFont(target, font) {
 }
 
 const liberationNotice = new URL("../public/pdf-fonts/liberation/", import.meta.url);
+const notoNotice = new URL("../public/pdf-fonts/noto-sans-sc/", import.meta.url);
 await Promise.all([
 	mkdir(destination, { recursive: true }),
 	mkdir(liberationNotice, { recursive: true }),
+	mkdir(notoNotice, { recursive: true }),
 ]);
 await Promise.all([
-	copyFile(join(fontDirectory, "LICENSE"), join(destination, "OFL.txt")),
+	copyFile(join(fontDirectory, "LICENSE"), new URL("OFL.txt", notoNotice)),
 	...liberationFonts.map(async (file) => {
 		const path = join(liberationSource, file);
 		await writeCompressedFont(`${path}.gzip`, await readFile(path));
@@ -47,13 +56,20 @@ await Promise.all([
 	),
 ]);
 const prepared = new Set(await readdir(destination));
+const previousInputs = prepared.has(".inputs") ? await readFile(fingerprint, "utf8") : "";
+const expected = new Set();
 for (const subset of subsets) {
 	const name = subset.replace(/\.woff2$/u, ".ttf");
 	const compressedName = `${name}.gzip`;
-	if (!prepared.has(compressedName)) {
+	expected.add(compressedName);
+	if (previousInputs !== inputs || !prepared.has(compressedName)) {
 		const woff = await readFile(join(source, subset));
 		await writeCompressedFont(join(destination, compressedName), await decompress(woff));
 	}
-	// Vite copies public assets verbatim, so drop the older uncompressed output after conversion.
-	if (prepared.has(name)) await rm(join(destination, name), { force: true });
 }
+for (const file of prepared) {
+	if (/^noto-sans-sc-\d+-wght-normal\.ttf\.gzip$/u.test(file) && !expected.has(file)) {
+		await rm(join(destination, file), { force: true });
+	}
+}
+await writeFile(fingerprint, inputs);

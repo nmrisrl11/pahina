@@ -1,7 +1,12 @@
-import fontPackage from "@fontsource-variable/noto-sans-sc/package.json";
 import ranges from "@fontsource-variable/noto-sans-sc/unicode.json";
 import type { FontRegistration } from "@formepdf/react";
 import { loadPdfFontBytes } from "@/lib/exporters/pdf-font-bytes";
+
+const fontUrls = import.meta.glob<string>("./fonts/noto-sans-sc/*.ttf.gzip", {
+	eager: true,
+	import: "default",
+	query: "?url",
+});
 
 export function getCjkSubsets(codePoints: ReadonlySet<number>) {
 	const remaining = new Set(codePoints);
@@ -33,11 +38,11 @@ export async function loadCjkFonts(codePoints: ReadonlySet<number>): Promise<Fon
 	const batchSize = 8;
 	for (let index = 0; index < subsets.length; index += batchSize) {
 		const batch = subsets.slice(index, index + batchSize).map(async (id) => {
-			const path = `${import.meta.env.BASE_URL}pdf-fonts/${fontPackage.version}/noto-sans-sc-${id}-wght-normal.ttf.gzip`;
-			const url = new URL(path, self.location.origin);
+			const path = fontUrls[`./fonts/noto-sans-sc/noto-sans-sc-${id}-wght-normal.ttf.gzip`];
+			if (!path) throw new Error("A PDF font could not be loaded.");
 			return {
 				family: `Pahina CJK ${id}`,
-				src: await loadPdfFontBytes(url),
+				src: await loadPdfFontBytes(new URL(path, self.location.href)),
 				fontWeight: 400,
 			};
 		});

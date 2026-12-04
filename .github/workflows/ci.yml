@@ -68,11 +68,10 @@ jobs:
       - name: Cache generated PDF fonts
         uses: actions/cache@v5
         with:
-          path: public/pdf-fonts
+          path: src/lib/exporters/fonts/noto-sans-sc
           key: >-
-            ${{ runner.os }}-pdf-fonts-v1-${{ hashFiles('package-lock.json',
-            'scripts/prepare-pdf-fonts.mjs', 'src/lib/exporters/fonts/OFL.txt',
-            'src/lib/exporters/fonts/AUTHORS') }}
+            ${{ runner.os }}-pdf-fonts-v2-${{ hashFiles('package-lock.json',
+            'scripts/prepare-pdf-fonts.mjs') }}
       - name: Build for verification
         if: github.event_name != 'push' || github.ref != 'refs/heads/main'
         run: |
