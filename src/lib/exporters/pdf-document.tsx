@@ -47,6 +47,7 @@ function entryView(
 	metadata: Style,
 	gap: number,
 	canStayOnPage: boolean,
+	bulletWidth: number,
 ) {
 	const { id, heading: title, details, link, body, bullets } = entry;
 	return (
@@ -62,10 +63,10 @@ function entryView(
 			)}
 			{body && <Text style={{ marginTop: title || details || link ? 2 : 0 }}>{body}</Text>}
 			{bullets && bullets.length > 0 && (
-				<UnorderedList style={{ marginTop: 2, marginBottom: 0, paddingLeft: 11 }}>
+				<UnorderedList style={{ marginTop: 2, marginBottom: 0 }}>
 					{bullets.map(({ id, text }) => (
 						<ListItem key={id}>
-							<Text>
+							<Text style={{ width: bulletWidth }}>
 								{splitInlineBold(text.trim()).map((part, i) =>
 									i % 2 === 1 ? (
 										<Strong key={i} style={{ fontWeight: 700 }}>
@@ -95,6 +96,8 @@ export function createPdfDocument(
 	const letter = appearance.paperSize === "letter";
 	const width = (letter ? 612 : 595.28) - 2 * x;
 	const height = (letter ? 792 : 841.89) - 2 * y;
+	// Forme's marker gutter supplies the bullet indent. Use the same text width for measuring and drawing.
+	const bulletWidth = width - (fontSize * 0.6 + 6);
 	// Reserve room for headings and bullets when deciding whether a large block can stay together.
 	const charactersPerLine = Math.floor((width - 16) / fontSize);
 	const linesPerBlock = Math.floor((height - 2 * sectionGap) / (fontSize * lineHeight + 3));
@@ -190,7 +193,7 @@ export function createPdfDocument(
 								);
 								return {
 									canStay,
-									node: entryView(entry, heading, metadata, i ? entryGap : 0, canStay),
+									node: entryView(entry, heading, metadata, i ? entryGap : 0, canStay, bulletWidth),
 								};
 							});
 							break;

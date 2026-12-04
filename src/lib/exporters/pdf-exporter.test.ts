@@ -1,13 +1,18 @@
+import { fileURLToPath } from "node:url";
+import { renderDocumentWithLayout } from "@formepdf/core";
+import { findElements, getTextLines, isNodeType } from "@formepdf/core/layout";
 import { afterEach, expect, it, vi } from "vitest";
-import { createSampleResume } from "@/data/sample-resume";
+import { createBlankResume, createSampleResume } from "@/data/sample-resume";
 import { getCjkSubsets } from "@/lib/exporters/pdf-cjk-fonts";
 import {
+	createPdfDocument,
 	getCjkCodePoints,
 	requireReadablePdf,
 	type PdfRequest,
 	type PdfWorkerResult,
 } from "@/lib/exporters/pdf-document";
 import { pdfExporter } from "@/lib/exporters/pdf-exporter";
+import { buildResumeDocument } from "@/lib/resume-document";
 
 afterEach(() => {
 	vi.useRealTimers();
@@ -31,6 +36,67 @@ it("refuses to download empty output or a PDF with render warnings", () => {
 	expect(() => requireReadablePdf({ pdf, warnings: ["Missing glyph"] })).toThrow(
 		"incomplete output",
 	);
+});
+
+it("places the next role below the wrapped final bullet in a tagged PDF", async () => {
+	const resume = createBlankResume();
+	resume.appearance = {
+		paperSize: "a4",
+		preset: "modern-sans",
+		density: "compact",
+		margin: "narrow",
+	};
+	const role = {
+		company: "Example Studio",
+		startDate: "2022",
+		endDate: "2024",
+		employmentType: "",
+		location: "",
+		visible: true,
+	};
+	resume.experience = [
+		{
+			...role,
+			id: "role-1",
+			role: "Implementation Engineer",
+			bullets: [
+				{
+					id: "bullet-1",
+					text: `Reviewed release notes and shared weekly reports: ${"Q ".repeat(27)}published.`,
+					visible: true,
+				},
+			],
+		},
+		{ ...role, id: "role-2", role: "Support Engineer", bullets: [] },
+	];
+	const fonts = [
+		{
+			family: "Liberation Sans",
+			fontWeight: 400,
+			src: fileURLToPath(new URL("./fonts/liberation-sans-regular.ttf", import.meta.url)),
+		},
+		{
+			family: "Liberation Sans",
+			fontWeight: 700,
+			src: fileURLToPath(new URL("./fonts/liberation-sans-bold.ttf", import.meta.url)),
+		},
+	];
+	const { layout, warnings } = await renderDocumentWithLayout(
+		createPdfDocument(
+			{ content: buildResumeDocument(resume), appearance: resume.appearance },
+			fonts,
+			[],
+		),
+		{ auditContent: true },
+	);
+
+	expect(warnings).toEqual([]);
+	expect(layout.pages).toHaveLength(1);
+	const [list] = findElements(layout, isNodeType("List"));
+	const [, nextHeading] = findElements(layout, isNodeType("H3"));
+	const lastLine = getTextLines(list).at(-1)!;
+	expect(lastLine.textContent?.trim()).toBe("published.");
+	expect(nextHeading.y).toBeGreaterThanOrEqual(lastLine.y + lastLine.height);
 });
 
 it.each(["success", "failure", "timeout"] as const)(
