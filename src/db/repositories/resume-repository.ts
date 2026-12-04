@@ -2,6 +2,9 @@ import { db } from "@/db/db";
 import { settingsRepository } from "@/db/repositories/settings-repository";
 import {
 	resumeDocumentSchema,
+	resumeTitleLimit,
+	resumeTitleSchema,
+	truncateResumeTitle,
 	type ResumeContent,
 	type ResumeDocument,
 } from "@/schemas/resume-schema";
@@ -50,6 +53,7 @@ export const resumeRepository = {
 		const now = Date.now();
 		const resume = resumeDocumentSchema.parse({
 			...input,
+			title: resumeTitleSchema.parse(input.title),
 			id: crypto.randomUUID(),
 			schemaVersion: 1,
 			isSample: false,
@@ -90,10 +94,14 @@ export const resumeRepository = {
 		return db.transaction("rw", db.resumes, async () => {
 			const original = await resumeRepository.getById(id);
 			if (!original) return undefined;
+			const suffix = " (Copy)";
 
 			return resumeRepository.create({
 				...original,
-				title: newTitle ?? original.title + " (Copy)",
+				title:
+					newTitle ??
+					truncateResumeTitle(original.title.trim(), resumeTitleLimit - suffix.length).trimEnd() +
+						suffix,
 			});
 		});
 	},

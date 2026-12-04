@@ -3,11 +3,40 @@ import { expect, test } from "@playwright/test";
 test.describe("first visit on mobile", () => {
 	test.use({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
 
+	test("fits the resume switcher to its title and keeps it usable at 200% text size", async ({
+		page,
+	}) => {
+		await page.goto("/");
+		const switcher = page.getByRole("button", { name: /^Resume switcher:/ });
+		await expect(switcher).toBeVisible();
+		const trailingSpace = await switcher.evaluate((button) => {
+			const chevron = button.querySelector("svg");
+			return button.getBoundingClientRect().right - chevron!.getBoundingClientRect().right;
+		});
+		expect(trailingSpace).toBeLessThanOrEqual(10);
+
+		const longTitle = "PrincipalTechnicalProgramManagerApplication ".repeat(3).slice(0, 120);
+		await page.getByRole("button", { name: "Rename active resume" }).click();
+		const title = page.getByRole("textbox", { name: "Resume title" });
+		await title.fill(`${longTitle}X`);
+		await title.press("Enter");
+		await expect(page.getByText("Use 120 characters or fewer.")).toBeVisible();
+		await title.fill(longTitle);
+		await title.press("Enter");
+		await expect(switcher).toHaveAccessibleName(`Resume switcher: ${longTitle}`);
+		await page.locator("html").evaluate((root) => {
+			root.style.fontSize = "200%";
+		});
+		await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
+		await switcher.press("Enter");
+		await expect(page.getByRole("menu")).toBeVisible();
+	});
+
 	test("opens a sample and returns to the library on later visits", async ({ page }) => {
 		await page.goto("/");
 		await expect(page).toHaveURL(/\/#\/resume\/[\da-f-]+$/);
 		const resumeUrl = page.url();
-		await expect(page.getByRole("note")).toContainText("viewing a sample resume");
+		await expect(page.getByRole("note")).toContainText("started as a sample");
 		const fullName = page.getByRole("textbox", { name: "Full name" });
 		const name = await fullName.inputValue();
 		await page.getByRole("tab", { name: "Preview" }).click();
@@ -23,11 +52,55 @@ test.describe("first visit on mobile", () => {
 		await expect(resumes.getByRole("link")).toHaveCount(1);
 		await expect(resumes.getByRole("link")).toBeFocused();
 
+		await page.addInitScript(() => {
+			new MutationObserver(() => {
+				const main = document.querySelector(".resume-library");
+				if (main && !main.querySelector("ul")) {
+					document.documentElement.dataset.renderedWithoutResumes = "";
+				}
+			}).observe(document, { childList: true, subtree: true });
+		});
 		await page.reload();
 		await expect(page.getByRole("heading", { name: "Library" })).toBeVisible();
 		await expect(resumes.getByRole("link")).toHaveAttribute("href", new URL(resumeUrl).hash);
+		await expect(page.locator("html")).not.toHaveAttribute("data-rendered-without-resumes");
 		await resumes.getByRole("link").click();
 		await expect(fullName).toHaveValue("Edited sample");
+	});
+
+	test("keeps the installed workspace in place while menus and popovers open", async ({ page }) => {
+		await page.addInitScript(() => Object.defineProperty(navigator, "standalone", { value: true }));
+		await page.goto("/");
+		const header = page.locator(".workspace-toolbar");
+		const statusBar = page.locator(".ios-status-bar");
+		const root = page.locator("#root");
+
+		async function checkViewport() {
+			const bar = (await statusBar.boundingBox())!;
+			expect((await root.boundingBox())!.y).toBeCloseTo(bar.height);
+			expect((await header.boundingBox())!.y).toBeCloseTo(bar.height);
+			expect(await page.evaluate(() => scrollY)).toBe(0);
+		}
+
+		await expect(header).toBeVisible();
+		await checkViewport();
+		await page.getByRole("button", { name: "Layout" }).tap();
+		await expect(page.getByRole("dialog", { name: "Page layout" })).toBeVisible();
+		await checkViewport();
+		await page.keyboard.press("Escape");
+		await expect(page.getByRole("dialog", { name: "Page layout" })).toBeHidden();
+		await page.getByRole("button", { name: "Export" }).tap();
+		await expect(page.getByRole("menu")).toBeVisible();
+		await checkViewport();
+		await page.keyboard.press("Escape");
+		await expect(page.getByRole("menu")).toBeHidden();
+		await page.getByRole("link", { name: "Library", exact: true }).tap();
+		await page.getByRole("button", { name: "Actions for Sample resume" }).tap();
+		await expect(page.getByRole("menuitem", { name: "Rename" })).toBeVisible();
+		await checkViewport();
+		await page.getByRole("menuitem", { name: "Rename" }).tap();
+		await expect(page.getByRole("dialog", { name: "Rename resume" })).toBeVisible();
+		await checkViewport();
 	});
 
 	test("keeps scrolling content below the installed iPhone status bar", async ({ page }) => {

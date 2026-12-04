@@ -18,10 +18,11 @@ import {
 	DialogHeader,
 	DialogTitle,
 } from "@/components/ui/dialog";
-import { Field, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field";
+import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { readJsonBackup } from "@/lib/exporters/json-exporter";
 import type { BackupParseResult } from "@/schemas/backup-schema";
+import { resumeTitleLimit, resumeTitleSchema } from "@/schemas/resume-schema";
 import { editorStore } from "@/stores/editor-store";
 
 type DialogKind = "delete" | "import" | "rename";
@@ -71,7 +72,10 @@ function DeleteDialog({
 				<AlertDialogHeader>
 					<AlertDialogTitle>Delete resume?</AlertDialogTitle>
 					<AlertDialogDescription className="wrap-anywhere">
-						“<bdi>{title}</bdi>” will be removed from this browser.
+						<span className="mb-1 line-clamp-3" title={title}>
+							“<bdi>{title}</bdi>”
+						</span>
+						This resume will be removed from this browser.
 					</AlertDialogDescription>
 				</AlertDialogHeader>
 				<FieldError>{error}</FieldError>
@@ -107,8 +111,9 @@ function RenameDialog({
 	async function rename(event: FormEvent<HTMLFormElement>) {
 		event.preventDefault();
 		if (busy) return;
-		if (!name.trim()) {
-			setError("Enter a resume title.");
+		const parsed = resumeTitleSchema.safeParse(name);
+		if (!parsed.success) {
+			setError(parsed.error.issues[0]?.message);
 			input.current?.focus();
 			return;
 		}
@@ -116,7 +121,7 @@ function RenameDialog({
 		setBusy(true);
 		setError(undefined);
 		try {
-			await editorStore.getState().renameResume(id, name);
+			await editorStore.getState().renameResume(id, parsed.data);
 			onClose();
 		} catch (cause) {
 			setError(errorMessage(cause));
@@ -157,18 +162,25 @@ function RenameDialog({
 							id="library-resume-title"
 							ref={input}
 							value={name}
+							dir="auto"
 							readOnly={busy}
 							aria-invalid={Boolean(error)}
-							aria-describedby={error ? "library-resume-title-error" : undefined}
+							aria-describedby={error ? "library-resume-title-error" : "library-resume-title-limit"}
 							onChange={(event) => {
 								setName(event.target.value);
 								setError(undefined);
 							}}
 						/>
-						<FieldError id="library-resume-title-error">{error}</FieldError>
+						{error ? (
+							<FieldError id="library-resume-title-error">{error}</FieldError>
+						) : (
+							<FieldDescription id="library-resume-title-limit">
+								Up to {resumeTitleLimit} characters.
+							</FieldDescription>
+						)}
 					</Field>
 					<DialogFooter>
-						<Button type="button" variant="outline" disabled={busy} onClick={onClose}>
+						<Button type="button" variant="ghost" disabled={busy} onClick={onClose}>
 							Cancel
 						</Button>
 						<Button type="submit" disabled={busy}>
@@ -271,7 +283,7 @@ function ImportDialog({
 						<div className="flex min-w-0 flex-wrap items-center gap-2">
 							<Button
 								type="button"
-								variant="outline"
+								variant="supporting"
 								className="pointer-coarse:min-h-11"
 								disabled={busy}
 								aria-describedby={fileName ? "backup-file-name" : undefined}
@@ -317,7 +329,7 @@ function ImportDialog({
 				<FieldError>{error}</FieldError>
 				<DialogFooter>
 					<Button
-						variant="outline"
+						variant="supporting"
 						ref={replaceTrigger}
 						disabled={!valid || busy}
 						onClick={() => setReplace(true)}

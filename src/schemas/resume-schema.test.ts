@@ -2,9 +2,17 @@ import { describe, expect, it, vi } from "vitest";
 import { sampleProfileIds } from "@/data/sample-profiles";
 import { createBlankResume, createSampleResume } from "@/data/sample-resume";
 import { backupEnvelopeSchema, parseBackupJson } from "@/schemas/backup-schema";
-import { resumeDocumentSchema } from "@/schemas/resume-schema";
+import { resumeDocumentSchema, resumeTitleLimit, resumeTitleSchema } from "@/schemas/resume-schema";
 
 describe("resume schema", () => {
+	it("limits new titles by visible characters and accepts older titles in backups", () => {
+		const title = "👩🏽‍💻".repeat(resumeTitleLimit);
+		expect(resumeTitleSchema.parse(`  ${title}  `)).toBe(title);
+		expect(resumeTitleSchema.safeParse(`${title}王`).success).toBe(false);
+		expect(resumeTitleSchema.safeParse("   ").success).toBe(false);
+		const legacy = { ...createBlankResume(), title: `${title}王` };
+		expect(parseBackupJson(JSON.stringify(legacy))).toEqual({ success: true, data: [legacy] });
+	});
 	it("round-trips blank and sample resumes", () => {
 		const samples = sampleProfileIds.map((profileId) => createSampleResume(profileId));
 		for (const resume of [createBlankResume(), ...samples]) {

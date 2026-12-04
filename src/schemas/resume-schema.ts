@@ -111,6 +111,27 @@ const resumeContentSchema = z.strictObject({
 	appearance: resumeAppearanceSchema,
 });
 
+export const resumeTitleLimit = 120;
+const titleSegmenter = new Intl.Segmenter();
+
+export function truncateResumeTitle(value: string, limit = resumeTitleLimit): string {
+	let length = 0;
+	for (const { index } of titleSegmenter.segment(value)) {
+		if (length === limit) return value.slice(0, index);
+		length++;
+	}
+	return value;
+}
+
+// Existing documents and backups keep their original titles until the user renames them.
+export const resumeTitleSchema = z
+	.string()
+	.trim()
+	.min(1, "Enter a resume title.")
+	.refine((value) => truncateResumeTitle(value) === value, {
+		message: `Use ${resumeTitleLimit} characters or fewer.`,
+	});
+
 const sectionRanks: readonly SectionType[] = coreSectionTypes;
 
 export const resumeDocumentSchema = resumeContentSchema

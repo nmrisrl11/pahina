@@ -128,6 +128,8 @@ export interface ResumeDocument {
 }
 ```
 
+Workspace titles require 1–120 characters after trimming whitespace. The limit counts user-perceived characters, including combined accents and emoji. Existing documents and JSON backups preserve longer titles. Resume content fields have no character cap.
+
 Section IDs are unique. Core sections stay in Summary, Work Experience, Technical Skills, and Education order. Optional sections follow them and can be reordered.
 
 ---
@@ -205,5 +207,5 @@ Users can export either a **single resume** or their **entire Pahina workspace**
 
 - On first boot, initialize the workspace in a single transaction. If there are no resumes, randomly choose a fictional profile from `src/data/sample-profiles.ts`, save it as a sample resume (`isSample: true`), and select it. Record initialization independently of banner dismissal so deleting the last resume leaves the workspace empty after reload.
 - **Try a sample** lets the user draw from the same profiles after deleting the last resume. The transaction checks that the workspace is still empty before saving and selecting the new sample.
-- Display a quiet, dismissible banner: _“You’re viewing a sample resume. Edit it or start a new one.”_
+- Display a dismissible banner while the sample is open. _“This resume started as a sample. Edit it or start a new one.”_
 - As soon as the user edits the sample or creates a new resume, they own it locally with zero friction.

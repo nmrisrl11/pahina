@@ -8,7 +8,7 @@ import { createSampleInEmptyWorkspace, seedInitialResume } from "@/db/seed";
 import {
 	coreSectionTitles,
 	isCoreSectionType,
-	resumeDocumentSchema,
+	resumeTitleSchema,
 	type CoreSectionType,
 } from "@/schemas/resume-schema";
 import type {
@@ -178,7 +178,7 @@ export function createEditorStore() {
 					}),
 				renameResume: (id, title) =>
 					runWorkspace(async () => {
-						const name = resumeDocumentSchema.shape.title.parse(title.trim());
+						const name = resumeTitleSchema.parse(title);
 						const resume = await resumeRepository.getById(id);
 						if (!resume) throw new ResumeUnavailableError();
 						if (resume.title === name) return;
@@ -208,8 +208,7 @@ export function createEditorStore() {
 				undo: () => replay("undo"),
 				redo: () => replay("redo"),
 				rename: (title) => {
-					const name = title.trim();
-					if (!name) throw new Error("Enter a resume title.");
+					const name = resumeTitleSchema.parse(title);
 					changeDraft((draft) => patch(draft, { title: name }));
 				},
 				updateBasics: (changes, group) =>

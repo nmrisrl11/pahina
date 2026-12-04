@@ -14,7 +14,7 @@ function identified(resume: ResumeDocument, index: number): ResumeDocument {
 		...resume,
 		id: `d7f20000-0000-4000-9000-${(index + 1).toString(16).padStart(12, "0")}`,
 		createdAt: Date.UTC(2023, 0, 1),
-		updatedAt: Date.UTC(2026, 11, 3) - index * 86_400_000,
+		updatedAt: resume.updatedAt === 0 ? 0 : Date.UTC(2026, 11, 3) - index * 86_400_000,
 	};
 }
 
@@ -26,7 +26,7 @@ function worstCase(): ResumeDocument[] {
 	return [
 		{
 			...resume,
-			title: applicationTitle,
+			title: `${applicationTitle} · `.repeat(7) + "Final portfolio submission",
 			basics: {
 				fullName: "Aleksandra Đặng Thị Ngọc Hân Wiśniewska-Kowalczyk",
 				email: "bartholomew.fitzgerald@northwind-industries-holdings.example.com",

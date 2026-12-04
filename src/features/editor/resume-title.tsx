@@ -2,9 +2,10 @@ import { PencilIcon } from "lucide-react";
 import { useLayoutEffect, useRef, useState, type FormEvent } from "react";
 import { useStore } from "zustand";
 import { Button } from "@/components/ui/button";
-import { Field, FieldError, FieldLabel } from "@/components/ui/field";
+import { Field, FieldDescription, FieldError, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { useEditorFocus } from "@/features/editor/editor-controls";
+import { resumeTitleLimit, resumeTitleSchema } from "@/schemas/resume-schema";
 import { editorStore } from "@/stores/editor-store";
 import { uiStore, type ResumeTitleEdit } from "@/stores/ui-store";
 
@@ -34,16 +35,16 @@ function ResumeTitleForm({
 	async function save(event: FormEvent<HTMLFormElement>) {
 		event.preventDefault();
 		if (locked) return;
-		const next = value.trim();
-		if (!next) {
-			setError("Enter a resume title.");
+		const parsed = resumeTitleSchema.safeParse(value);
+		if (!parsed.success) {
+			setError(parsed.error.issues[0]?.message);
 			input.current?.focus();
 			return;
 		}
 		setSaving(true);
 		try {
 			const editor = editorStore.getState();
-			editor.rename(next);
+			editor.rename(parsed.data);
 			await editor.flush();
 			onFinish();
 		} catch (cause) {
@@ -75,7 +76,8 @@ function ResumeTitleForm({
 					enterKeyHint="done"
 					aria-required="true"
 					aria-invalid={Boolean(error)}
-					aria-describedby={error ? "resume-title-error" : undefined}
+					dir="auto"
+					aria-describedby={error ? "resume-title-error" : "resume-title-limit"}
 					readOnly={locked}
 					value={value}
 					onChange={(event) => {
@@ -83,12 +85,18 @@ function ResumeTitleForm({
 						if (error) setError(undefined);
 					}}
 				/>
-				{error && <FieldError id="resume-title-error">{error}</FieldError>}
+				{error ? (
+					<FieldError id="resume-title-error">{error}</FieldError>
+				) : (
+					<FieldDescription id="resume-title-limit">
+						Up to {resumeTitleLimit} characters.
+					</FieldDescription>
+				)}
 			</Field>
 			<div className="flex flex-wrap justify-end gap-2">
 				<Button
 					type="button"
-					variant="outline"
+					variant="ghost"
 					size="sm"
 					className="pointer-coarse:min-h-11"
 					disabled={locked}
@@ -122,10 +130,11 @@ export function ResumeTitle({ resumeId, busy }: { resumeId?: string; busy: boole
 				id="resume-heading"
 				tabIndex={-1}
 				dir="auto"
+				title={title}
 				className={
 					request
 						? "sr-only"
-						: "min-w-0 font-display text-2xl leading-tight wrap-anywhere sm:text-3xl xl:text-4xl"
+						: "line-clamp-2 min-w-0 font-display text-2xl leading-tight wrap-anywhere sm:text-3xl xl:text-4xl"
 				}
 			>
 				{title}
