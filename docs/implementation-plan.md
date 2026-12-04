@@ -152,7 +152,7 @@
    - Center/Right: `Undo` / `Redo` icon buttons with shortcut tooltips, `ATS Check` status pill, `Layout` popover (`A4`/`Letter`, 3 font presets, 3 densities, 3 margins), `Backup` menu (`Export JSON`, `Export All`, `Import JSON`), App UI Theme toggle (`Light`/`Dark`/`System`), and primary **`Export`** menu.
 3. **Sample Data Banner & Privacy Footer:**
    - Dismissible sample banner using exact brand copy from `docs/brand.md`.
-   - Quiet local-first privacy cue (`Local-first · Your resumes stay in this browser.`), with source and developer links that wrap on narrow screens.
+   - Quiet local-first privacy cue (`Local-first · Your resumes stay in this browser.`) with a GitHub repository icon on the right. The privacy text can wrap beside the icon on narrow screens.
 4. **Responsive Split-Pane & Shortcuts:**
    - Desktop (`>= 1024px`): Left editor (`44–48%`) + Right live preview (`52–56%`).
    - Tablet/Mobile (`< 1024px`): Segmented `Edit` | `Preview` switcher in the top bar.
@@ -280,5 +280,5 @@
 - The first production audit measured about 425 kB on a cold desktop visit and 3.81 MB for the first direct PDF export. Warm visits reused the assets and revalidated the HTML. The browser produced the resume file locally.
 - The release UI pass used the dev-only audit fixtures in Chromium and WebKit from 320 px through desktop, including dark mode and 200% text sizing. It covered the Library, editor, ATS matcher, recovery states, and a Library with 1,284 resumes.
 - A two-resume JSON backup restored exactly in a fresh browser profile. Representative A4 and multi-page Letter PDFs preserved selectable text, clickable links, and section order. Direct PDF preserved Vietnamese and Chinese text in both readers used during testing. One reader inserted spaces around a Vietnamese character in the browser-print PDF.
-- The installed iPhone shortcut exposed status-bar overlap and sideways drift while reordering. Local browser checks cover the reserved status-bar strip, vertical touch reordering, and keyboard reordering. Confirm production is serving the new revision and retest from the installed iPhone before closing v1.
+- The installed iPhone shortcut exposed status-bar overlap and sideways drift while reordering. Local browser checks cover the reserved status-bar strip, vertical touch reordering, and keyboard reordering. The maintainer later tested the app on a physical phone in both the browser and the installed app and reported no UI or UX issues.
 - A later local pass verified the Library's first render, overlay positioning in standalone iPhone emulation, and long-title handling. The 1,284-resume fixture still exposed slow loading and filtering in the production build served locally. Malformed nonempty emails can also get an ATS all-clear, and a whitespace-only legacy title with an invalid timestamp can leave an unlabeled Library row.
