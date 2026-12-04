@@ -5,6 +5,10 @@ const production = "https://pahina-app.vercel.app";
 const preview = "https://pahina-preview.vercel.app";
 const analyticsScript = "/_vercel/insights/script.js";
 
+test.afterEach(async ({ page }) => {
+	await page.unrouteAll({ behavior: "wait" });
+});
+
 async function serveBuildAtVercelOrigins(page: Page, baseURL: string) {
 	let scriptRequests = 0;
 	await page.route(
