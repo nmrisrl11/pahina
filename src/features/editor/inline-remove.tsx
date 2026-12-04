@@ -75,7 +75,7 @@ export function InlineRemove({
 					type="button"
 					ref={cancelRef}
 					size="sm"
-					variant="outline"
+					variant="ghost"
 					className="pointer-coarse:min-h-11"
 					onClick={onCancel}
 				>

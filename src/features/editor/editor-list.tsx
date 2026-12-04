@@ -147,7 +147,7 @@ function ItemRow<Item extends ListItem>({
 			items={order}
 			label={label}
 			move={move}
-			className="min-w-0 rounded-lg border bg-surface p-2.5"
+			className="min-w-0 rounded-lg bg-surface p-2.5"
 			id={editorId("row", scope, item.id)}
 		>
 			{(handle) =>
@@ -232,7 +232,7 @@ export function EditorList<Item extends ListItem>({
 				</ul>
 			)}
 			<Button
-				variant="outline"
+				variant="supporting"
 				size="sm"
 				id={addId}
 				onClick={() => {

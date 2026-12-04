@@ -60,17 +60,17 @@ Pahina should feel:
 
 ## Brand Voice & Microcopy
 
-| Context                   | Copy                                                          |
-| :------------------------ | :------------------------------------------------------------ |
-| Primary CTA (Export)      | `Export`                                                      |
-| Library page and link     | `Library`                                                     |
-| Duplicate for tailoring   | `Duplicate & tailor`                                          |
-| Visibility toggle tooltip | `Hide on this resume` / `Show on this resume`                 |
-| Sample data banner        | `You’re viewing a sample resume. Edit it or start a new one.` |
-| Empty workspace heading   | `No resumes yet`                                              |
-| Empty workspace message   | `Have a backup? Import it from the Backup menu.`              |
-| Save status indicator     | `Saved locally`                                               |
-| Privacy footer note       | `Local-first · Your resumes stay in this browser.`            |
+| Context                   | Copy                                                           |
+| :------------------------ | :------------------------------------------------------------- |
+| Primary CTA (Export)      | `Export`                                                       |
+| Library page and link     | `Library`                                                      |
+| Duplicate for tailoring   | `Duplicate & tailor`                                           |
+| Visibility toggle tooltip | `Hide on this resume` / `Show on this resume`                  |
+| Sample data banner        | `This resume started as a sample. Edit it or start a new one.` |
+| Empty workspace heading   | `No resumes yet`                                               |
+| Empty workspace message   | `Have a backup? Import it from the Backup menu.`               |
+| Save status indicator     | `Saved locally`                                                |
+| Privacy footer note       | `Local-first · Your resumes stay in this browser.`             |
 
 ---
 

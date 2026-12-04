@@ -30,6 +30,7 @@ import { JobKeywordsDialog } from "@/features/ats-panel/job-keywords-dialog";
 import { useEditorFocus } from "@/features/editor/editor-controls";
 import { useWideWorkspace } from "@/hooks/use-wide-workspace";
 import { checkAts, type AtsFinding } from "@/lib/ats-checker";
+
 import { editorStore } from "@/stores/editor-store";
 import { uiStore } from "@/stores/ui-store";
 
@@ -131,7 +132,7 @@ export function AtsPanel({ disabled }: { disabled: boolean }) {
 	);
 	const count = findings.reduce((num, finding) => num + Number(finding.severity !== "pass"), 0);
 	const warning = findings.some(({ severity }) => severity === "warning");
-	const countText = count === 1 ? "1 note" : `${count} notes`;
+	const statusText = count === 0 ? "All clear" : count === 1 ? "1 note" : `${count} notes`;
 
 	function act(note: AtsFinding) {
 		const ui = uiStore.getState();
@@ -164,18 +165,19 @@ export function AtsPanel({ disabled }: { disabled: boolean }) {
 	const trigger = (
 		<Button
 			id={atsTriggerId}
-			variant="outline"
+			variant="ghost"
 			size="sm"
 			disabled={disabled || !content}
 			className="rounded-full max-[359px]:px-1.5"
-			aria-label={`ATS Check, ${countText}`}
+			aria-label={`ATS Check, ${content ? statusText : "Unavailable"}`}
 		>
 			<ShieldCheckIcon data-icon="inline-start" className={warning ? "text-warn" : "text-pass"} />
-			<span>
-				ATS
-				<span className="hidden sm:inline">
-					{content ? (count ? ` · ${countText}` : " · All clear") : ""}
-				</span>
+			ATS
+			<span
+				aria-hidden="true"
+				className="hidden text-xs text-muted-foreground tabular-nums sm:inline"
+			>
+				{content && <>· {count > 99 ? "99+ notes" : statusText}</>}
 			</span>
 		</Button>
 	);
@@ -184,7 +186,7 @@ export function AtsPanel({ disabled }: { disabled: boolean }) {
 			<div className="border-b pb-3">
 				<Button
 					type="button"
-					variant="secondary"
+					variant="supporting"
 					className="w-full gap-2.5 px-3 py-2.5 text-left"
 					aria-labelledby="ats-keywords-action"
 					aria-describedby="ats-keywords-description"

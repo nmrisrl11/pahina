@@ -17,8 +17,8 @@ Pahina uses a strict neutral monochrome scale inspired by print paper and ink.
 | `--surface-subtle`     | `#F4F4F5` | Preview desk backdrop behind the paper sheet                |
 | `--foreground`         | `#0A0A0A` | Primary headings & ink                                      |
 | `--muted-foreground`   | `#52525B` | Secondary labels, helper text (WCAG AA `>= 7.0:1` on white) |
-| `--border`             | `#E4E4E7` | Hairline dividers and quiet control outlines                |
-| `--input`              | `#909098` | Form field boundaries on the surface color                  |
+| `--border`             | `#E4E4E7` | Hairline dividers                                           |
+| `--input`              | `#D2D2D2` | Quiet form field border on the surface color                |
 | `--primary`            | `#18181B` | Primary actions (`Export`, `New blank`)                     |
 | `--primary-foreground` | `#FAFAFA` | Text on primary actions                                     |
 
@@ -31,8 +31,8 @@ Pahina uses a strict neutral monochrome scale inspired by print paper and ink.
 | `--surface-subtle`     | `#141416` | Preview desk backdrop (contrasts cleanly with white A4 sheet) |
 | `--foreground`         | `#FAFAFA` | Primary headings & ink                                        |
 | `--muted-foreground`   | `#A1A1AA` | Secondary labels, helper text (WCAG AA `>= 7.5:1` on dark)    |
-| `--border`             | `#27272A` | Hairline dividers and quiet control outlines                  |
-| `--input`              | `#606069` | Form field boundaries on the surface color                    |
+| `--border`             | `#27272A` | Hairline dividers                                             |
+| `--input`              | `#424242` | Quiet form field border on the surface color                  |
 | `--primary`            | `#FAFAFA` | Primary actions                                               |
 | `--primary-foreground` | `#0A0A0A` | Text on primary actions                                       |
 
@@ -148,10 +148,11 @@ The print stylesheet uses named pages for paper and margin presets. The workspac
 ## 5. Interaction & Motion Principles
 
 - **Calm workspace:** No decorative animations, no bounce or press-scale on buttons/rows.
+- **Control hierarchy:** Give the main action a strong fill. Supporting actions such as Add section and Choose file use a distinct neutral fill (`--supporting`), and a modest corner radius. Toolbar tools and menu triggers pick up a fill on hover or when open. Fields have a thin neutral border and a stronger keyboard focus outline. Segmented controls share a single tonal track (`--control-track`) with a surface fill on the active option.
 - **Scrollbars:** Theme-aware scrollbars use a quiet track and a visible thumb in the workspace and scrollable controls. Touch and forced-colors mode use native scrollbars.
 - **Overlay depth:** Dialogs and alert dialogs use a blur-free black backdrop at 40% opacity in light mode and 52% in dark mode. A nested confirmation uses a single tint. Menus and anchored popovers use solid surfaces and shadows to separate them from the workspace.
 - **Page-state actions:** Empty, missing-page, and recovery actions share a 10rem minimum width when space allows.
 - **Responsive split-pane:**
   - Desktop (`>= 1024px`): Left collapsible editor (`44–48%`) + Right live scaled paper preview (`52–56%`) with zoom controls (`Fit`, `75%`, `100%`).
-  - Tablet/Mobile (`< 1024px`): Segmented toggle between `Edit` and `Preview` and compact toolbar actions. The iOS Home Screen app reserves a solid status-bar strip above the workspace scroll area.
+  - Tablet/Mobile (`< 1024px`): Segmented toggle between `Edit` and `Preview` and compact toolbar actions. The iOS Home Screen app uses a fixed workspace scroll area inset below a solid status-bar strip. Overlay scroll locking leaves that inset in place.
 - **Instant feedback:** Inline `Saved locally` subtle status indicator; toast notifications only for explicit user actions (duplicated resume, imported JSON, reset to sample).

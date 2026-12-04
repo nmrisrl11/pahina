@@ -358,7 +358,7 @@ export function AddOptionalSection({
 	return (
 		<DropdownMenu modal={false}>
 			<DropdownMenuTrigger asChild>
-				<Button id={addSectionId} variant="outline" className="self-start">
+				<Button id={addSectionId} variant="supporting" className="self-start">
 					<PlusIcon data-icon="inline-start" />
 					Add section
 				</Button>

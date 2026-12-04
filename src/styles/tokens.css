@@ -1,5 +1,14 @@
 @custom-variant dark (&:is(.dark *));
 
+/* Preview metadata uses Latin labels and can keep its local fallback on slow loads. */
+@font-face {
+	font-family: "JetBrains Mono Variable";
+	font-display: optional;
+	font-weight: 100 800;
+	src: url("@fontsource-variable/jetbrains-mono/files/jetbrains-mono-latin-wght-normal.woff2")
+		format("woff2");
+}
+
 @theme inline {
 	--font-display: "Newsreader Variable", Georgia, serif;
 	--font-sans: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
@@ -16,9 +25,13 @@
 	--color-overlay: var(--overlay);
 	--color-primary: var(--primary);
 	--color-primary-foreground: var(--primary-foreground);
-	--color-secondary: var(--surface-subtle);
+	--color-secondary: var(--control-track);
 	--color-secondary-foreground: var(--foreground);
+	--color-supporting: var(--supporting);
+	--color-supporting-hover: var(--supporting-hover);
+	--color-supporting-pressed: var(--supporting-pressed);
 	--color-muted: var(--surface-subtle);
+	--color-control-track: var(--control-track);
 	--color-muted-foreground: var(--muted-foreground);
 	--color-accent: var(--surface-subtle);
 	--color-accent-foreground: var(--foreground);
@@ -41,11 +54,15 @@
 	--background: #fafafa;
 	--surface: #ffffff;
 	--surface-subtle: #f4f4f5;
+	--control-track: var(--surface-subtle);
+	--supporting: #eaeaea;
+	--supporting-hover: #e2e2e2;
+	--supporting-pressed: #d9d9d9;
 	--overlay: rgb(0 0 0 / 40%);
 	--foreground: #0a0a0a;
 	--muted-foreground: #52525b;
 	--border: #e4e4e7;
-	--input: #909098;
+	--input: #d2d2d2;
 	--primary: #18181b;
 	--primary-foreground: #fafafa;
 	--pass: #15803d;
@@ -64,14 +81,28 @@
 	--background: #0a0a0a;
 	--surface: #111113;
 	--surface-subtle: #141416;
+	--control-track: #202023;
+	--supporting: #2b2b2b;
+	--supporting-hover: #353535;
+	--supporting-pressed: #3d3d3d;
 	--overlay: rgb(0 0 0 / 52%);
 	--foreground: #fafafa;
 	--muted-foreground: #a1a1aa;
 	--border: #27272a;
-	--input: #606069;
+	--input: #424242;
 	--primary: #fafafa;
 	--primary-foreground: #0a0a0a;
 	--pass: #4ade80;
 	--warn: #fbbf24;
 	--danger: #f87171;
+}
+
+@media (prefers-contrast: more) {
+	:root {
+		--input: #767676;
+	}
+
+	.dark {
+		--input: #808080;
+	}
 }

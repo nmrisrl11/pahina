@@ -25,11 +25,13 @@ const PreviewDocument = memo(function PreviewDocument({
 	onError,
 }: PreviewPaneProps & { resume: ResumeSheetContent }) {
 	const zoom = useStore(uiStore, (state) => state.previewZoom);
+	const mode = useStore(uiStore, (state) => state.mode);
 	const { paperSize } = resume.appearance;
 	const paper = paperDimensions[paperSize];
 	const viewportRef = useRef<HTMLDivElement>(null);
 	const sheetRef = useRef<HTMLElement>(null);
 	const scheduleRef = useRef<((remeasure: boolean, contentChanged?: boolean) => void) | null>(null);
+	const measureRef = useRef<(() => void) | null>(null);
 	const [dimensions, setDimensions] = useState({ width: 0, sheetHeight: 0 });
 	const [pagination, setPagination] = useState<PreviewPagination | null>(null);
 
@@ -90,6 +92,7 @@ const PreviewDocument = memo(function PreviewDocument({
 		);
 		const onFontsReady = () => schedule(true);
 		scheduleRef.current = schedule;
+		measureRef.current = measure;
 		observer.observe(viewport);
 		observer.observe(sheet);
 		document.fonts.addEventListener("loadingdone", onFontsReady);
@@ -98,9 +101,14 @@ const PreviewDocument = memo(function PreviewDocument({
 			document.fonts.removeEventListener("loadingdone", onFontsReady);
 			cancelAnimationFrame(frame);
 			scheduleRef.current = null;
+			measureRef.current = null;
 			uiStore.getState().setPageEstimate(null);
 		};
 	}, []);
+
+	useLayoutEffect(() => {
+		measureRef.current?.();
+	}, [mode]);
 
 	useLayoutEffect(() => {
 		scheduleRef.current?.(true, true);
@@ -140,8 +148,9 @@ const PreviewDocument = memo(function PreviewDocument({
 				<ToggleGroup
 					type="single"
 					size="sm"
-					variant="outline"
-					className="max-w-full flex-wrap **:aria-checked:border-ring"
+					variant="segment"
+					spacing={1}
+					className="max-w-full flex-wrap **:pointer-coarse:h-9"
 					aria-label="Preview zoom"
 					value={String(zoom)}
 					onValueChange={(value) => {

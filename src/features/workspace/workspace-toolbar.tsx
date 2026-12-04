@@ -4,6 +4,7 @@ import {
 	CheckIcon,
 	ChevronDownIcon,
 	CircleAlertIcon,
+	Clock3Icon,
 	CopyIcon,
 	FileTextIcon,
 	PencilIcon,
@@ -27,7 +28,7 @@ import {
 	DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
-import { resumeRepository } from "@/db/repositories/resume-repository";
+import { resumeRepository, type ResumeSummary } from "@/db/repositories/resume-repository";
 import { AtsPanel } from "@/features/ats-panel/ats-panel";
 import { LibraryLink } from "@/features/library/library-link";
 import { LayoutControls } from "@/features/settings/layout-controls";
@@ -35,6 +36,7 @@ import { ThemeMenu } from "@/features/settings/theme-menu";
 import { ExportMenu } from "@/features/workspace/export-menu";
 import { BackupMenu } from "@/features/workspace/workspace-controls";
 import type { WorkspaceContext } from "@/features/workspace/workspace-navigation";
+import { cn } from "@/lib/utils";
 import { editorStore } from "@/stores/editor-store";
 import { uiStore } from "@/stores/ui-store";
 
@@ -45,12 +47,14 @@ type ToolbarActions = Pick<WorkspaceContext, "onError" | "openDialog"> & {
 function ResumeList({
 	activeId,
 	onOpenResume,
+	initialResumes,
 }: {
 	activeId?: string;
 	onOpenResume: (id: string) => void;
+	initialResumes: ResumeSummary[];
 }) {
-	const resumes = useLiveQuery(() => resumeRepository.listSummaries());
-	if (!resumes?.length) return null;
+	const resumes = useLiveQuery(resumeRepository.listSummaries) ?? initialResumes;
+	if (!resumes.length) return null;
 
 	return (
 		<>
@@ -70,10 +74,11 @@ function ResumeList({
 
 function ResumeSwitcher({
 	disabled,
+	resumes,
 	onError,
 	openDialog,
 	onOpenResume,
-}: ToolbarActions & { disabled: boolean }) {
+}: ToolbarActions & { disabled: boolean; resumes: ResumeSummary[] }) {
 	const id = useStore(editorStore, (state) => state.metadata?.id);
 	const title = useStore(editorStore, (state) => state.draft?.title);
 	const open = useStore(uiStore, (state) => state.overlay?.type === "resume-switcher");
@@ -91,16 +96,15 @@ function ResumeSwitcher({
 			<DropdownMenuTrigger asChild>
 				<Button
 					id={triggerId}
-					variant="outline"
+					variant="ghost"
 					disabled={disabled}
-					className="min-w-[min(100%,6rem)] grow basis-0 sm:max-w-54"
+					className="max-w-54 min-w-0 shrink justify-start gap-1 px-1.5 text-start pointer-coarse:min-h-11"
 					aria-label={title ? `Resume switcher: ${title}` : "Resume switcher"}
 				>
-					<FileTextIcon data-icon="inline-start" className="max-[359px]:hidden" />
 					<span dir="auto" className="truncate">
 						{title ?? "Resume switcher"}
 					</span>
-					<ChevronDownIcon data-icon="inline-end" />
+					<ChevronDownIcon data-icon="inline-end" className="size-3.5 text-muted-foreground" />
 				</Button>
 			</DropdownMenuTrigger>
 			<DropdownMenuContent
@@ -113,7 +117,7 @@ function ResumeSwitcher({
 					renaming.current = false;
 				}}
 			>
-				{open && <ResumeList activeId={id} onOpenResume={onOpenResume} />}
+				{open && <ResumeList activeId={id} onOpenResume={onOpenResume} initialResumes={resumes} />}
 				<DropdownMenuGroup>
 					<DropdownMenuItem
 						onSelect={() => {
@@ -212,35 +216,42 @@ function HistoryControls({ disabled }: { disabled: boolean }) {
 
 function SaveStatus() {
 	const status = useStore(editorStore, (state) => state.saveStatus);
+	const labels = [
+		{ state: "saved", Icon: CheckIcon, label: "Saved locally" },
+		{ state: "saving", Icon: Clock3Icon, label: "Saving…" },
+		{ state: "error", Icon: CircleAlertIcon, label: "Unsaved changes" },
+	] as const;
 	return (
-		<span
-			className="inline-flex shrink-0 items-center gap-1.5 text-xs text-muted-foreground"
-			role="status"
-		>
-			{status === "saved" && (
-				<>
-					<CheckIcon className="size-3.5" />
-					<span className="sr-only min-[390px]:not-sr-only">Saved locally</span>
-				</>
-			)}
-			{status === "saving" && "Saving…"}
-			{status === "error" && (
-				<>
-					<CircleAlertIcon className="size-3.5 text-danger" />
-					<span className="sr-only min-[390px]:not-sr-only">Unsaved changes</span>
-				</>
-			)}
+		<span className="inline-grid shrink-0 text-xs text-muted-foreground" role="status">
+			{labels.map(({ state, Icon, label }) => (
+				<span
+					key={state}
+					aria-hidden={status !== state}
+					className="col-start-1 row-start-1 flex items-center gap-1.5 aria-hidden:invisible"
+				>
+					<Icon
+						className={cn(
+							"size-3.5",
+							state === "saved" && "text-pass",
+							state === "error" && "text-danger",
+						)}
+					/>
+					<span className="sr-only @min-[22rem]:not-sr-only">{label}</span>
+				</span>
+			))}
 		</span>
 	);
 }
 
 export const WorkspaceToolbar = memo(function WorkspaceToolbar({
+	resumes,
 	onError,
 	openDialog,
 	onOpenResume,
 	print,
 	canPrint,
 }: ToolbarActions & {
+	resumes: ResumeSummary[];
 	print: () => void;
 	canPrint: boolean;
 }) {
@@ -248,7 +259,7 @@ export const WorkspaceToolbar = memo(function WorkspaceToolbar({
 	return (
 		<header className="workspace-toolbar border-b bg-surface" data-print-hide="true">
 			<div className="workspace-toolbar-inner grid gap-x-4 gap-y-2 lg:flex lg:flex-wrap lg:items-center lg:justify-between">
-				<div className="flex min-w-0 flex-wrap items-center gap-2 sm:gap-3 lg:min-w-[min(100%,20rem)] lg:flex-1">
+				<div className="@container flex min-w-0 items-center gap-1 sm:gap-3 lg:min-w-[min(100%,20rem)] lg:flex-1">
 					<Button asChild variant="ghost" className="shrink-0 pointer-coarse:min-h-11">
 						<LibraryLink>
 							<ArrowLeftIcon data-icon="inline-start" />
@@ -256,6 +267,7 @@ export const WorkspaceToolbar = memo(function WorkspaceToolbar({
 						</LibraryLink>
 					</Button>
 					<ResumeSwitcher
+						resumes={resumes}
 						disabled={busy}
 						onError={onError}
 						openDialog={openDialog}

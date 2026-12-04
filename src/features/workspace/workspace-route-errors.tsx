@@ -54,7 +54,7 @@ function RetryRoute({ storage, editor }: { storage: boolean; editor: boolean }) 
 				{canExportDraft && (
 					<Button
 						type="button"
-						variant="outline"
+						variant="supporting"
 						className="page-state-action touch-manipulation"
 						onClick={() => {
 							try {

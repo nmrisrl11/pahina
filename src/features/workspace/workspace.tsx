@@ -32,18 +32,14 @@ function SaveError({ onError }: { onError: (error: unknown) => void }) {
 	if (!error) return null;
 
 	return (
-		<Alert
-			variant="destructive"
-			className="rounded-none border-x-0 px-4 sm:px-6"
-			data-print-hide="true"
-		>
+		<Alert variant="destructive" className="pointer-events-auto shadow-md" data-print-hide="true">
 			<CircleAlertIcon />
 			<AlertTitle>Changes are unsaved</AlertTitle>
 			<AlertDescription className="flex flex-wrap items-center gap-2">
 				<span>{error.message}</span>
 				{!(error instanceof ResumeSaveConflictError) && (
 					<Button
-						variant="outline"
+						variant="supporting"
 						size="sm"
 						onClick={() => {
 							void editorStore.getState().flush().catch(onError);
@@ -53,7 +49,7 @@ function SaveError({ onError }: { onError: (error: unknown) => void }) {
 					</Button>
 				)}
 				<Button
-					variant="outline"
+					variant="supporting"
 					size="sm"
 					onClick={() => {
 						try {
@@ -186,15 +182,50 @@ export default function Workspace() {
 				>
 					Skip to workspace
 				</a>
+				<Outlet context={context} />
+				<footer
+					className="workspace-footer flex flex-col flex-wrap items-start gap-x-6 gap-y-1 border-t bg-surface px-4 py-2.5 text-xs text-muted-foreground sm:flex-row sm:items-center sm:justify-between sm:px-6"
+					data-print-hide="true"
+				>
+					<p className="min-w-0 wrap-anywhere">Local-first · Your resumes stay in this browser.</p>
+					<div className="flex max-w-full min-w-0 flex-wrap items-center gap-x-2 sm:ms-auto">
+						<a
+							href="https://github.com/nmrisrl11/pahina"
+							target="_blank"
+							rel="noreferrer"
+							aria-label="GitHub repository for Pahina"
+							className="inline-flex items-center underline-offset-4 hover:underline focus-visible:underline pointer-coarse:min-h-6"
+						>
+							GitHub
+						</a>
+						<span className="inline-flex min-w-0 items-center gap-2">
+							<span aria-hidden="true">·</span>
+							<a
+								href="https://github.com/nmrisrl11"
+								target="_blank"
+								rel="noreferrer"
+								className="inline-flex items-center wrap-anywhere underline-offset-4 hover:underline focus-visible:underline pointer-coarse:min-h-6"
+							>
+								@nmrisrl11
+							</a>
+						</span>
+					</div>
+				</footer>
+			</div>
+			<div
+				className="workspace-notices pointer-events-none fixed z-20 grid gap-2"
+				data-print-hide="true"
+			>
 				<SaveError onError={onError} />
 				{notice && (
 					<Alert
 						role={notice.error ? "alert" : "status"}
 						variant={notice.error ? "destructive" : "default"}
-						className="flex items-center gap-3 rounded-none border-x-0 px-4 sm:px-6"
-						data-print-hide="true"
+						className="pointer-events-auto flex items-center gap-3 shadow-md"
 					>
-						<AlertDescription className="flex-1">{notice.message}</AlertDescription>
+						<AlertDescription className="min-w-0 flex-1 wrap-anywhere">
+							{notice.message}
+						</AlertDescription>
 						<Button
 							variant="ghost"
 							size="icon-sm"
@@ -205,13 +236,6 @@ export default function Workspace() {
 						</Button>
 					</Alert>
 				)}
-				<Outlet context={context} />
-				<footer
-					className="workspace-footer border-t bg-surface px-4 py-2.5 text-xs text-muted-foreground sm:px-6"
-					data-print-hide="true"
-				>
-					Local-first · Your resumes stay in this browser.
-				</footer>
 			</div>
 			{dialog && (
 				<Suspense fallback={null}>

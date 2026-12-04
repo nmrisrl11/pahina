@@ -1,11 +1,4 @@
-import {
-	AlignLeftIcon,
-	CheckIcon,
-	FileIcon,
-	ScanIcon,
-	SlidersHorizontalIcon,
-	TypeIcon,
-} from "lucide-react";
+import { SlidersHorizontalIcon } from "lucide-react";
 import { useStore } from "zustand";
 import { Button } from "@/components/ui/button";
 import { FieldGroup, FieldLegend, FieldSet } from "@/components/ui/field";
@@ -23,10 +16,9 @@ import { editorStore } from "@/stores/editor-store";
 import { uiStore } from "@/stores/ui-store";
 
 const layoutOptions = {
-	paperSize: { label: "Paper size", Icon: FileIcon, values: { a4: "A4", letter: "Letter" } },
+	paperSize: { label: "Paper size", values: { a4: "A4", letter: "Letter" } },
 	preset: {
 		label: "Font",
-		Icon: TypeIcon,
 		values: {
 			"modern-sans": "Modern Sans",
 			"editorial-serif": "Editorial Serif",
@@ -35,18 +27,15 @@ const layoutOptions = {
 	},
 	density: {
 		label: "Density",
-		Icon: AlignLeftIcon,
 		values: { compact: "Compact", balanced: "Balanced", airy: "Airy" },
 	},
 	margin: {
 		label: "Margins",
-		Icon: ScanIcon,
 		values: { narrow: "Narrow", standard: "Standard", wide: "Wide" },
 	},
 } as const satisfies {
 	[Key in keyof ResumeAppearance]: {
 		label: string;
-		Icon: typeof FileIcon;
 		values: Record<ResumeAppearance[Key], string>;
 	};
 };
@@ -116,26 +105,24 @@ export function LayoutControls({ disabled }: { disabled: boolean }) {
 				aria-labelledby="page-layout-title"
 				collisionPadding={12}
 				sideOffset={14}
-				className="subtle-scrollbar max-h-(--radix-popover-content-available-height) w-[min(22rem,calc(100vw-2rem))] gap-3 overflow-y-auto overscroll-contain p-3"
+				className="subtle-scrollbar max-h-(--radix-popover-content-available-height) w-[min(22rem,calc(100vw-2rem))] gap-4 overflow-y-auto overscroll-contain p-4"
 			>
 				<PopoverHeader>
 					<PopoverTitle id="page-layout-title">Page layout</PopoverTitle>
 				</PopoverHeader>
 				{appearance && (
-					<FieldGroup className="gap-3">
+					<FieldGroup className="gap-4">
 						{layoutKeys.map((key) => {
-							const { label, Icon, values } = layoutOptions[key];
+							const { label, values } = layoutOptions[key];
 							return (
 								<FieldSet key={key} className="min-w-0 gap-1">
 									<FieldLegend variant="label" className="mb-1.5">
-										<span className="flex items-center gap-1.5">
-											<Icon className="size-3.5 text-muted-foreground" aria-hidden="true" />
-											{label}
-										</span>
+										{label}
 									</FieldLegend>
 									<ToggleGroup
 										type="single"
-										variant="outline"
+										variant="segment"
+										spacing={1}
 										aria-label={label}
 										value={appearance[key]}
 										onValueChange={(value) => {
@@ -151,14 +138,10 @@ export function LayoutControls({ disabled }: { disabled: boolean }) {
 											<ToggleGroupItem
 												key={value}
 												value={value}
-												className="group relative h-auto min-h-15 min-w-0 flex-col gap-1 px-1 py-1.5 text-center text-xs leading-tight whitespace-normal text-muted-foreground active:bg-accent data-[state=on]:border-foreground data-[state=on]:text-foreground"
+												className="h-auto min-h-16 min-w-0 flex-col gap-1 px-1 py-2 text-center text-xs leading-tight wrap-anywhere whitespace-normal"
 											>
 												<LayoutSample setting={key} value={value} />
 												<span>{text}</span>
-												<CheckIcon
-													aria-hidden="true"
-													className="absolute inset-e-1.5 top-1.5 hidden size-3 group-data-[state=on]:block"
-												/>
 											</ToggleGroupItem>
 										))}
 									</ToggleGroup>

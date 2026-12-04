@@ -1,11 +1,12 @@
 import { InfoIcon, XIcon } from "lucide-react";
-import { useCallback, useEffect } from "react";
-import { useNavigate, useOutletContext, useParams } from "react-router";
+import { useCallback, useEffect, useState } from "react";
+import { useLoaderData, useNavigate, useOutletContext, useParams } from "react-router";
 import { useStore } from "zustand";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { useEditorFocus } from "@/features/editor/editor-controls";
 import { printActiveResume } from "@/features/workspace/workspace-commands";
+import type { loadResume } from "@/features/workspace/workspace-loaders";
 import { resumePath, type WorkspaceContext } from "@/features/workspace/workspace-navigation";
 import { WorkspacePanes } from "@/features/workspace/workspace-panes";
 import { WorkspaceToolbar } from "@/features/workspace/workspace-toolbar";
@@ -14,9 +15,10 @@ import { editorStore } from "@/stores/editor-store";
 import { uiStore } from "@/stores/ui-store";
 
 function SampleBanner({ onError }: { onError: (error: unknown) => void }) {
-	const isSample = useStore(editorStore, (state) => state.metadata?.isSample);
+	// Keep the banner in place when the first autosave marks the resume as edited.
+	const [startedAsSample] = useState(() => editorStore.getState().metadata?.isSample);
 	const dismissed = useStore(uiStore, (state) => state.hasDismissedSampleBanner);
-	if (!isSample || dismissed) return null;
+	if (!startedAsSample || dismissed) return null;
 
 	return (
 		<Alert
@@ -26,7 +28,7 @@ function SampleBanner({ onError }: { onError: (error: unknown) => void }) {
 		>
 			<InfoIcon className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
 			<AlertDescription className="flex-1">
-				You’re viewing a sample resume. Edit it or start a new one.
+				This resume started as a sample. Edit it or start a new one.
 			</AlertDescription>
 			<Button
 				variant="ghost"
@@ -45,6 +47,7 @@ function SampleBanner({ onError }: { onError: (error: unknown) => void }) {
 
 export function Component() {
 	const { id } = useParams();
+	const { resumes } = useLoaderData<typeof loadResume>();
 	const { isInitialLocation, onError, openDialog } = useOutletContext<WorkspaceContext>();
 	const activeId = useStore(editorStore, (state) => state.metadata?.id);
 	const canPrint = activeId === id;
@@ -70,13 +73,14 @@ export function Component() {
 	return (
 		<>
 			<WorkspaceToolbar
+				resumes={resumes}
 				onError={onError}
 				openDialog={openDialog}
 				onOpenResume={openResume}
 				print={print}
 				canPrint={canPrint}
 			/>
-			{canPrint && <SampleBanner onError={onError} />}
+			{canPrint && <SampleBanner key={id} onError={onError} />}
 			<main
 				id="workspace-main"
 				tabIndex={-1}

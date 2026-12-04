@@ -1,4 +1,4 @@
-import { CircleAlertIcon } from "lucide-react";
+import { CircleAlertIcon, PlusIcon } from "lucide-react";
 import { type ReactNode, useEffect, useRef } from "react";
 import { Button } from "@/components/ui/button";
 import {
@@ -30,13 +30,13 @@ export function EmptyWorkspace({ onCreateBlank, onCreateSample }: EmptyWorkspace
 					Have a backup? Import it from the Backup menu.
 				</EmptyDescription>
 			</EmptyHeader>
-			<EmptyContent className="gap-2">
+			<EmptyContent className="flex-row flex-wrap justify-center gap-2">
 				<Button type="button" className="page-state-action" disabled={busy} onClick={onCreateBlank}>
-					New blank
+					<PlusIcon data-icon="inline-start" /> New blank
 				</Button>
 				<Button
 					type="button"
-					variant="outline"
+					variant="ghost"
 					className="page-state-action"
 					disabled={busy}
 					onClick={onCreateSample}
@@ -72,7 +72,7 @@ export function WorkspaceRecovery({
 		>
 			<div className="mx-auto flex w-full max-w-md min-w-0 flex-col items-center gap-4">
 				<span
-					className="grid size-9 place-items-center rounded-full border text-danger"
+					className="grid size-9 place-items-center rounded-full bg-danger/10 text-danger"
 					aria-hidden="true"
 				>
 					<CircleAlertIcon className="size-4" />

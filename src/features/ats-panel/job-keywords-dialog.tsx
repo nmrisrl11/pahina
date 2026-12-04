@@ -26,7 +26,7 @@ function KeywordList({ title, terms, empty }: { title: string; terms: string[]; 
 			{terms.length ? (
 				<ul className="flex flex-wrap gap-1.5" role="list">
 					{terms.map((term) => (
-						<li key={term} className="min-w-0 rounded-md border px-2 py-1 text-xs wrap-anywhere">
+						<li key={term} className="min-w-0 rounded-md bg-muted px-2 py-1 text-xs wrap-anywhere">
 							{term}
 						</li>
 					))}
