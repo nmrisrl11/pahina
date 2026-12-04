@@ -10,7 +10,15 @@ import {
 	SearchIcon,
 	Trash2Icon,
 } from "lucide-react";
-import { useEffect, useLayoutEffect, useMemo, useRef } from "react";
+import {
+	memo,
+	useCallback,
+	useDeferredValue,
+	useEffect,
+	useLayoutEffect,
+	useMemo,
+	useRef,
+} from "react";
 import { Link, useLoaderData, useLocation, useNavigate, useOutletContext } from "react-router";
 import { useStore } from "zustand";
 import { Button } from "@/components/ui/button";
@@ -37,6 +45,7 @@ import {
 	type WorkspaceContext,
 } from "@/features/workspace/workspace-navigation";
 import { EmptyWorkspace } from "@/features/workspace/workspace-states";
+import { displayResumeTitle } from "@/lib/resume-text";
 import { editorStore } from "@/stores/editor-store";
 import { uiStore } from "@/stores/ui-store";
 
@@ -55,8 +64,15 @@ type RowProps = Pick<WorkspaceContext, "openDialog"> & {
 	onDuplicate: (id: string) => void;
 };
 
-function ResumeRow({ resume, busy, fallbackId, openDialog, onDuplicate }: RowProps) {
-	const { id, title, updatedAt, isSample } = resume;
+const ResumeRow = memo(function ResumeRow({
+	resume,
+	busy,
+	fallbackId,
+	openDialog,
+	onDuplicate,
+}: RowProps) {
+	const { id, updatedAt, isSample } = resume;
+	const title = displayResumeTitle(resume.title);
 	const date = new Date(updatedAt);
 	const triggerId = `${resumeRowId(id)}-actions`;
 	return (
@@ -64,7 +80,7 @@ function ResumeRow({ resume, busy, fallbackId, openDialog, onDuplicate }: RowPro
 			<Link
 				id={resumeRowId(id)}
 				to={resumePath(id)}
-				title={title.trim() ? `Open ${title}` : "Open saved resume"}
+				title={`Open ${title}`}
 				aria-disabled={busy}
 				onClick={(event) => {
 					if (busy) event.preventDefault();
@@ -121,7 +137,13 @@ function ResumeRow({ resume, busy, fallbackId, openDialog, onDuplicate }: RowPro
 					<DropdownMenuGroup>
 						<DropdownMenuItem
 							onSelect={() =>
-								openDialog({ type: "rename", resumeId: id, title, triggerId, fallbackId: searchId })
+								openDialog({
+									type: "rename",
+									resumeId: id,
+									title: resume.title,
+									triggerId,
+									fallbackId: searchId,
+								})
 							}
 						>
 							<PencilIcon /> Rename
@@ -145,7 +167,30 @@ function ResumeRow({ resume, busy, fallbackId, openDialog, onDuplicate }: RowPro
 			</DropdownMenu>
 		</li>
 	);
-}
+});
+
+const ResumeRows = memo(function ResumeRows({
+	resumes,
+	...actions
+}: Omit<RowProps, "resume" | "fallbackId"> & {
+	resumes: ResumeSummary[];
+}) {
+	return (
+		<ul className="divide-y border-y" aria-label="Saved resumes">
+			{resumes.map((resume, index) => {
+				const fallback = resumes[index + 1] ?? resumes[index - 1];
+				return (
+					<ResumeRow
+						key={resume.id}
+						resume={resume}
+						fallbackId={fallback ? resumeRowId(fallback.id) : "library-heading"}
+						{...actions}
+					/>
+				);
+			})}
+		</ul>
+	);
+});
 
 export function ResumeLibrary() {
 	const initialResumes = useLoaderData<typeof loadLibrary>();
@@ -153,29 +198,49 @@ export function ResumeLibrary() {
 	const busy = useStore(editorStore, (state) => state.isTransitioning);
 	const query = useStore(uiStore, (state) => state.libraryQuery);
 	const sort = useStore(uiStore, (state) => state.librarySort);
+	const rowLimit = useStore(uiStore, (state) => state.libraryRowLimit);
 	const searchInput = useRef<HTMLInputElement>(null);
-	const search = searchableTitle(query.trim());
+	const search = useDeferredValue(searchableTitle(query.trim()));
 	const sortLabel = sort === "title" ? "Title A–Z" : "Last edited";
 	const ordered = useMemo(
 		() =>
 			sort === "title"
-				? [...resumes].sort((a, b) => titleOrder.compare(a.title, b.title))
+				? [...resumes].sort((a, b) =>
+						titleOrder.compare(displayResumeTitle(a.title), displayResumeTitle(b.title)),
+					)
 				: resumes,
 		[resumes, sort],
 	);
-	const matches = search
-		? ordered.filter(({ title }) => searchableTitle(title).includes(search))
-		: ordered;
+	const matches = useMemo(
+		() =>
+			search
+				? ordered.filter(({ title }) => searchableTitle(displayResumeTitle(title)).includes(search))
+				: ordered,
+		[ordered, search],
+	);
+	const visible = useMemo(
+		() => (matches.length > rowLimit ? matches.slice(0, rowLimit) : matches),
+		[matches, rowLimit],
+	);
+	const nextMatch = matches[rowLimit];
 	const { openDialog, onError, focusLibrary } = useOutletContext<WorkspaceContext>();
 	const { key } = useLocation();
 	const navigate = useNavigate();
 	const focused = useRef(false);
+	const nextRowFocus = useRef<string | undefined>(undefined);
 
 	useLayoutEffect(() => {
 		const { hash, pathname, search } = window.location;
 		// The hash router treats a bare root as the index. Keep its history state for Back.
 		if (hash === "#/") window.history.replaceState(window.history.state, "", pathname + search);
 	}, [key]);
+
+	useLayoutEffect(() => {
+		if (nextRowFocus.current) {
+			document.getElementById(nextRowFocus.current)?.focus();
+			nextRowFocus.current = undefined;
+		}
+	}, [visible]);
 
 	useEffect(() => {
 		if (!focused.current) {
@@ -184,9 +249,18 @@ export function ResumeLibrary() {
 		}
 	}, [focusLibrary]);
 
-	function openCreated(resume: { id: string } | null) {
-		if (resume) void navigate(resumePath(resume.id));
-	}
+	const openCreated = useCallback(
+		(resume: { id: string } | null) => {
+			if (resume) void navigate(resumePath(resume.id));
+		},
+		[navigate],
+	);
+	const duplicate = useCallback(
+		(id: string) => {
+			void editorStore.getState().duplicateResume(id).then(openCreated).catch(onError);
+		},
+		[onError, openCreated],
+	);
 
 	function createBlank() {
 		void editorStore.getState().createResume().then(openCreated).catch(onError);
@@ -321,27 +395,25 @@ export function ResumeLibrary() {
 					</Empty>
 				)}
 				{matches.length > 0 && (
-					<ul className="divide-y border-y" aria-label="Saved resumes">
-						{matches.map((resume, index) => {
-							const fallback = matches[index + 1] ?? matches[index - 1];
-							return (
-								<ResumeRow
-									key={resume.id}
-									resume={resume}
-									busy={busy}
-									fallbackId={fallback ? resumeRowId(fallback.id) : "library-heading"}
-									openDialog={openDialog}
-									onDuplicate={(id) => {
-										void editorStore
-											.getState()
-											.duplicateResume(id)
-											.then(openCreated)
-											.catch(onError);
-									}}
-								/>
-							);
-						})}
-					</ul>
+					<ResumeRows
+						resumes={visible}
+						busy={busy}
+						openDialog={openDialog}
+						onDuplicate={duplicate}
+					/>
+				)}
+				{nextMatch && (
+					<Button
+						type="button"
+						variant="supporting"
+						className="self-center pointer-coarse:min-h-11"
+						onClick={() => {
+							nextRowFocus.current = resumeRowId(nextMatch.id);
+							uiStore.getState().showMoreLibraryRows();
+						}}
+					>
+						Show more resumes
+					</Button>
 				)}
 			</main>
 		</>

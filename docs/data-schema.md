@@ -136,27 +136,13 @@ Section IDs are unique. Core sections stay in Summary, Work Experience, Technica
 
 ## 2. Dexie Database (`src/db/db.ts`)
 
-```ts
-import Dexie, { type Table } from "dexie";
-import type { ResumeDocument } from "@/schemas/resume-schema";
-import type { AppSettingsRecord } from "@/schemas/settings-schema";
+| Table             | Contents                                       | Primary key and indexes                 |
+| ----------------- | ---------------------------------------------- | --------------------------------------- |
+| `resumes`         | Full resume documents                          | `id`, `title`, `updatedAt`, `createdAt` |
+| `resumeSummaries` | IDs, titles, edit timestamps, and sample flags | `id`, `updatedAt`                       |
+| `settings`        | Workspace preferences and initialization state | `id`                                    |
 
-export class PahinaDatabase extends Dexie {
-	resumes!: Table<ResumeDocument, string>;
-	settings!: Table<AppSettingsRecord, string>;
-
-	constructor() {
-		super("PahinaDatabase");
-
-		this.version(1).stores({
-			resumes: "id, title, updatedAt, createdAt",
-			settings: "id",
-		});
-	}
-}
-
-export const db = new PahinaDatabase();
-```
+Database version 2 creates and backfills `resumeSummaries` from version 1 records. The upgrade preserves the original documents and settings. Resume creation, edits, deletes, sample seeding, and imports maintain both tables in the same transaction. JSON backups serialize the original documents.
 
 Settings store the theme, active resume ID, preview zoom, sample banner dismissal, and workspace initialization state. The boolean `isSample` lives on each resume record.
 

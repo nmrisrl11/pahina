@@ -1,3 +1,4 @@
+import Dexie from "dexie";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createBlankResume, createSampleResume } from "@/data/sample-resume";
 import { db } from "@/db/db";
@@ -29,9 +30,14 @@ describe("resume repository", () => {
 		expect(developer.id).not.toBe(draft.id);
 		expect(saved).toMatchObject({ createdAt: 1_000, updatedAt: 3_000 });
 		expect(await resumeRepository.list()).toEqual([saved, designer]);
+		expect(await resumeRepository.listSummaries()).toEqual([
+			{ id: developer.id, title: "Developer", updatedAt: 3_000, isSample: false },
+			{ id: designer.id, title: "Designer", updatedAt: 2_000, isSample: false },
+		]);
 		expect(await resumeRepository.getById(developer.id)).toEqual(saved);
 		await resumeRepository.remove(designer.id);
 		expect(await resumeRepository.getById(designer.id)).toBeUndefined();
+		expect((await resumeRepository.listSummaries()).map(({ id }) => id)).toEqual([developer.id]);
 	});
 
 	it("duplicates sample content under a new ID without sharing nested data", async () => {
@@ -55,6 +61,9 @@ describe("resume repository", () => {
 		expect(await resumeRepository.duplicate(crypto.randomUUID())).toBeUndefined();
 		const edited = await resumeRepository.save({ ...sample, summary: "My resume." });
 		expect(edited.isSample).toBe(false);
+		expect(
+			(await resumeRepository.listSummaries()).find(({ id }) => id === sample.id)?.isSample,
+		).toBe(false);
 	});
 
 	it("merges local and repeated incoming IDs without overwriting any resume", async () => {
@@ -71,6 +80,9 @@ describe("resume repository", () => {
 		expect(new Set([original.id, collision.id, first.id, second.id]).size).toBe(4);
 		expect(await resumeRepository.getById(original.id)).toEqual(original);
 		expect(await resumeRepository.list()).toHaveLength(4);
+		expect((await resumeRepository.listSummaries()).map(({ id }) => id).sort()).toEqual(
+			[original.id, collision.id, first.id, second.id].sort(),
+		);
 	});
 
 	it("leaves existing data intact when an invalid or duplicate replacement fails", async () => {
@@ -83,15 +95,36 @@ describe("resume repository", () => {
 		).rejects.toThrow();
 		await expect(resumeRepository.importMany([incoming, incoming], "replace")).rejects.toThrow();
 		expect(await resumeRepository.list()).toEqual([original]);
+		expect((await resumeRepository.listSummaries()).map(({ id }) => id)).toEqual([original.id]);
 		expect((await settingsRepository.get()).lastActiveResumeId).toBe(original.id);
 
 		expect(await resumeRepository.importMany([incoming], "replace")).toEqual([incoming]);
 		expect(await resumeRepository.list()).toEqual([incoming]);
+		expect((await resumeRepository.listSummaries()).map(({ id }) => id)).toEqual([incoming.id]);
 		expect((await settingsRepository.get()).lastActiveResumeId).toBeNull();
 	});
 });
 
 describe("workspace initialization and settings", () => {
+	it("adds summaries to a version 1 database without changing saved resumes", async () => {
+		await db.delete();
+		const legacy = new Dexie(db.name);
+		legacy.version(1).stores({ resumes: "id, title, updatedAt, createdAt", settings: "id" });
+		const sample = createSampleResume("developer");
+		try {
+			await legacy.table("resumes").add(sample);
+			await legacy.table("settings").add({ ...defaultAppSettings, theme: "dark" });
+		} finally {
+			legacy.close();
+		}
+		await db.open();
+
+		expect(await resumeRepository.listSummaries()).toEqual([
+			{ id: sample.id, title: sample.title, updatedAt: sample.updatedAt, isSample: true },
+		]);
+		expect(await resumeRepository.getById(sample.id)).toEqual(sample);
+		expect((await settingsRepository.get()).theme).toBe("dark");
+	});
 	it("reopens storage after a failed connection attempt", async () => {
 		await settingsRepository.update({ theme: "dark" });
 		db.close();

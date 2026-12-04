@@ -1,4 +1,4 @@
-import { db } from "@/db/db";
+import { db, toResumeSummary, type ResumeSummary } from "@/db/db";
 import { settingsRepository } from "@/db/repositories/settings-repository";
 import {
 	resumeDocumentSchema,
@@ -23,7 +23,7 @@ export class ResumeUnavailableError extends Error {
 	}
 }
 
-export type ResumeSummary = Pick<ResumeDocument, "id" | "title" | "updatedAt" | "isSample">;
+export type { ResumeSummary } from "@/db/db";
 
 export const resumeRepository = {
 	async list(): Promise<ResumeDocument[]> {
@@ -32,13 +32,7 @@ export const resumeRepository = {
 	},
 
 	async listSummaries(): Promise<ResumeSummary[]> {
-		const resumes = await resumeRepository.list();
-		return resumes.map(({ id, title, updatedAt, isSample }) => ({
-			id,
-			title,
-			updatedAt,
-			isSample,
-		}));
+		return (await db.resumeSummaries.orderBy("updatedAt").toArray()).reverse();
 	},
 
 	getById(id: string): Promise<ResumeDocument | undefined> {
@@ -60,13 +54,16 @@ export const resumeRepository = {
 			createdAt: now,
 			updatedAt: now,
 		});
-		await db.resumes.add(resume);
+		await db.transaction("rw", db.resumes, db.resumeSummaries, async () => {
+			await db.resumes.add(resume);
+			await db.resumeSummaries.add(toResumeSummary(resume));
+		});
 		return resume;
 	},
 
 	async save(input: ResumeDocument, expected?: ResumeDocument): Promise<ResumeDocument> {
 		const resume = resumeDocumentSchema.parse(input);
-		return db.transaction("rw", db.resumes, async () => {
+		return db.transaction("rw", db.resumes, db.resumeSummaries, async () => {
 			const stored = await db.resumes.get(resume.id);
 			if (expected) {
 				// A workspace backup can restore different content with the same saved timestamp.
@@ -86,12 +83,13 @@ export const resumeRepository = {
 					? now
 					: Math.max(now, previous + 1);
 			await db.resumes.put(resume);
+			await db.resumeSummaries.put(toResumeSummary(resume));
 			return resume;
 		});
 	},
 
 	async duplicate(id: string, newTitle?: string): Promise<ResumeDocument | undefined> {
-		return db.transaction("rw", db.resumes, async () => {
+		return db.transaction("rw", db.resumes, db.resumeSummaries, async () => {
 			const original = await resumeRepository.getById(id);
 			if (!original) return undefined;
 			const suffix = " (Copy)";
@@ -107,9 +105,10 @@ export const resumeRepository = {
 	},
 
 	async remove(id: string): Promise<void> {
-		await db.transaction("rw", db.resumes, db.settings, async () => {
+		await db.transaction("rw", db.resumes, db.resumeSummaries, db.settings, async () => {
 			const removed = await db.resumes.where("id").equals(id).delete();
 			if (removed === 0) return;
+			await db.resumeSummaries.delete(id);
 
 			const settings = await settingsRepository.get();
 			if (!settings.hasInitializedWorkspace || settings.lastActiveResumeId === id) {
@@ -129,9 +128,11 @@ export const resumeRepository = {
 		const resumes = resumeDocumentSchema.array().parse(inputs);
 
 		if (mode === "replace") {
-			return db.transaction("rw", db.resumes, db.settings, async () => {
+			return db.transaction("rw", db.resumes, db.resumeSummaries, db.settings, async () => {
 				await db.resumes.clear();
+				await db.resumeSummaries.clear();
 				await db.resumes.bulkAdd(resumes);
+				await db.resumeSummaries.bulkAdd(resumes.map(toResumeSummary));
 
 				const settings = await settingsRepository.get();
 				const lastActiveResumeId = resumes.some(({ id }) => id === settings.lastActiveResumeId)
@@ -144,7 +145,7 @@ export const resumeRepository = {
 
 		if (resumes.length === 0) return resumes;
 
-		return db.transaction("rw", db.resumes, async () => {
+		return db.transaction("rw", db.resumes, db.resumeSummaries, async () => {
 			const incomingIds = new Set(resumes.map(({ id }) => id));
 			const existingIds = await db.resumes
 				.where("id")
@@ -165,6 +166,7 @@ export const resumeRepository = {
 			}
 
 			await db.resumes.bulkAdd(resumes);
+			await db.resumeSummaries.bulkAdd(resumes.map(toResumeSummary));
 			return resumes;
 		});
 	},

@@ -66,14 +66,14 @@ export async function loadResume({ params, request }: LoaderFunctionArgs) {
 	if (!id.success) throw data("Resume not found", { status: 404 });
 
 	const editor = editorStore.getState();
-	const resumes = await resumeRepository.listSummaries().catch(() => []);
 	request.signal.throwIfAborted();
+	const summaries = resumeRepository.listSummaries().catch(() => []);
 	// Restarting the current route can recover an in-memory draft even when storage is failing.
 	if (
 		editor.metadata?.id === id.data &&
 		(editor.saveStatus === "saving" || editor.saveStatus === "error")
 	) {
-		return { resumes };
+		return { resumes: await summaries };
 	}
 	try {
 		await editor.openResume(id.data, request.signal);
@@ -81,5 +81,5 @@ export async function loadResume({ params, request }: LoaderFunctionArgs) {
 		if (error instanceof ResumeUnavailableError) throw data("Resume not found", { status: 404 });
 		throw error;
 	}
-	return { resumes };
+	return { resumes: await summaries };
 }

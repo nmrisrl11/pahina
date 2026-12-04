@@ -14,6 +14,7 @@ import {
 	Undo2Icon,
 } from "lucide-react";
 import { memo, useRef } from "react";
+import { useNavigate } from "react-router";
 import { useStore } from "zustand";
 import { Button } from "@/components/ui/button";
 import {
@@ -36,6 +37,7 @@ import { ThemeMenu } from "@/features/settings/theme-menu";
 import { ExportMenu } from "@/features/workspace/export-menu";
 import { BackupMenu } from "@/features/workspace/workspace-controls";
 import type { WorkspaceContext } from "@/features/workspace/workspace-navigation";
+import { displayResumeTitle } from "@/lib/resume-text";
 import { cn } from "@/lib/utils";
 import { editorStore } from "@/stores/editor-store";
 import { uiStore } from "@/stores/ui-store";
@@ -43,6 +45,7 @@ import { uiStore } from "@/stores/ui-store";
 type ToolbarActions = Pick<WorkspaceContext, "onError" | "openDialog"> & {
 	onOpenResume: (id: string) => void;
 };
+const switcherResumeLimit = 60;
 
 function ResumeList({
 	activeId,
@@ -53,20 +56,30 @@ function ResumeList({
 	onOpenResume: (id: string) => void;
 	initialResumes: ResumeSummary[];
 }) {
+	const navigate = useNavigate();
 	const resumes = useLiveQuery(resumeRepository.listSummaries) ?? initialResumes;
 	if (!resumes.length) return null;
+	const recent = resumes.slice(0, switcherResumeLimit);
+	if (activeId && !recent.some(({ id }) => id === activeId)) {
+		const active = resumes.find(({ id }) => id === activeId);
+		if (active) recent.push(active);
+	}
+	const hasMore = resumes.length > recent.length;
 
 	return (
 		<>
-			<DropdownMenuLabel>Local resumes</DropdownMenuLabel>
+			<DropdownMenuLabel>{hasMore ? "Recent resumes" : "Local resumes"}</DropdownMenuLabel>
 			<DropdownMenuRadioGroup value={activeId} onValueChange={onOpenResume}>
-				{resumes.map(({ id, title }) => (
+				{recent.map(({ id, title }) => (
 					<DropdownMenuRadioItem key={id} value={id}>
 						<FileTextIcon />
-						<span className="truncate">{title}</span>
+						<span className="truncate">{displayResumeTitle(title)}</span>
 					</DropdownMenuRadioItem>
 				))}
 			</DropdownMenuRadioGroup>
+			{hasMore && (
+				<DropdownMenuItem onSelect={() => void navigate("/")}>Browse all resumes</DropdownMenuItem>
+			)}
 			<DropdownMenuSeparator />
 		</>
 	);
@@ -80,7 +93,10 @@ function ResumeSwitcher({
 	onOpenResume,
 }: ToolbarActions & { disabled: boolean; resumes: ResumeSummary[] }) {
 	const id = useStore(editorStore, (state) => state.metadata?.id);
-	const title = useStore(editorStore, (state) => state.draft?.title);
+	const title = useStore(
+		editorStore,
+		(state) => state.draft && displayResumeTitle(state.draft.title),
+	);
 	const open = useStore(uiStore, (state) => state.overlay?.type === "resume-switcher");
 	const renaming = useRef(false);
 	const triggerId = "resume-switcher";

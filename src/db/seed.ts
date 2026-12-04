@@ -1,5 +1,5 @@
 import { createSampleResume } from "@/data/sample-resume";
-import { db } from "@/db/db";
+import { db, toResumeSummary } from "@/db/db";
 import { settingsRepository } from "@/db/repositories/settings-repository";
 import { resumeDocumentSchema, type ResumeDocument } from "@/schemas/resume-schema";
 
@@ -12,7 +12,7 @@ export async function seedInitialResume(): Promise<ResumeDocument | undefined> {
 export function createSampleInEmptyWorkspace({ firstRunOnly = false } = {}): Promise<
 	ResumeDocument | undefined
 > {
-	return db.transaction("rw", db.resumes, db.settings, async () => {
+	return db.transaction("rw", db.resumes, db.resumeSummaries, db.settings, async () => {
 		const settings = await settingsRepository.get();
 		if (firstRunOnly && settings.hasInitializedWorkspace) return undefined;
 
@@ -25,6 +25,7 @@ export function createSampleInEmptyWorkspace({ firstRunOnly = false } = {}): Pro
 
 		const sample = resumeDocumentSchema.parse(createSampleResume());
 		await db.resumes.add(sample);
+		await db.resumeSummaries.add(toResumeSummary(sample));
 		await settingsRepository.update({
 			hasInitializedWorkspace: true,
 			lastActiveResumeId: sample.id,

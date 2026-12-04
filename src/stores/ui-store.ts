@@ -5,6 +5,7 @@ import { defaultAppSettings, type AppSettingsRecord } from "@/schemas/settings-s
 
 type PreviewZoom = AppSettingsRecord["previewZoom"];
 export type WorkspaceTheme = AppSettingsRecord["theme"];
+const libraryPageSize = 60;
 
 function initialTheme(): WorkspaceTheme {
 	const theme =
@@ -39,6 +40,7 @@ export type ResumeTitleEdit = { resumeId: string; triggerId: string };
 interface UiState {
 	libraryQuery: string;
 	librarySort: "edited" | "title";
+	libraryRowLimit: number;
 	mode: "edit" | "preview";
 	previewZoom: PreviewZoom;
 	theme: WorkspaceTheme;
@@ -49,6 +51,7 @@ interface UiState {
 	resumeTitleEdit: ResumeTitleEdit | null;
 	setLibraryQuery(query: string): void;
 	setLibrarySort(sort: UiState["librarySort"]): void;
+	showMoreLibraryRows(): void;
 	setMode(mode: UiState["mode"]): void;
 	setOverlay(overlay: WorkspaceOverlay | null): void;
 	setPageEstimate(estimate: AtsPageEstimate | null): void;
@@ -68,6 +71,7 @@ export function createUiStore() {
 	return createStore<UiState>()((set) => ({
 		libraryQuery: "",
 		librarySort: "edited",
+		libraryRowLimit: libraryPageSize,
 		mode: "edit",
 		previewZoom: defaultAppSettings.previewZoom,
 		theme: initialTheme(),
@@ -78,6 +82,8 @@ export function createUiStore() {
 		resumeTitleEdit: null,
 		setLibraryQuery: (libraryQuery) => set({ libraryQuery }),
 		setLibrarySort: (librarySort) => set({ librarySort }),
+		showMoreLibraryRows: () =>
+			set(({ libraryRowLimit }) => ({ libraryRowLimit: libraryRowLimit + libraryPageSize })),
 		setMode: (mode) => set({ mode }),
 		setOverlay: (overlay) => set({ overlay }),
 		requestEditorFocus: (editorFocus) => set({ editorFocus, mode: "edit", overlay: null }),

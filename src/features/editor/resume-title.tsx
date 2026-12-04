@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Field, FieldDescription, FieldError, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { useEditorFocus } from "@/features/editor/editor-controls";
+import { displayResumeTitle } from "@/lib/resume-text";
 import { resumeTitleLimit, resumeTitleSchema } from "@/schemas/resume-schema";
 import { editorStore } from "@/stores/editor-store";
 import { uiStore, type ResumeTitleEdit } from "@/stores/ui-store";
@@ -115,6 +116,7 @@ function ResumeTitleForm({
 export function ResumeTitle({ resumeId, busy }: { resumeId?: string; busy: boolean }) {
 	const focus = useEditorFocus();
 	const title = useStore(editorStore, ({ draft }) => draft?.title ?? "");
+	const displayTitle = displayResumeTitle(title);
 	const request = useStore(uiStore, ({ resumeTitleEdit }) =>
 		resumeId === resumeTitleEdit?.resumeId ? resumeTitleEdit : null,
 	);
@@ -130,14 +132,14 @@ export function ResumeTitle({ resumeId, busy }: { resumeId?: string; busy: boole
 				id="resume-heading"
 				tabIndex={-1}
 				dir="auto"
-				title={title}
+				title={displayTitle}
 				className={
 					request
 						? "sr-only"
 						: "line-clamp-2 min-w-0 font-display text-2xl leading-tight wrap-anywhere sm:text-3xl xl:text-4xl"
 				}
 			>
-				{title}
+				{displayTitle}
 			</h2>
 			{request ? (
 				<div className="min-w-0 flex-1">

@@ -1,5 +1,9 @@
 export const summaryWordLimit = 75;
 
+export function displayResumeTitle(title: string) {
+	return title.trim() ? title : "Untitled resume";
+}
+
 const wordSegmenter =
 	typeof Intl.Segmenter === "function"
 		? new Intl.Segmenter("en", { granularity: "word" })
