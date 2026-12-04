@@ -82,6 +82,8 @@ Pahina should feel:
 
 ### Brand & Icon Asset Inventory (`public/`)
 
+The social card and both README banners share the Pahina wordmark, the line “Local-first · ATS checks · PDF & Word,” and a generic single-column resume mockup on a grid.
+
 | Path                                 | Size / Format                 | Usage                                         |
 | :----------------------------------- | :---------------------------- | :-------------------------------------------- |
 | `public/favicon.svg`                 | `64×64` SVG                   | Browser favicon and dark rounded-square badge |
