@@ -10,6 +10,7 @@
 
 - On the first visit to `/`, Pahina opens a labeled, editable sample in the editor. On later visits to `/`, the **Library** lists titles, last edit dates, and the sample label, with the most recently edited resume first.
 - **Search resumes** filters by title. Switch between **Last edited** and **Title A–Z**. The Library keeps the current search and sort when you open a resume and return in the same tab.
+- If a search returns no matches, **Clear search** restores the list and returns focus to the search field.
 - Use **New blank** or a row’s **Rename**, **Duplicate & tailor**, and **Delete** actions. **Backup** imports JSON and exports the library. Imports made here stay in the library so the user can pick a resume.
 - Open a resume at `/#/resume/<id>`. The editor’s **Library** link returns to `/` after pending edits save. If saving fails, the editor offers recovery actions.
 
@@ -22,7 +23,7 @@
   - `Layout` popover with paper silhouettes for `A4` and `Letter`, type samples, line spacing, and margin guides
   - `Backup` menu (`Export JSON`, `Export All`, `Import JSON`)
   - Theme toggle (`Light` / `Dark` / `System` for app UI only)
-  - `Export` menu for direct PDF downloads, browser printing, editable Word documents, and UTF-8 plain text
+  - `Export` menu for direct PDF downloads, browser printing, editable Word documents, and UTF-8 plain text. Longer downloads show format-specific progress. **Download started** appears when the browser takes over.
 
 ### Split-Pane Workspace
 
@@ -38,7 +39,7 @@
     6. **Optional Sections** (`+ Add Section` -> `Projects`, `Certifications`, `Languages`, or `Custom Section` — all reorderable and toggleable in `sectionOrder`)
 - **Right Pane — Live Paper Preview (`52–56%` desktop):**
   - Subtle neutral desk surface (`--surface-subtle`) displaying the real-proportion A4/Letter `ResumeSheet` on white paper.
-  - Screen-only page-break guides. Both PDF paths use the guide’s page starts where breaks fall between document blocks.
+  - Numbered, screen-only page-break guides. Both PDF paths use the same page starts where breaks fall between document blocks.
   - Zoom controls (`Fit`, `75%`, `100%`) and live estimated page count (`1 page`, `2 pages`).
 - **Mobile / Narrow Viewports (`< 1024px`):**
   - Segmented `Edit` | `Preview` switcher in the top bar so editing remains comfortable on smaller screens.
@@ -84,6 +85,7 @@ A pure, deterministic checklist (zero AI/API calls) that runs live against the v
 - No AI bullet rewriter / LLM integration
 - No multi-column / infographic / photo-heavy templates (intentional: ATS safety first)
 - Offline installation and peer-to-peer device sync are in the [post-MVP roadmap](roadmap.md#phase-2--offline-pwa--p2p-device-sync).
+- Library batch deletion, core section reordering, and a paginated paper preview are in the [post-MVP roadmap](roadmap.md#phase-4--quality-of-life--job-hunting-tools).
 
 ---
 

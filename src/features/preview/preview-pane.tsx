@@ -171,7 +171,7 @@ const PreviewDocument = memo(function PreviewDocument({
 			</header>
 			<div
 				id="resume-preview-scroll"
-				className="resume-preview-scroll subtle-scrollbar min-h-0 min-w-0 flex-1 overflow-auto overscroll-contain px-4 py-7 sm:px-7 sm:py-9"
+				className="resume-preview-scroll subtle-scrollbar min-h-0 min-w-0 flex-1 overflow-auto overscroll-contain py-7 ps-4 pe-7 sm:py-9 sm:ps-7 sm:pe-16"
 				data-resume-print-flow="true"
 				role="region"
 				aria-label="Scrollable resume preview"
@@ -183,21 +183,28 @@ const PreviewDocument = memo(function PreviewDocument({
 						style={{ width: paper.width * scale, height: height * scale }}
 						data-resume-print-flow="true"
 					>
-						<div
-							className="resume-preview-canvas"
-							style={{ transform: `scale(${scale})` }}
-							data-resume-print-flow="true"
-						>
-							<ResumeSheet ref={sheetRef} resume={resume} />
+						<div className="absolute inset-0 overflow-clip" data-resume-print-flow="true">
+							<div
+								className="resume-preview-canvas"
+								style={{ transform: `scale(${scale})` }}
+								data-resume-print-flow="true"
+							>
+								<ResumeSheet ref={sheetRef} resume={resume} />
+							</div>
 						</div>
-						{pagination?.breaks.map(({ offset }) => (
+						{pagination?.breaks.map(({ offset }, index) => (
 							<div
 								key={offset}
 								className="resume-page-guide"
 								style={{ top: offset * scale }}
 								aria-hidden="true"
 								data-print-hide="true"
-							/>
+							>
+								<span className="resume-page-guide-label rounded-sm border bg-surface px-1 font-mono text-xs text-muted-foreground">
+									<span className="hidden sm:inline">Page </span>
+									{index + 2}
+								</span>
+							</div>
 						))}
 					</div>
 				</div>

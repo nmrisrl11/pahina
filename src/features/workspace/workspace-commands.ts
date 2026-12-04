@@ -44,13 +44,15 @@ async function readPageBreaks(editor: ReturnType<typeof editorStore.getState>) {
 	}
 }
 
-export async function downloadActiveResume(format: ResumeDownloadFormat) {
+export async function downloadActiveResume(format: ResumeDownloadFormat, onCreating: () => void) {
 	const editor = editorStore.getState();
 	const resume = editor.getActiveResume();
-	if (!resume || editor.isTransitioning) return;
+	if (!resume || editor.isTransitioning) return false;
 	const exporter = await loadAppFeature(loadExporter[format]);
 	const pageBreaks = format === "pdf" ? await readPageBreaks(editor) : undefined;
+	onCreating();
 	await exporter.export(resume, { filename: resumeExportFilename(resume, format), pageBreaks });
+	return true;
 }
 
 export async function printActiveResume() {

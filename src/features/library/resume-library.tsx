@@ -32,7 +32,13 @@ import {
 	DropdownMenuSeparator,
 	DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { Empty, EmptyContent, EmptyHeader, EmptyTitle } from "@/components/ui/empty";
+import {
+	Empty,
+	EmptyContent,
+	EmptyDescription,
+	EmptyHeader,
+	EmptyMedia,
+} from "@/components/ui/empty";
 import { Field, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { resumeRepository, type ResumeSummary } from "@/db/repositories/resume-repository";
@@ -200,7 +206,9 @@ export function ResumeLibrary() {
 	const sort = useStore(uiStore, (state) => state.librarySort);
 	const rowLimit = useStore(uiStore, (state) => state.libraryRowLimit);
 	const searchInput = useRef<HTMLInputElement>(null);
-	const search = useDeferredValue(searchableTitle(query.trim()));
+	const currentSearch = searchableTitle(query.trim());
+	const search = useDeferredValue(currentSearch);
+	const searchSettled = currentSearch === search;
 	const sortLabel = sort === "title" ? "Title A–Z" : "Last edited";
 	const ordered = useMemo(
 		() =>
@@ -369,20 +377,26 @@ export function ResumeLibrary() {
 					</div>
 				)}
 				<p role="status" className="sr-only">
-					{search &&
+					{searchSettled &&
+						search &&
+						resumes.length > 0 &&
 						(matches.length === 1
 							? "1 matching resume"
 							: `${matches.length.toLocaleString()} matching resumes`)}
 				</p>
-				{resumes.length > 0 && matches.length === 0 && (
-					<Empty className="bg-muted">
+				{resumes.length > 0 && matches.length === 0 && searchSettled && (
+					<Empty className="flex-none border bg-surface py-10 sm:py-14">
+						<EmptyMedia variant="icon" aria-hidden="true">
+							<SearchIcon />
+						</EmptyMedia>
 						<EmptyHeader>
-							<EmptyTitle>No matching resumes</EmptyTitle>
+							<h2 className="text-sm font-medium">No matching resumes</h2>
+							<EmptyDescription>Try a different title.</EmptyDescription>
 						</EmptyHeader>
 						<EmptyContent>
 							<Button
 								type="button"
-								variant="ghost"
+								variant="supporting"
 								className="page-state-action"
 								onClick={() => {
 									uiStore.getState().setLibraryQuery("");

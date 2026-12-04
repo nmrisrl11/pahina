@@ -1,5 +1,13 @@
 import { expect, test } from "@playwright/test";
 
+function holdRequest() {
+	let release!: () => void;
+	const ready = new Promise<void>((resolve) => {
+		release = resolve;
+	});
+	return { ready, release };
+}
+
 test("reloads the editor when a lazy chunk is missing", async ({ page }) => {
 	const chunk = "**/assets/workspace-editor-*.js";
 	await page.route(chunk, (route) => route.fulfill({ status: 404, body: "Asset unavailable" }));
@@ -25,6 +33,73 @@ test("offers a reload after an export chunk fails and preserves the edited draft
 	await page.unroute(chunk);
 	await page.getByRole("button", { name: "Reload Pahina" }).click();
 	await expect(name).toHaveValue("Draft preserved across reload");
+});
+
+test("shows export progress for a slow PDF and reports the browser handoff", async ({ page }) => {
+	await page.setViewportSize({ width: 390, height: 844 });
+	await page.emulateMedia({ reducedMotion: "reduce" });
+
+	const exporter = holdRequest();
+	const worker = holdRequest();
+	const pdfRequests: string[] = [];
+	page.on("request", (request) => {
+		const path = new URL(request.url()).pathname;
+		if (/\/assets\/(?:pdf-exporter-|pdf\.worker-|forme_bg-)/u.test(path)) pdfRequests.push(path);
+	});
+	await page.route("**/assets/pdf-exporter-*.js", async (route) => {
+		await exporter.ready;
+		await route.continue();
+	});
+	await page.route("**/assets/pdf.worker-*.js", async (route) => {
+		await worker.ready;
+		await route.continue();
+	});
+
+	try {
+		await page.goto("/");
+		await page.getByRole("link", { name: "Library", exact: true }).click();
+		await page.getByRole("button", { name: "New blank" }).click();
+		await expect(page.getByRole("heading", { name: "Untitled resume" })).toBeVisible();
+		expect(pdfRequests).toEqual([]);
+
+		const name = page.getByRole("textbox", { name: "Full name" });
+		await name.fill("Mara Reyes");
+		const exportButton = page.getByRole("button", { name: "Export", exact: true });
+		const buttonPosition = await exportButton.boundingBox();
+		const status = page
+			.locator("header")
+			.getByRole("status")
+			.filter({ hasText: /PDF|Download started/u });
+		const download = page.waitForEvent("download", { timeout: 15_000 });
+		void download.catch(() => undefined);
+		await exportButton.click();
+		await page.getByRole("menuitem", { name: "Download PDF", exact: true }).click();
+		await expect(status).toHaveText("Preparing PDF…");
+		await expect(exportButton).toHaveAttribute("aria-busy", "true");
+		expect(await exportButton.boundingBox()).toEqual(buttonPosition);
+		await expect(name).toBeEnabled();
+
+		exporter.release();
+		await expect(status).toHaveText("Creating PDF…");
+		const track = status.locator(".export-progress-track");
+		await expect(track).toBeVisible();
+		expect(
+			await track.evaluate((element) => getComputedStyle(element, "::before").animationName),
+		).toBe("none");
+		await exportButton.click();
+		await expect(page.getByRole("menuitem", { name: "Download PDF", exact: true })).toBeDisabled();
+		await expect(page.getByRole("menuitem", { name: "Print / save as PDF" })).toBeEnabled();
+		await page.keyboard.press("Escape");
+
+		worker.release();
+		expect((await download).suggestedFilename()).toBe("Mara Reyes - Resume.pdf");
+		await expect(status).toHaveText("Download started");
+		await expect(exportButton).toHaveAttribute("aria-busy", "false");
+		await expect(status).toHaveCount(0);
+	} finally {
+		exporter.release();
+		worker.release();
+	}
 });
 
 test("guards an unsaved edit and flushes it on pagehide", async ({ page }) => {
@@ -293,11 +368,53 @@ test("searches and sorts resumes without losing the Library view on return", asy
 	await expect(rows).toHaveCount(1);
 
 	await search.fill("no matches here");
-	await expect(page.getByText("No matching resumes")).toBeVisible();
-	await page.getByRole("button", { name: "Clear search" }).click();
+	await expect(page.getByRole("heading", { name: "No matching resumes" })).toBeVisible();
+	await expect(page.getByText("Try a different title.")).toBeVisible();
+	await expect(page.getByRole("status").filter({ hasText: "0 matching resumes" })).toHaveCount(1);
+	await page.getByRole("button", { name: "Clear search" }).press("Enter");
 	await expect(search).toBeFocused();
 	await expect(rows).toHaveCount(2);
 });
+
+for (const width of [320, 820, 1440]) {
+	test(`keeps page guides and the Library empty state within the viewport at ${width}px`, async ({
+		page,
+	}) => {
+		await page.setViewportSize({ width, height: 900 });
+		await page.goto("/");
+		await page.getByRole("button", { name: "Summary", exact: true }).click();
+		await page
+			.getByRole("textbox", { name: "Professional summary" })
+			.fill("I build reliable applications that people can use with confidence. ".repeat(90));
+		const previewTab = page.getByRole("tab", { name: "Preview" });
+		if (width < 1024) await previewTab.click();
+
+		const preview = page.getByRole("region", { name: "Scrollable resume preview" });
+		const label = preview.locator(".resume-page-guide-label").first();
+		await expect(label).toHaveText("Page 2");
+		await expect(label).toBeVisible();
+		const frame = preview.locator(".resume-preview-frame");
+		const bounds = await frame.boundingBox();
+		const marker = await label.boundingBox();
+		expect(marker!.x).toBeGreaterThanOrEqual(bounds!.x + bounds!.width);
+		expect(await preview.evaluate((element) => element.scrollWidth)).toBe(
+			await preview.evaluate((element) => element.clientWidth),
+		);
+
+		await page.getByRole("radio", { name: "75%", exact: true }).click();
+		await label.scrollIntoViewIfNeeded();
+		await expect(label).toBeInViewport({ ratio: 1 });
+		await page.emulateMedia({ media: "print" });
+		await expect(label).toBeHidden();
+		await expect(page.locator("[data-resume-sheet]")).toBeVisible();
+		await page.emulateMedia({ media: "screen" });
+		await page.getByRole("link", { name: "Library", exact: true }).click();
+		await page.getByRole("searchbox", { name: "Search resumes" }).fill("zz😀".repeat(300));
+		await expect(page.getByRole("heading", { name: "No matching resumes" })).toBeInViewport();
+		await expect(page.getByRole("button", { name: "Clear search" })).toBeInViewport();
+		expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+	});
+}
 
 for (const width of [390, 1280]) {
 	test(`compares job keywords and restores focus at ${width}px`, async ({ page }) => {

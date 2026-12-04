@@ -85,6 +85,40 @@
 	min-width: 2.25rem;
 }
 
+.export-progress-track {
+	display: block;
+	height: 0.1875rem;
+	overflow: hidden;
+	border-radius: 999px;
+	background: var(--border);
+}
+
+.export-progress-track::before {
+	display: block;
+	width: 40%;
+	height: 100%;
+	border-radius: inherit;
+	background: var(--muted-foreground);
+	transform: translateX(75%);
+	content: "";
+}
+
+@media (prefers-reduced-motion: no-preference) {
+	.export-progress-track::before {
+		animation: export-progress 1.3s var(--ease-out) 3;
+	}
+}
+
+@keyframes export-progress {
+	from {
+		transform: translateX(-100%);
+	}
+
+	to {
+		transform: translateX(250%);
+	}
+}
+
 @media (width < 360px) {
 	.workspace-toolbar-actions button:has(> .sr-only),
 	.workspace-toolbar-actions [data-size="icon"] {
@@ -131,7 +165,6 @@
 .resume-preview-frame {
 	position: relative;
 	margin-inline: auto;
-	overflow: clip;
 	background: var(--sheet-bg);
 	box-shadow: 0 8px 32px rgb(0 0 0 / 0.08);
 }
@@ -153,9 +186,17 @@
 
 .resume-page-guide::before,
 .resume-page-guide::after {
-	width: min(0.875rem, 5%);
-	border-top: 1px dashed var(--sheet-ink-muted);
+	width: min(1.25rem, 5%);
+	border-top: 2px dashed var(--sheet-ink-muted);
 	content: "";
+}
+
+.resume-page-guide-label {
+	position: absolute;
+	inset-inline-start: 100%;
+	margin-inline-start: 0.25rem;
+	transform: translateY(-50%);
+	white-space: nowrap;
 }
 
 .workspace-shell :is(button, [role="tab"]),
