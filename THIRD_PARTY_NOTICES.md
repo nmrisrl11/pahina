@@ -2,13 +2,13 @@
 
 ## Agent skills and UI code
 
-| Material                                                                  | Source and license                                                                                                                      |
-| ------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
-| UI primitives and shadcn skill                                            | [shadcn/ui, MIT](https://github.com/shadcn-ui/ui/blob/main/LICENSE.md)                                                                  |
-| break-ui, emil-design-eng, gestures, mobile-native, and remove-animations | [Emil Kowalski’s skills, MIT](https://github.com/emilkowalski/skills/blob/f2a50de0df80919bea4a498af1c7d2b38bce5ebf/LICENSE)             |
-| frontend-a11y                                                             | [ECC, MIT](https://github.com/affaan-m/ECC/blob/4adeee6732a12d1540f49a4d50a38ce8c97f9a53/LICENSE)                                       |
-| vercel-react-best-practices and web-design-guidelines                     | [Vercel Agent Skills, MIT](https://github.com/vercel-labs/agent-skills/blob/5a37a6329fbad3666c3207392a6a7c0110e92efb/README.md#license) |
-| frontend-design                                                           | [Anthropic, Apache 2.0](.agents/skills/frontend-design/LICENSE.txt)                                                                     |
+| Material                                                                                    | Source and license                                                                                                                      |
+| ------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
+| UI primitives and shadcn skill                                                              | [shadcn/ui, MIT](https://github.com/shadcn-ui/ui/blob/main/LICENSE.md)                                                                  |
+| break-ui, emil-design-eng, fix-layout-shift, gestures, mobile-native, and remove-animations | [Emil Kowalski’s skills, MIT](https://github.com/emilkowalski/skills/blob/f2a50de0df80919bea4a498af1c7d2b38bce5ebf/LICENSE)             |
+| frontend-a11y                                                                               | [ECC, MIT](https://github.com/affaan-m/ECC/blob/4adeee6732a12d1540f49a4d50a38ce8c97f9a53/LICENSE)                                       |
+| vercel-react-best-practices and web-design-guidelines                                       | [Vercel Agent Skills, MIT](https://github.com/vercel-labs/agent-skills/blob/5a37a6329fbad3666c3207392a6a7c0110e92efb/README.md#license) |
+| frontend-design                                                                             | [Anthropic, Apache 2.0](.agents/skills/frontend-design/LICENSE.txt)                                                                     |
 
 The [skills lockfile](skills-lock.json) records the exact sources and revisions. Dependencies and fonts are distributed with their own license files.
 
