@@ -141,6 +141,6 @@ The [Phase 6 release checklist](docs/implementation-plan.md#phase-6--performance
 ## Ownership and license
 
 Pahina is created and maintained by [Nomer Israel (`nmrisrl11`)](https://github.com/nmrisrl11).
-The workspace footer links to the [source repository](https://github.com/nmrisrl11/pahina) and the developer profile.
+The GitHub icon in the workspace footer opens the [source repository](https://github.com/nmrisrl11/pahina).
 
 Pahina’s original source code and documentation are available under the [MIT License](LICENSE). Third-party code, fonts, and vendored skills are governed by their respective upstream terms. See [Third-party notices](THIRD_PARTY_NOTICES.md).

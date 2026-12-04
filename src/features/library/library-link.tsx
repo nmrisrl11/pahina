@@ -7,5 +7,5 @@ export function LibraryLink({
 	...props
 }: Omit<ComponentProps<"a">, "href" | "onClick"> & { replace?: boolean }) {
 	const navigate = useLinkClickHandler("/", { replace, target });
-	return <a {...props} href="/" target={target} onClick={navigate} />;
+	return <a title="Return to Library" {...props} href="/" target={target} onClick={navigate} />;
 }

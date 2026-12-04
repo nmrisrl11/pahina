@@ -64,6 +64,7 @@ function ResumeRow({ resume, busy, fallbackId, openDialog, onDuplicate }: RowPro
 			<Link
 				id={resumeRowId(id)}
 				to={resumePath(id)}
+				title={title.trim() ? `Open ${title}` : "Open saved resume"}
 				aria-disabled={busy}
 				onClick={(event) => {
 					if (busy) event.preventDefault();

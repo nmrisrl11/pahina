@@ -9,9 +9,10 @@ import {
 	type BlockerFunction,
 } from "react-router";
 import { useStore } from "zustand";
+import { GitHubIcon } from "@/components/github-icon";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
-import { TooltipProvider } from "@/components/ui/tooltip";
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { ResumeSaveConflictError } from "@/db/repositories/resume-repository";
 import { exportActiveResume } from "@/features/workspace/workspace-backup";
 import {
@@ -173,6 +174,7 @@ export default function Workspace() {
 			>
 				<a
 					href="#workspace-main"
+					title="Skip to workspace"
 					onClick={(event) => {
 						event.preventDefault();
 						document.getElementById("workspace-main")?.focus();
@@ -184,32 +186,29 @@ export default function Workspace() {
 				</a>
 				<Outlet context={context} />
 				<footer
-					className="workspace-footer flex flex-col flex-wrap items-start gap-x-6 gap-y-1 border-t bg-surface px-4 py-2.5 text-xs text-muted-foreground sm:flex-row sm:items-center sm:justify-between sm:px-6"
+					className="workspace-footer grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2 border-t bg-surface px-3 py-2.5 text-xs text-muted-foreground sm:px-6"
 					data-print-hide="true"
 				>
 					<p className="min-w-0 wrap-anywhere">Local-first · Your resumes stay in this browser.</p>
-					<div className="flex max-w-full min-w-0 flex-wrap items-center gap-x-2 sm:ms-auto">
-						<a
-							href="https://github.com/nmrisrl11/pahina"
-							target="_blank"
-							rel="noreferrer"
-							aria-label="GitHub repository for Pahina"
-							className="inline-flex items-center underline-offset-4 hover:underline focus-visible:underline pointer-coarse:min-h-6"
-						>
-							GitHub
-						</a>
-						<span className="inline-flex min-w-0 items-center gap-2">
-							<span aria-hidden="true">·</span>
+					<Tooltip>
+						<TooltipTrigger asChild>
 							<a
-								href="https://github.com/nmrisrl11"
+								href="https://github.com/nmrisrl11/pahina"
 								target="_blank"
 								rel="noreferrer"
-								className="inline-flex items-center wrap-anywhere underline-offset-4 hover:underline focus-visible:underline pointer-coarse:min-h-6"
+								aria-label="Pahina repository on GitHub"
+								title="Pahina repository on GitHub"
+								className="inline-flex items-center rounded-sm transition-colors duration-150 ease-out hover:text-foreground focus-visible:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring motion-reduce:transition-none"
 							>
-								@nmrisrl11
+								<span title="" className="grid size-6 place-items-center">
+									<GitHubIcon />
+								</span>
 							</a>
-						</span>
-					</div>
+						</TooltipTrigger>
+						<TooltipContent side="top" sideOffset={6}>
+							Star Pahina on GitHub
+						</TooltipContent>
+					</Tooltip>
 				</footer>
 			</div>
 			<div
