@@ -52,6 +52,7 @@ A pure, deterministic checklist (zero AI/API calls) that runs live against the v
 | Check                                      | Severity      | Trigger Condition                                                                                       |
 | :----------------------------------------- | :------------ | :------------------------------------------------------------------------------------------------------ |
 | **Missing core contact info**              | Warning       | `fullName`, `email`, or `location` is empty                                                             |
+| **Invalid contact email**                  | Warning       | The Email field contains a value that cannot be used as an email link                                   |
 | **Invalid link URLs**                      | Warning       | Any visible link lacks a valid `https://` / `mailto:` protocol                                          |
 | **Summary length**                         | Info          | Summary is over ~75 words (risks turning into a wall of text)                                           |
 | **Dense bullet warning**                   | Info          | Any visible bullet exceeds ~240 characters (~3+ lines)                                                  |

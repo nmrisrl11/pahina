@@ -14,6 +14,7 @@ import {
 
 type AtsCheck =
 	| "missing-contact"
+	| "invalid-email"
 	| "invalid-link"
 	| "summary-length"
 	| "dense-bullet"
@@ -87,6 +88,14 @@ export function checkAts(resume: AtsContent, pages?: AtsPageEstimate): AtsFindin
 			check: "missing-contact",
 			severity: "warning",
 			message: `Add your ${missing.join(", ")}.`,
+		});
+	}
+	const address = email.trim();
+	if (address && !getResumeLinkHref(`mailto:${address}`)) {
+		findings.push({
+			check: "invalid-email",
+			severity: "warning",
+			message: "Enter a valid email address.",
 		});
 	}
 

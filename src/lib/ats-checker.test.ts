@@ -4,6 +4,16 @@ import { checkAts } from "@/lib/ats-checker";
 import { getResumeLinkHref } from "@/lib/resume-link";
 
 describe("ATS check", () => {
+	it("warns about a malformed stored email even when contact fields are filled", () => {
+		const resume = createSampleResume("developer");
+		resume.basics.email = "someone@";
+		expect(checkAts(resume)).toContainEqual({
+			check: "invalid-email",
+			severity: "warning",
+			message: "Enter a valid email address.",
+		});
+	});
+
 	it("flags whitespace-only contact information and excludes hidden or valid links", () => {
 		const resume = createBlankResume();
 		resume.basics.fullName = "  ";

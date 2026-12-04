@@ -17,6 +17,9 @@ export function findingEditorTarget(
 	draft: ResumeContent,
 	resumeId: string,
 ): EditorFocusTarget | undefined {
+	if (finding.check === "invalid-email") {
+		return { resumeId, panelId: contactPanelId, fieldId: contactFieldId("email") };
+	}
 	if (finding.check === "missing-contact") {
 		const key = (["fullName", "email", "location"] as const).find(
 			(field) => !draft.basics[field].trim(),
