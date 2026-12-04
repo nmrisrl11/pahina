@@ -3,6 +3,7 @@ import { ResumeLibrary } from "@/features/library/resume-library";
 import Workspace from "@/features/workspace/workspace";
 import { loadLibrary, loadResume, loadWorkspace } from "@/features/workspace/workspace-loaders";
 import { RouteNotFound, WorkspaceRouteError } from "@/features/workspace/workspace-route-errors";
+import { loadAppFeature } from "@/lib/load-app-feature";
 
 export const workspaceRoutes: RouteObject[] = [
 	{
@@ -17,7 +18,7 @@ export const workspaceRoutes: RouteObject[] = [
 			{
 				path: "resume/:id",
 				loader: loadResume,
-				lazy: () => import("@/features/workspace/workspace-editor"),
+				lazy: () => loadAppFeature(() => import("@/features/workspace/workspace-editor")),
 			},
 			{ path: "*", Component: RouteNotFound },
 		],

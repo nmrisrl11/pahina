@@ -1,5 +1,57 @@
 import { expect, test } from "@playwright/test";
 
+test("reloads the editor when a lazy chunk is missing", async ({ page }) => {
+	const chunk = "**/assets/workspace-editor-*.js";
+	await page.route(chunk, (route) => route.fulfill({ status: 404, body: "Asset unavailable" }));
+	await page.goto("/");
+	await expect(
+		page.getByRole("heading", { name: "This part of Pahina couldn’t load" }),
+	).toBeVisible();
+	await page.unroute(chunk);
+	await page.getByRole("button", { name: "Reload Pahina" }).click();
+	await expect(page.getByRole("heading", { name: "Sample resume", exact: true })).toBeVisible();
+});
+
+test("offers a reload after an export chunk fails and preserves the edited draft", async ({
+	page,
+}) => {
+	const chunk = "**/assets/word-exporter-*.js";
+	await page.route(chunk, (route) => route.fulfill({ status: 404, body: "Asset unavailable" }));
+	await page.goto("/");
+	const name = page.getByRole("textbox", { name: "Full name" });
+	await name.fill("Draft preserved across reload");
+	await page.getByRole("button", { name: "Export", exact: true }).click();
+	await page.getByRole("menuitem", { name: "Word (.docx)", exact: true }).click();
+	await page.unroute(chunk);
+	await page.getByRole("button", { name: "Reload Pahina" }).click();
+	await expect(name).toHaveValue("Draft preserved across reload");
+});
+
+test("guards an unsaved edit and flushes it on pagehide", async ({ page }) => {
+	await page.goto("/");
+	const name = page.getByRole("textbox", { name: "Full name" });
+	const guarded = await name.evaluate((input: HTMLInputElement) => {
+		Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!.call(
+			input,
+			"Pagehide draft",
+		);
+		input.dispatchEvent(new InputEvent("input", { bubbles: true }));
+		const event = new Event("beforeunload", { cancelable: true });
+		window.dispatchEvent(event);
+		window.dispatchEvent(new PageTransitionEvent("pagehide"));
+		return event.defaultPrevented;
+	});
+	expect(guarded).toBe(true);
+	await expect(page.getByText("Saved locally", { exact: true })).toBeVisible();
+	expect(
+		await page.evaluate(() =>
+			window.dispatchEvent(new Event("beforeunload", { cancelable: true })),
+		),
+	).toBe(true);
+	await page.reload();
+	await expect(name).toHaveValue("Pagehide draft");
+});
+
 test.describe("first visit on mobile", () => {
 	test.use({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
 

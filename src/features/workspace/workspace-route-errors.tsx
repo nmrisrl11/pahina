@@ -13,11 +13,21 @@ import { LibraryLink } from "@/features/library/library-link";
 import { exportActiveResume } from "@/features/workspace/workspace-backup";
 import { WorkspaceStorageError } from "@/features/workspace/workspace-loaders";
 import { WorkspaceRecovery } from "@/features/workspace/workspace-states";
+import { AppFeatureLoadError } from "@/lib/load-app-feature";
 import { editorStore } from "@/stores/editor-store";
 import { uiStore } from "@/stores/ui-store";
 
-function RetryRoute({ storage, editor }: { storage: boolean; editor: boolean }) {
+function RetryRoute({
+	storage,
+	editor,
+	feature,
+}: {
+	storage: boolean;
+	editor: boolean;
+	feature: boolean;
+}) {
 	const [exportFailed, setExportFailed] = useState(false);
+	const [reloadFailed, setReloadFailed] = useState(false);
 	const canExportDraft = useStore(
 		editorStore,
 		({ draft, saveStatus }) =>
@@ -26,16 +36,20 @@ function RetryRoute({ storage, editor }: { storage: boolean; editor: boolean }) 
 	const location = useLocation();
 	const navigate = useNavigate();
 	const retrying = useNavigation().state !== "idle";
-	const title = storage
-		? "Couldn’t open local storage"
-		: editor
-			? "The editor stopped unexpectedly"
-			: "Pahina couldn’t open this view";
-	const description = storage
-		? "Pahina couldn’t read the resumes stored in this browser. Try opening the workspace again."
-		: editor
-			? "Restart the editor to continue working on your resume."
-			: "Try opening the workspace again.";
+	const title = feature
+		? "This part of Pahina couldn’t load"
+		: storage
+			? "Couldn’t open local storage"
+			: editor
+				? "The editor stopped unexpectedly"
+				: "Pahina couldn’t open this view";
+	const description = feature
+		? "Reload Pahina to get the files it needs."
+		: storage
+			? "Pahina couldn’t read the resumes stored in this browser. Try opening the workspace again."
+			: editor
+				? "Restart the editor to continue working on your resume."
+				: "Try opening the workspace again.";
 	return (
 		<WorkspaceRecovery title={title} description={description}>
 			<div className="flex w-full flex-wrap justify-center gap-2">
@@ -45,11 +59,19 @@ function RetryRoute({ storage, editor }: { storage: boolean; editor: boolean }) 
 					aria-disabled={retrying}
 					onClick={() => {
 						if (retrying) return;
+						if (feature) {
+							void editorStore
+								.getState()
+								.flush()
+								.then(() => window.location.reload())
+								.catch(() => setReloadFailed(true));
+							return;
+						}
 						uiStore.getState().setOverlay(null);
 						void navigate(location.pathname + location.search, { replace: true });
 					}}
 				>
-					{editor && !storage ? "Restart editor" : "Try again"}
+					{feature ? "Reload Pahina" : editor && !storage ? "Restart editor" : "Try again"}
 				</Button>
 				{canExportDraft && (
 					<Button
@@ -77,6 +99,11 @@ function RetryRoute({ storage, editor }: { storage: boolean; editor: boolean }) 
 					Couldn’t export the draft. Try again.
 				</p>
 			)}
+			{reloadFailed && (
+				<p role="alert" className="text-sm text-danger">
+					Couldn’t save your changes. Export your draft before reloading.
+				</p>
+			)}
 		</WorkspaceRecovery>
 	);
 }
@@ -84,7 +111,13 @@ function RetryRoute({ storage, editor }: { storage: boolean; editor: boolean }) 
 export function WorkspaceRouteError() {
 	const error = useRouteError();
 	const editor = Boolean(useMatch("/resume/:id"));
-	return <RetryRoute storage={error instanceof WorkspaceStorageError} editor={editor} />;
+	return (
+		<RetryRoute
+			storage={error instanceof WorkspaceStorageError}
+			feature={error instanceof AppFeatureLoadError}
+			editor={editor}
+		/>
+	);
 }
 
 export function EditorRouteError() {
@@ -101,7 +134,13 @@ export function EditorRouteError() {
 			</WorkspaceRecovery>
 		);
 	}
-	return <RetryRoute storage={error instanceof WorkspaceStorageError} editor />;
+	return (
+		<RetryRoute
+			storage={error instanceof WorkspaceStorageError}
+			feature={error instanceof AppFeatureLoadError}
+			editor
+		/>
+	);
 }
 
 export function RouteNotFound() {

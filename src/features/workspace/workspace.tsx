@@ -22,11 +22,14 @@ import {
 	type WorkspaceContext,
 } from "@/features/workspace/workspace-navigation";
 import { useTheme } from "@/hooks/use-theme";
+import { AppFeatureLoadError, loadAppFeature } from "@/lib/load-app-feature";
 import { cn } from "@/lib/utils";
 import { editorStore } from "@/stores/editor-store";
 import { uiStore } from "@/stores/ui-store";
 
-const WorkspaceDialogs = lazy(() => import("@/features/workspace/workspace-dialogs"));
+const WorkspaceDialogs = lazy(() =>
+	loadAppFeature(() => import("@/features/workspace/workspace-dialogs")),
+);
 
 function SaveError({ onError }: { onError: (error: unknown) => void }) {
 	const error = useStore(editorStore, (state) => state.saveError);
@@ -68,7 +71,7 @@ function SaveError({ onError }: { onError: (error: unknown) => void }) {
 }
 
 export default function Workspace() {
-	const [notice, setNotice] = useState<{ message: string; error: boolean }>();
+	const [notice, setNotice] = useState<{ message: string; error: boolean; canReload?: boolean }>();
 	const theme = useStore(uiStore, (state) => state.theme);
 	const busy = useStore(editorStore, (state) => state.isTransitioning);
 	const dialog = useStore(uiStore, (state) => {
@@ -124,23 +127,11 @@ export default function Workspace() {
 		if (ui.resumeTitleEdit) ui.closeResumeTitleEdit(ui.resumeTitleEdit);
 	}, [editorId, pathname]);
 
-	useEffect(() => {
-		const flushOnHide = () => {
-			const editor = editorStore.getState();
-			if (document.visibilityState === "hidden" && editor.saveStatus === "saving") {
-				void editor.flush().catch(() => {
-					// The workspace surfaces the error if the user returns.
-				});
-			}
-		};
-		document.addEventListener("visibilitychange", flushOnHide);
-		return () => document.removeEventListener("visibilitychange", flushOnHide);
-	}, []);
-
 	const onError = useCallback((cause: unknown) => {
 		setNotice({
 			error: true,
 			message: cause instanceof Error ? cause.message : "The operation failed. Try again.",
+			canReload: cause instanceof AppFeatureLoadError,
 		});
 	}, []);
 	const openDialog = useCallback(({ triggerId, fallbackId, ...dialog }: DialogRequest) => {
@@ -224,6 +215,22 @@ export default function Workspace() {
 					>
 						<AlertDescription className="min-w-0 flex-1 wrap-anywhere">
 							{notice.message}
+							{notice.canReload && (
+								<Button
+									variant="supporting"
+									size="sm"
+									className="mt-2 flex w-fit"
+									onClick={() => {
+										void editorStore
+											.getState()
+											.flush()
+											.then(() => window.location.reload())
+											.catch(onError);
+									}}
+								>
+									Reload Pahina
+								</Button>
+							)}
 						</AlertDescription>
 						<Button
 							variant="ghost"

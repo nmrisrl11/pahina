@@ -1,6 +1,7 @@
 import { loadResumeFonts } from "@/features/preview/resume-fonts";
 import { printExporter } from "@/lib/exporters/print-exporter";
 import { resumeExportFilename } from "@/lib/filename";
+import { loadAppFeature } from "@/lib/load-app-feature";
 import { editorStore } from "@/stores/editor-store";
 
 let printPending = false;
@@ -17,7 +18,7 @@ export async function downloadActiveResume(format: ResumeDownloadFormat) {
 	const editor = editorStore.getState();
 	const resume = editor.getActiveResume();
 	if (!resume || editor.isTransitioning) return;
-	const exporter = await loadExporter[format]();
+	const exporter = await loadAppFeature(loadExporter[format]);
 	await exporter.export(resume, { filename: resumeExportFilename(resume, format) });
 }
 
