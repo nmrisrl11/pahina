@@ -22,12 +22,13 @@ import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel } from "@/c
 import { Input } from "@/components/ui/input";
 import { readJsonBackup } from "@/lib/exporters/json-exporter";
 import type { BackupParseResult } from "@/schemas/backup-schema";
-import { resumeTitleLimit, resumeTitleSchema } from "@/schemas/resume-schema";
+import { resumeTitleLimit, resumeTitleSchema, truncateResumeTitle } from "@/schemas/resume-schema";
 import { editorStore } from "@/stores/editor-store";
 
 type DialogKind = "delete" | "import" | "rename";
 type MaybeError = string | undefined;
 const visibleIssueLimit = 12;
+const deleteTitlePreviewLimit = 56;
 
 interface DialogProps {
 	onClose: () => void;
@@ -47,6 +48,8 @@ function DeleteDialog({
 }: DialogProps & { title: string; id: string; onDeleted: (id: string) => void }) {
 	const [busy, setBusy] = useState(false);
 	const [error, setError] = useState<MaybeError>();
+	const name = title.trim() || "Untitled resume";
+	const shortName = truncateResumeTitle(name, deleteTitlePreviewLimit);
 
 	async function remove() {
 		setBusy(true);
@@ -72,10 +75,12 @@ function DeleteDialog({
 				<AlertDialogHeader>
 					<AlertDialogTitle>Delete resume?</AlertDialogTitle>
 					<AlertDialogDescription className="wrap-anywhere">
-						<span className="mb-1 line-clamp-3" title={title}>
-							“<bdi>{title}</bdi>”
-						</span>
-						This resume will be removed from this browser.
+						“
+						<bdi title={shortName === name ? undefined : name}>
+							{shortName}
+							{shortName !== name && "…"}
+						</bdi>
+						” will be deleted from this browser.
 					</AlertDialogDescription>
 				</AlertDialogHeader>
 				<FieldError>{error}</FieldError>
