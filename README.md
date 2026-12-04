@@ -32,7 +32,7 @@ On your first visit, Pahina opens an editable sample in the resume editor. It pi
 1. Open [Pahina](https://pahina-app.vercel.app/) and try editing the sample. Use **Library** in the editor to return to `/`. On later homepage visits, use **Search resumes** to find a title or switch from **Last edited** to **Title A–Z**. Start a **New blank** resume or use a row menu to rename, duplicate, or delete a resume.
 2. Fill in your sections. Use the eye controls to hide details you want to keep for another application.
 3. Open **Layout** to adjust paper size, typography, density, and margins. Check **ATS** for feedback before exporting. Choose **Match job keywords** within ATS to compare a job description with your resume.
-4. Open **Export → Download PDF** to save a PDF directly. Choose **Print / save as PDF** to use the browser’s print layout or if the download reports unsupported text. The in-app page count is an estimate. Choose **Word (.docx)** or **Plain text (.txt)** to edit a copy outside Pahina.
+4. Open **Export → Download PDF** to save a PDF directly. Both PDF options use the preview’s page starts when its breaks fall between document blocks. Use **Print / save as PDF** for a break inside a long block, a download that can’t match the preview, or unsupported text. Choose **Word (.docx)** or **Plain text (.txt)** to edit a copy outside Pahina.
 5. Use **Backup → Export JSON** in the editor for the active resume or **Backup → Export all** for every resume in the workspace.
 
 ### Keyboard shortcuts

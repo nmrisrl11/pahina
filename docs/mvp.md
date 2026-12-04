@@ -38,7 +38,7 @@
     6. **Optional Sections** (`+ Add Section` -> `Projects`, `Certifications`, `Languages`, or `Custom Section` — all reorderable and toggleable in `sectionOrder`)
 - **Right Pane — Live Paper Preview (`52–56%` desktop):**
   - Subtle neutral desk surface (`--surface-subtle`) displaying the real-proportion A4/Letter `ResumeSheet` on white paper.
-  - Visual page-break indicator line showing where Page 1 ends and Page 2 begins (informational only, hidden in `@media print`).
+  - Screen-only page-break guides. Both PDF paths use the guide’s page starts where breaks fall between document blocks.
   - Zoom controls (`Fit`, `75%`, `100%`) and live estimated page count (`1 page`, `2 pages`).
 - **Mobile / Narrow Viewports (`< 1024px`):**
   - Segmented `Edit` | `Preview` switcher in the top bar so editing remains comfortable on smaller screens.

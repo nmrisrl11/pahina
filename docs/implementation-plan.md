@@ -191,7 +191,7 @@
 2. **Preview Desk (`preview-pane.tsx`):**
    - Neutral `--surface-subtle` desk backdrop with scaled paper sheet.
    - `ResizeObserver`-driven `Fit` zoom plus explicit `75%` and `100%` options.
-   - Screen-only page-break guides and a live estimated page count feed the ATS checker. The browser determines the final page breaks during export.
+   - Screen-only page-break guides and a live estimated page count feed the ATS checker. Both PDF paths use the guide’s page starts when the breaks fall between document blocks. Browser print handles breaks within long blocks.
    - Memoize section components so typing in one section does not re-render unrelated sections.
 3. **Native PDF export:** Print the mounted sheet after its typefaces load. Make it printable from the desktop workspace and either mobile tab.
 

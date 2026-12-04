@@ -31,7 +31,7 @@ Read the relevant doc before scaffolding or implementing any feature:
 
 2. **Strict Separation Between App Chrome & Resume Sheet:**
    - The **editor UI** uses Tailwind CSS v4 + shadcn/ui + light/dark mode (`Newsreader` + `Inter` + `JetBrains Mono`).
-   - The **resume document sheet** (`ResumeSheet`) uses the same isolated white-paper canvas and typography on screen and in browser print (`@page`, `@media print`). The preview estimates page breaks. The browser sets the final page breaks when printing.
+   - The **resume document sheet** (`ResumeSheet`) uses the same isolated white-paper canvas and typography on screen and in browser print (`@page`, `@media print`). Both PDF paths use the preview’s page starts between document blocks. The browser handles fragmentation inside long blocks and custom print settings.
 
 3. **ATS-Safe Print Invariants (Never Break These):**
    - Single-column, strictly linear DOM reading order (Header -> Summary -> Work Experience -> Skills -> Education -> Optional Sections).

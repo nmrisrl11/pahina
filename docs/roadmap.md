@@ -24,7 +24,7 @@ Inspired by the proven local-first patterns in **Sulok** and **DayBook**:
 ## Phase 3 — Direct PDF export (implemented)
 
 - **Export → Download PDF** renders a tagged PDF locally in a Forme worker. It preserves selectable text, standard headings, clickable links, the visible section order, and A4 or Letter paper size.
-- The PDF renderer uses embedded fonts and can paginate differently from the browser. The browser print option is available for matching the print layout or exporting text the PDF fonts cannot render.
+- Direct PDF uses embedded fonts and follows the preview’s page starts between document blocks. Browser print is available when a long block needs to split, the direct renderer cannot fit the same page starts, or the PDF fonts cannot render the text.
 
 ---
 

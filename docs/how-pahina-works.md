@@ -36,7 +36,7 @@ The document and its Library summary update in the same transaction. Database ve
 
 ## How preview and export work
 
-- The paper preview renders selectable HTML at A4 or Letter dimensions. Resize and font observers schedule pagination measurements. The app removes those observers and pending frames when the preview unmounts. The browser decides the final page breaks when printing.
+- The paper preview renders selectable HTML at A4 or Letter dimensions. Resize and font observers schedule pagination measurements. The app removes those observers and pending frames when the preview unmounts. For breaks between document blocks, both PDF exports start each page at the block shown by the preview guide. Browser print handles breaks inside long blocks or layouts the direct renderer cannot fit to those starts.
 - Direct PDF export starts a worker only on request. The worker loads the Forme WebAssembly binary and the font bytes needed for that document. The caller terminates the worker after completion, failure, or timeout.
 - Word and plain text exporters load on demand. All three downloads are generated in the browser. Job descriptions for keyword matching stay in editor memory and clear when leaving or switching resumes.
 

@@ -143,6 +143,7 @@ export interface ResumeExporter {
 
 - **Browser print (`print-exporter.ts`)** sets `document.title` to the sanitized export name, triggers `window.print()`, and restores the title on `afterprint`. For example, a browser may suggest `Mara Reyes - Resume.pdf`.
 - **Direct PDF (`pdf-exporter.ts`)** sends the visible document and layout settings to a dedicated worker. Forme generates a tagged PDF using same-origin fonts. The worker terminates after each attempt, and rendering warnings put the browser print option in the error message.
+- **Page breaks** are measured from the formatted resume after its fonts load. When all breaks fall between headings, entries, or other document blocks, browser print applies those breaks through CSS and direct PDF starts a Forme page at each selected block. If Forme needs another page or the preview break falls inside a block, the download directs the user to browser print. The browser handles fragmentation inside long blocks and applies any custom printer settings.
 - **Font preparation (`scripts/prepare-pdf-fonts.mjs`)** converts Noto Sans SC subsets to TrueType and stores the PDF fonts as gzip assets. Vite hashes the generated subset URLs. The worker fetches only the fonts needed for a given resume and decompresses them locally.
 
 ---
