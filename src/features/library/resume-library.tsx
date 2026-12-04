@@ -1,6 +1,7 @@
 import { useLiveQuery } from "dexie-react-hooks";
 import {
 	ArrowDownUpIcon,
+	ChevronDownIcon,
 	CopyIcon,
 	EllipsisIcon,
 	FileTextIcon,
@@ -10,7 +11,7 @@ import {
 	Trash2Icon,
 } from "lucide-react";
 import { useEffect, useLayoutEffect, useMemo, useRef } from "react";
-import { Link, useLocation, useNavigate, useOutletContext } from "react-router";
+import { Link, useLoaderData, useLocation, useNavigate, useOutletContext } from "react-router";
 import { useStore } from "zustand";
 import { Button } from "@/components/ui/button";
 import {
@@ -29,6 +30,7 @@ import { Input } from "@/components/ui/input";
 import { resumeRepository, type ResumeSummary } from "@/db/repositories/resume-repository";
 import { ThemeMenu } from "@/features/settings/theme-menu";
 import { BackupMenu, WorkspaceBrand } from "@/features/workspace/workspace-controls";
+import type { loadLibrary } from "@/features/workspace/workspace-loaders";
 import {
 	resumePath,
 	resumeRowId,
@@ -69,13 +71,13 @@ function ResumeRow({ resume, busy, fallbackId, openDialog, onDuplicate }: RowPro
 				className="flex min-w-0 flex-1 items-center gap-3 rounded-lg p-2 hover:bg-surface-subtle focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
 			>
 				<span
-					className="grid size-10 shrink-0 place-items-center rounded-md border bg-surface text-muted-foreground"
+					className="grid size-10 shrink-0 place-items-center rounded-md bg-muted text-muted-foreground"
 					aria-hidden="true"
 				>
 					<FileTextIcon className="size-4" />
 				</span>
 				<span className="min-w-0">
-					<span dir="auto" className="block text-sm font-medium wrap-anywhere">
+					<span dir="auto" title={title} className="line-clamp-2 text-sm font-medium wrap-anywhere">
 						{title}
 					</span>
 					{(isSample || !Number.isNaN(date.getTime())) && (
@@ -145,7 +147,8 @@ function ResumeRow({ resume, busy, fallbackId, openDialog, onDuplicate }: RowPro
 }
 
 export function ResumeLibrary() {
-	const resumes = useLiveQuery(() => resumeRepository.listSummaries());
+	const initialResumes = useLoaderData<typeof loadLibrary>();
+	const resumes = useLiveQuery(resumeRepository.listSummaries) ?? initialResumes;
 	const busy = useStore(editorStore, (state) => state.isTransitioning);
 	const query = useStore(uiStore, (state) => state.libraryQuery);
 	const sort = useStore(uiStore, (state) => state.librarySort);
@@ -154,13 +157,13 @@ export function ResumeLibrary() {
 	const sortLabel = sort === "title" ? "Title A–Z" : "Last edited";
 	const ordered = useMemo(
 		() =>
-			resumes && sort === "title"
+			sort === "title"
 				? [...resumes].sort((a, b) => titleOrder.compare(a.title, b.title))
 				: resumes,
 		[resumes, sort],
 	);
 	const matches = search
-		? ordered?.filter(({ title }) => searchableTitle(title).includes(search))
+		? ordered.filter(({ title }) => searchableTitle(title).includes(search))
 		: ordered;
 	const { openDialog, onError, focusLibrary } = useOutletContext<WorkspaceContext>();
 	const { key } = useLocation();
@@ -174,11 +177,11 @@ export function ResumeLibrary() {
 	}, [key]);
 
 	useEffect(() => {
-		if (resumes && !focused.current) {
+		if (!focused.current) {
 			focused.current = true;
 			focusLibrary();
 		}
-	}, [resumes, focusLibrary]);
+	}, [focusLibrary]);
 
 	function openCreated(resume: { id: string } | null) {
 		if (resume) void navigate(resumePath(resume.id));
@@ -213,7 +216,7 @@ export function ResumeLibrary() {
 					>
 						Library
 					</h1>
-					{Boolean(resumes?.length) && (
+					{resumes.length > 0 && (
 						<Button
 							type="button"
 							className="min-h-11 rounded-md px-3.5"
@@ -224,12 +227,7 @@ export function ResumeLibrary() {
 						</Button>
 					)}
 				</div>
-				{!resumes && (
-					<p role="status" className="text-sm text-muted-foreground">
-						Loading resumes…
-					</p>
-				)}
-				{resumes?.length === 0 && (
+				{resumes.length === 0 && (
 					<EmptyWorkspace
 						onCreateBlank={createBlank}
 						onCreateSample={() => {
@@ -237,7 +235,7 @@ export function ResumeLibrary() {
 						}}
 					/>
 				)}
-				{Boolean(resumes?.length) && (
+				{resumes.length > 0 && (
 					<div className="flex min-w-0 items-center gap-2">
 						<Field className="min-w-0 flex-1 sm:max-w-xs">
 							<FieldLabel htmlFor={searchId} className="sr-only">
@@ -264,12 +262,16 @@ export function ResumeLibrary() {
 							<DropdownMenuTrigger asChild>
 								<Button
 									type="button"
-									variant="outline"
+									variant="ghost"
 									className="pointer-coarse:min-h-11"
 									aria-label={`Sort resumes, ${sortLabel}`}
 								>
 									<ArrowDownUpIcon data-icon="inline-start" />
 									{sortLabel}
+									<ChevronDownIcon
+										data-icon="inline-end"
+										className="size-3.5 text-muted-foreground"
+									/>
 								</Button>
 							</DropdownMenuTrigger>
 							<DropdownMenuContent align="end">
@@ -291,23 +293,21 @@ export function ResumeLibrary() {
 						</DropdownMenu>
 					</div>
 				)}
-				{resumes && (
-					<p role="status" className="sr-only">
-						{search &&
-							(matches?.length === 1
-								? "1 matching resume"
-								: `${(matches?.length ?? 0).toLocaleString()} matching resumes`)}
-					</p>
-				)}
-				{Boolean(resumes?.length) && matches?.length === 0 && (
-					<Empty className="border border-dashed">
+				<p role="status" className="sr-only">
+					{search &&
+						(matches.length === 1
+							? "1 matching resume"
+							: `${matches.length.toLocaleString()} matching resumes`)}
+				</p>
+				{resumes.length > 0 && matches.length === 0 && (
+					<Empty className="bg-muted">
 						<EmptyHeader>
 							<EmptyTitle>No matching resumes</EmptyTitle>
 						</EmptyHeader>
 						<EmptyContent>
 							<Button
 								type="button"
-								variant="outline"
+								variant="ghost"
 								className="page-state-action"
 								onClick={() => {
 									uiStore.getState().setLibraryQuery("");
@@ -319,9 +319,9 @@ export function ResumeLibrary() {
 						</EmptyContent>
 					</Empty>
 				)}
-				{Boolean(matches?.length) && (
+				{matches.length > 0 && (
 					<ul className="divide-y border-y" aria-label="Saved resumes">
-						{matches?.map((resume, index) => {
+						{matches.map((resume, index) => {
 							const fallback = matches[index + 1] ?? matches[index - 1];
 							return (
 								<ResumeRow

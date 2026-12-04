@@ -1,5 +1,5 @@
 import { data, replace, type LoaderFunctionArgs } from "react-router";
-import { ResumeUnavailableError } from "@/db/repositories/resume-repository";
+import { resumeRepository, ResumeUnavailableError } from "@/db/repositories/resume-repository";
 import { settingsRepository } from "@/db/repositories/settings-repository";
 import { resumePath } from "@/features/workspace/workspace-navigation";
 import { trackPublicEntry } from "@/lib/web-analytics";
@@ -50,18 +50,30 @@ export async function loadWorkspace({ request }: LoaderFunctionArgs) {
 	return null;
 }
 
+export async function loadLibrary({ request }: LoaderFunctionArgs) {
+	await startWorkspace();
+	request.signal.throwIfAborted();
+	try {
+		return await resumeRepository.listSummaries();
+	} catch (cause) {
+		throw new WorkspaceStorageError(cause);
+	}
+}
+
 export async function loadResume({ params, request }: LoaderFunctionArgs) {
 	await startWorkspace();
 	const id = resumeDocumentSchema.shape.id.safeParse(params.id);
 	if (!id.success) throw data("Resume not found", { status: 404 });
 
 	const editor = editorStore.getState();
+	const resumes = await resumeRepository.listSummaries().catch(() => []);
+	request.signal.throwIfAborted();
 	// Restarting the current route can recover an in-memory draft even when storage is failing.
 	if (
 		editor.metadata?.id === id.data &&
 		(editor.saveStatus === "saving" || editor.saveStatus === "error")
 	) {
-		return null;
+		return { resumes };
 	}
 	try {
 		await editor.openResume(id.data, request.signal);
@@ -69,5 +81,5 @@ export async function loadResume({ params, request }: LoaderFunctionArgs) {
 		if (error instanceof ResumeUnavailableError) throw data("Resume not found", { status: 404 });
 		throw error;
 	}
-	return null;
+	return { resumes };
 }

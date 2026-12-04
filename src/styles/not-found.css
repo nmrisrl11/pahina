@@ -1,6 +1,20 @@
-@import "@fontsource-variable/inter";
-@import "@fontsource-variable/newsreader";
 @import "./workspace-states.css";
+
+/* A cold 404 can use local fallbacks for the entire visit without reflowing its centered copy. */
+@font-face {
+	font-family: "Inter Variable";
+	font-display: optional;
+	font-weight: 100 900;
+	src: url("@fontsource-variable/inter/files/inter-latin-wght-normal.woff2") format("woff2");
+}
+
+@font-face {
+	font-family: "Newsreader Variable";
+	font-display: optional;
+	font-weight: 200 800;
+	src: url("@fontsource-variable/newsreader/files/newsreader-latin-wght-normal.woff2")
+		format("woff2");
+}
 
 :root {
 	color-scheme: light dark;

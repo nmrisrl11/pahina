@@ -26,8 +26,7 @@
 	display: none;
 	justify-items: center;
 	font:
-		500 clamp(2.75rem, 8vw, 4.25rem) / 0.98 "Newsreader Variable",
-		Georgia,
+		500 clamp(2.75rem, 8vw, 4.25rem) / 0.98 Georgia,
 		serif;
 	letter-spacing: -0.045em;
 }
@@ -44,8 +43,7 @@
 .startup-noscript {
 	margin: 0;
 	font:
-		400 0.875rem/1.5 "Inter Variable",
-		system-ui,
+		400 0.875rem/1.5 system-ui,
 		sans-serif;
 }
 

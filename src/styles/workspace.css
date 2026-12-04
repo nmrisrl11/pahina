@@ -31,8 +31,11 @@
 		}
 	}
 
+	/* Keep the document stationary when focus moves into a portalled overlay. */
+	html[data-ios-standalone],
 	[data-ios-standalone] body {
-		padding-top: var(--ios-status-bar-height);
+		overflow: hidden;
+		overscroll-behavior: none;
 	}
 
 	[data-ios-standalone] .ios-status-bar {
@@ -45,9 +48,11 @@
 	}
 
 	[data-ios-standalone] #root {
-		height: calc(100dvh - var(--ios-status-bar-height));
-		overflow-y: auto;
-		overscroll-behavior-y: none;
+		/* The inset lives outside the body box that Radix adjusts during scroll lock. */
+		position: fixed;
+		inset: var(--ios-status-bar-height) 0 0;
+		overflow: auto;
+		overscroll-behavior: none;
 	}
 
 	[data-ios-standalone] .workspace-shell {
@@ -67,6 +72,12 @@
 
 .workspace-footer {
 	padding-bottom: calc(0.625rem + env(safe-area-inset-bottom, 0px));
+}
+
+.workspace-notices {
+	inset-inline-end: max(1rem, env(safe-area-inset-right, 0px));
+	inset-block-end: max(1rem, env(safe-area-inset-bottom, 0px));
+	width: min(26rem, calc(100% - 2rem));
 }
 
 .workspace-toolbar-actions button {
@@ -98,7 +109,7 @@
 }
 
 .resume-library {
-	padding-block: clamp(1.5rem, 5vh, 3.5rem);
+	padding-block: clamp(1.5rem, 5svh, 3.5rem);
 	padding-inline: 1rem;
 }
 

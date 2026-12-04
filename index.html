@@ -85,6 +85,20 @@
 		<link rel="icon" type="image/png" sizes="32x32" href="/icons/favicon-32x32.png" />
 		<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
 		<link rel="manifest" href="/site.webmanifest" />
+		<link
+			rel="preload"
+			href="/node_modules/@fontsource-variable/inter/files/inter-latin-wght-normal.woff2"
+			as="font"
+			type="font/woff2"
+			crossorigin
+		/>
+		<link
+			rel="preload"
+			href="/node_modules/@fontsource-variable/newsreader/files/newsreader-latin-wght-normal.woff2"
+			as="font"
+			type="font/woff2"
+			crossorigin
+		/>
 		<link rel="stylesheet" href="/src/styles/startup.css" />
 		<title>Pahina — Your career, cleanly typeset.</title>
 	</head>
@@ -125,7 +139,7 @@
 					}
 					screen.dataset.startup = seen ? "quiet" : "branded";
 					status.textContent = "Opening local resumes…";
-				}, 160);
+				}, 500);
 				function showLoadError(event) {
 					if (event.target?.tagName !== "SCRIPT") return;
 					stopWatching();
