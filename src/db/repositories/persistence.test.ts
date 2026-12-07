@@ -40,6 +40,51 @@ describe("resume repository", () => {
 		expect((await resumeRepository.listSummaries()).map(({ id }) => id)).toEqual([developer.id]);
 	});
 
+	it("removes only selected resumes and counts each existing ID once", async () => {
+		const first = await resumeRepository.create(createBlankResume("Same title"));
+		const second = await resumeRepository.create(createBlankResume("Second"));
+		const remaining = await resumeRepository.create(createBlankResume("Same title"));
+		await settingsRepository.update({ lastActiveResumeId: remaining.id });
+		const ids = [first.id, second.id, first.id, crypto.randomUUID()];
+
+		await expect(resumeRepository.removeMany(ids)).resolves.toBe(2);
+		await expect(resumeRepository.removeMany(ids)).resolves.toBe(0);
+		await expect(resumeRepository.removeMany([])).resolves.toBe(0);
+		expect(await resumeRepository.list()).toEqual([remaining]);
+		expect((await resumeRepository.listSummaries()).map(({ id }) => id)).toEqual([remaining.id]);
+		expect((await settingsRepository.get()).lastActiveResumeId).toBe(remaining.id);
+	});
+
+	it("rolls back the entire batch if updating settings fails after deleting the records", async () => {
+		const first = await resumeRepository.create(createBlankResume("First"));
+		const second = await resumeRepository.create(createBlankResume("Second"));
+		await settingsRepository.update({ lastActiveResumeId: second.id });
+		vi.spyOn(settingsRepository, "update").mockImplementationOnce(() => {
+			throw new Error("Storage unavailable");
+		});
+
+		await expect(resumeRepository.removeMany([first.id, second.id])).rejects.toThrow(
+			"Storage unavailable",
+		);
+		expect(await resumeRepository.getById(first.id)).toEqual(first);
+		expect(await resumeRepository.getById(second.id)).toEqual(second);
+		expect((await resumeRepository.listSummaries()).map(({ id }) => id).sort()).toEqual(
+			[first.id, second.id].sort(),
+		);
+		expect((await settingsRepository.get()).lastActiveResumeId).toBe(second.id);
+
+		await expect(resumeRepository.removeMany([first.id, second.id])).resolves.toBe(2);
+		db.close();
+		await db.open();
+		expect(await seedInitialResume()).toBeUndefined();
+		expect(await resumeRepository.list()).toEqual([]);
+		expect(await resumeRepository.listSummaries()).toEqual([]);
+		expect(await settingsRepository.get()).toMatchObject({
+			lastActiveResumeId: null,
+			hasInitializedWorkspace: true,
+		});
+	});
+
 	it("duplicates sample content under a new ID without sharing nested data", async () => {
 		const sample = await seedInitialResume();
 		if (!sample) throw new Error("Expected a seeded sample");

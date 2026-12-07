@@ -105,19 +105,30 @@ export const resumeRepository = {
 	},
 
 	async remove(id: string): Promise<void> {
-		await db.transaction("rw", db.resumes, db.resumeSummaries, db.settings, async () => {
-			const removed = await db.resumes.where("id").equals(id).delete();
-			if (removed === 0) return;
-			await db.resumeSummaries.delete(id);
+		await resumeRepository.removeMany([id]);
+	},
+
+	async removeMany(ids: readonly string[]): Promise<number> {
+		if (ids.length === 0) return 0;
+		return db.transaction("rw", db.resumes, db.resumeSummaries, db.settings, async () => {
+			const existingIds = await db.resumes
+				.where("id")
+				.anyOf([...ids])
+				.primaryKeys();
+			if (existingIds.length === 0) return 0;
+			await db.resumes.bulkDelete(existingIds);
+			await db.resumeSummaries.bulkDelete(existingIds);
 
 			const settings = await settingsRepository.get();
-			if (!settings.hasInitializedWorkspace || settings.lastActiveResumeId === id) {
+			const removedLastActive =
+				settings.lastActiveResumeId !== null && existingIds.includes(settings.lastActiveResumeId);
+			if (!settings.hasInitializedWorkspace || removedLastActive) {
 				await settingsRepository.update({
 					hasInitializedWorkspace: true,
-					lastActiveResumeId:
-						settings.lastActiveResumeId === id ? null : settings.lastActiveResumeId,
+					lastActiveResumeId: removedLastActive ? null : settings.lastActiveResumeId,
 				});
 			}
+			return existingIds.length;
 		});
 	},
 

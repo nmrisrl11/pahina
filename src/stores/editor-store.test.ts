@@ -297,6 +297,24 @@ describe("editor store", () => {
 		expect(actions.getActiveResume()?.summary).toBe("Local draft");
 	});
 
+	it("flushes the active draft before a batch and clears it only when its resume is selected", async () => {
+		const editor = await initializedEditor();
+		const actions = editor.getState();
+		const active = actions.getActiveResume()!;
+		const first = await resumeRepository.create(createBlankResume("First"));
+		const second = await resumeRepository.create(createBlankResume("Second"));
+		actions.setSummary("Pending edit");
+
+		await expect(actions.deleteResumes([first.id, second.id])).resolves.toBe(2);
+		expect(actions.getActiveResume()?.id).toBe(active.id);
+		expect(await resumeRepository.getById(active.id)).toMatchObject({ summary: "Pending edit" });
+		expect((await settingsRepository.get()).lastActiveResumeId).toBe(active.id);
+
+		await expect(actions.deleteResumes([active.id])).resolves.toBe(1);
+		expect(actions.getActiveResume()).toBeNull();
+		expect((await settingsRepository.get()).lastActiveResumeId).toBeNull();
+	});
+
 	it("duplicates the latest draft, restores the selection, and stays empty after replace", async () => {
 		const editor = await initializedEditor();
 		const actions = editor.getState();

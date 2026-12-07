@@ -1,10 +1,12 @@
 import { useLiveQuery } from "dexie-react-hooks";
 import {
 	ArrowDownUpIcon,
+	CheckIcon,
 	ChevronDownIcon,
 	CopyIcon,
 	EllipsisIcon,
 	FileTextIcon,
+	MinusIcon,
 	PencilIcon,
 	PlusIcon,
 	SearchIcon,
@@ -18,6 +20,8 @@ import {
 	useLayoutEffect,
 	useMemo,
 	useRef,
+	useState,
+	type ReactNode,
 } from "react";
 import { Link, useLoaderData, useLocation, useNavigate, useOutletContext } from "react-router";
 import { useStore } from "zustand";
@@ -58,9 +62,56 @@ import { uiStore } from "@/stores/ui-store";
 const editedDate = new Intl.DateTimeFormat(undefined, { dateStyle: "medium" });
 const titleOrder = new Intl.Collator(undefined, { sensitivity: "base", numeric: true });
 const searchId = "library-search";
+const selectionId = "library-selection";
+const deleteSelectedId = "library-delete-selected";
+const emptySelection: ReadonlySet<string> = new Set();
 
 function searchableTitle(value: string) {
 	return value.normalize("NFC").toLowerCase();
+}
+
+function LibraryCheckbox({
+	id,
+	label,
+	checked,
+	mixed = false,
+	disabled,
+	onChange,
+	children,
+}: {
+	id: string;
+	label: string;
+	checked: boolean;
+	mixed?: boolean;
+	disabled: boolean;
+	onChange: (checked: boolean) => void;
+	children?: ReactNode;
+}) {
+	const setMixed = useCallback(
+		(input: HTMLInputElement | null) => {
+			if (input) input.indeterminate = mixed;
+		},
+		[mixed],
+	);
+	return (
+		<label htmlFor={id} className="library-checkbox">
+			<span className="grid size-9 shrink-0 place-items-center pointer-coarse:size-11">
+				<input
+					ref={setMixed}
+					id={id}
+					type="checkbox"
+					aria-label={label}
+					checked={checked}
+					disabled={disabled}
+					onChange={(event) => onChange(event.target.checked)}
+					className="library-checkbox-input"
+				/>
+				<CheckIcon aria-hidden="true" className="library-checkbox-check" />
+				{mixed && <MinusIcon aria-hidden="true" className="library-checkbox-minus" />}
+			</span>
+			{children}
+		</label>
+	);
 }
 
 type RowProps = Pick<WorkspaceContext, "openDialog"> & {
@@ -68,6 +119,9 @@ type RowProps = Pick<WorkspaceContext, "openDialog"> & {
 	busy: boolean;
 	fallbackId: string;
 	onDuplicate: (id: string) => void;
+	onSelect: (id: string, checked: boolean) => void;
+	selectionDisabled: boolean;
+	selected: boolean;
 };
 
 const ResumeRow = memo(function ResumeRow({
@@ -76,46 +130,58 @@ const ResumeRow = memo(function ResumeRow({
 	fallbackId,
 	openDialog,
 	onDuplicate,
+	onSelect,
+	selectionDisabled,
+	selected,
 }: RowProps) {
 	const { id, updatedAt, isSample } = resume;
 	const title = displayResumeTitle(resume.title);
 	const date = new Date(updatedAt);
-	const triggerId = `${resumeRowId(id)}-actions`;
+	const rowId = resumeRowId(id);
+	const triggerId = `${rowId}-actions`;
 	return (
-		<li className="flex min-w-0 items-center gap-2 px-1 py-2 sm:gap-4">
+		<li
+			data-selected={selected || undefined}
+			className="library-resume-row flex min-w-0 items-center pe-1 sm:pe-2"
+		>
+			<div className="library-row-leading me-2.5 grid size-9 shrink-0 items-center sm:me-3 pointer-coarse:size-11">
+				<span
+					className="library-row-document size-9 place-items-center rounded-md border bg-surface text-muted-foreground"
+					aria-hidden="true"
+				>
+					<FileTextIcon className="size-4" />
+				</span>
+				<LibraryCheckbox
+					id={`${rowId}-select`}
+					label={`Select ${title}`}
+					checked={selected}
+					disabled={selectionDisabled}
+					onChange={(checked) => onSelect(id, checked)}
+				/>
+			</div>
 			<Link
-				id={resumeRowId(id)}
+				id={rowId}
 				to={resumePath(id)}
 				title={`Open ${title}`}
 				aria-disabled={busy}
 				onClick={(event) => {
 					if (busy) event.preventDefault();
 				}}
-				className="flex min-w-0 flex-1 items-center gap-3 rounded-lg p-2 hover:bg-surface-subtle focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+				className="flex min-w-0 flex-1 items-center rounded-lg py-3 pe-2 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring"
 			>
-				<span
-					className="grid size-10 shrink-0 place-items-center rounded-md bg-muted text-muted-foreground"
-					aria-hidden="true"
-				>
-					<FileTextIcon className="size-4" />
-				</span>
 				<span className="min-w-0">
 					<span dir="auto" title={title} className="line-clamp-2 text-sm font-medium wrap-anywhere">
 						{title}
 					</span>
-					{(isSample || !Number.isNaN(date.getTime())) && (
-						<span className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted-foreground">
-							{isSample && (
-								<span className="rounded-sm bg-surface-subtle px-1.5 py-0.5">Sample</span>
-							)}
-							{!Number.isNaN(date.getTime()) && (
-								<time dateTime={date.toISOString()}>
-									<span className="sr-only">Last edited </span>
-									{editedDate.format(date)}
-								</time>
-							)}
-						</span>
-					)}
+					<span className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted-foreground">
+						{isSample && <span>Sample</span>}
+						{!Number.isNaN(date.getTime()) && (
+							<time className="font-mono" dateTime={date.toISOString()}>
+								<span className="sr-only">Last edited </span>
+								{editedDate.format(date)}
+							</time>
+						)}
+					</span>
 				</span>
 			</Link>
 			<DropdownMenu>
@@ -177,9 +243,11 @@ const ResumeRow = memo(function ResumeRow({
 
 const ResumeRows = memo(function ResumeRows({
 	resumes,
+	selectedIds,
 	...actions
-}: Omit<RowProps, "resume" | "fallbackId"> & {
+}: Omit<RowProps, "resume" | "fallbackId" | "selected"> & {
 	resumes: ResumeSummary[];
+	selectedIds: ReadonlySet<string>;
 }) {
 	return (
 		<ul className="divide-y border-y" aria-label="Saved resumes">
@@ -189,6 +257,7 @@ const ResumeRows = memo(function ResumeRows({
 					<ResumeRow
 						key={resume.id}
 						resume={resume}
+						selected={selectedIds.has(resume.id)}
 						fallbackId={fallback ? resumeRowId(fallback.id) : "library-heading"}
 						{...actions}
 					/>
@@ -206,6 +275,8 @@ export function ResumeLibrary() {
 	const sort = useStore(uiStore, (state) => state.librarySort);
 	const rowLimit = useStore(uiStore, (state) => state.libraryRowLimit);
 	const searchInput = useRef<HTMLInputElement>(null);
+	const [selectedIds, setSelectedIds] = useState(emptySelection);
+	const hasSelection = selectedIds.size > 0;
 	const currentSearch = searchableTitle(query.trim());
 	const search = useDeferredValue(currentSearch);
 	const searchSettled = currentSearch === search;
@@ -231,6 +302,23 @@ export function ResumeLibrary() {
 		[matches, rowLimit],
 	);
 	const nextMatch = matches[rowLimit];
+	const summariesById = useMemo(
+		() => (hasSelection ? new Map(resumes.map((resume) => [resume.id, resume])) : null),
+		[hasSelection, resumes],
+	);
+	const selected = useMemo(
+		() => [...selectedIds].flatMap((id) => summariesById?.get(id) ?? []),
+		[selectedIds, summariesById],
+	);
+	const selectedShown = selected.length
+		? visible.reduce((count, { id }) => count + Number(selectedIds.has(id)), 0)
+		: 0;
+	const allShownSelected = visible.length > 0 && selectedShown === visible.length;
+	const selectionDisabled = busy || !searchSettled;
+	const hiddenSelections = selected.length - selectedShown;
+	const selectionCount = `${selected.length.toLocaleString()} selected`;
+	const hiddenCount =
+		hiddenSelections > 0 ? `${hiddenSelections.toLocaleString()} outside this view` : "";
 	const { openDialog, onError, focusLibrary } = useOutletContext<WorkspaceContext>();
 	const { key } = useLocation();
 	const navigate = useNavigate();
@@ -274,6 +362,53 @@ export function ResumeLibrary() {
 		void editorStore.getState().createResume().then(openCreated).catch(onError);
 	}
 
+	function updateSearch(value: string) {
+		setSelectedIds(emptySelection);
+		uiStore.getState().setLibraryQuery(value);
+	}
+
+	const toggleSelection = useCallback((id: string, checked: boolean) => {
+		setSelectedIds((previous) => {
+			if (previous.has(id) === checked) return previous;
+			const next = new Set(previous);
+			if (checked) next.add(id);
+			else next.delete(id);
+			return next.size ? next : emptySelection;
+		});
+	}, []);
+
+	function selectShown(checked: boolean) {
+		setSelectedIds((previous) => {
+			const next = new Set(previous);
+			for (const { id } of visible) {
+				if (checked) next.add(id);
+				else next.delete(id);
+			}
+			return next.size ? next : emptySelection;
+		});
+	}
+
+	function clearSelection(preserveScroll: boolean) {
+		setSelectedIds(emptySelection);
+		const target =
+			document.getElementById(selectionId) ?? document.getElementById("library-heading");
+		target?.focus({ preventScroll: preserveScroll });
+	}
+
+	function confirmSelection() {
+		if (!searchSettled || selected.length === 0) return;
+		const selectionInListOrder = ordered.filter(({ id }) => selectedIds.has(id));
+		openDialog({
+			type: "delete-many",
+			resumeIds: selectionInListOrder.map(({ id }) => id),
+			resumeNames: selectionInListOrder.slice(0, 3).map(({ title }) => displayResumeTitle(title)),
+			triggerId: deleteSelectedId,
+			fallbackId: "library-heading",
+			successFocusId: selected.length === resumes.length ? "library-heading" : selectionId,
+			onDeleted: () => setSelectedIds(emptySelection),
+		});
+	}
+
 	return (
 		<>
 			<header className="workspace-toolbar border-b bg-surface" data-print-hide="true">
@@ -289,6 +424,7 @@ export function ResumeLibrary() {
 				id="workspace-main"
 				tabIndex={-1}
 				className="resume-library mx-auto flex w-full max-w-4xl flex-1 flex-col gap-6"
+				data-selection-active={selected.length > 0 || undefined}
 				data-print-hide="true"
 			>
 				<div className="flex flex-wrap items-center justify-between gap-3">
@@ -319,8 +455,8 @@ export function ResumeLibrary() {
 					/>
 				)}
 				{resumes.length > 0 && (
-					<div className="flex min-w-0 items-center gap-2">
-						<Field className="min-w-0 flex-1 sm:max-w-xs">
+					<div className="flex min-w-0 flex-wrap items-center gap-2">
+						<Field className="min-w-0 flex-1 basis-36 sm:max-w-xs">
 							<FieldLabel htmlFor={searchId} className="sr-only">
 								Search resumes
 							</FieldLabel>
@@ -335,9 +471,9 @@ export function ResumeLibrary() {
 									type="search"
 									placeholder="Search resumes"
 									autoComplete="off"
-									className="ps-9 pointer-coarse:min-h-11"
+									className="ps-9 pointer-coarse:min-h-11 pointer-coarse:text-base"
 									value={query}
-									onChange={(event) => uiStore.getState().setLibraryQuery(event.target.value)}
+									onChange={(event) => updateSearch(event.target.value)}
 								/>
 							</div>
 						</Field>
@@ -377,6 +513,9 @@ export function ResumeLibrary() {
 					</div>
 				)}
 				<p role="status" className="sr-only">
+					{selected.length > 0 && [selectionCount, hiddenCount].filter(Boolean).join(" · ")}
+				</p>
+				<p role="status" className="sr-only">
 					{searchSettled &&
 						search &&
 						resumes.length > 0 &&
@@ -399,7 +538,7 @@ export function ResumeLibrary() {
 								variant="supporting"
 								className="page-state-action"
 								onClick={() => {
-									uiStore.getState().setLibraryQuery("");
+									updateSearch("");
 									searchInput.current?.focus();
 								}}
 							>
@@ -409,25 +548,90 @@ export function ResumeLibrary() {
 					</Empty>
 				)}
 				{matches.length > 0 && (
-					<ResumeRows
-						resumes={visible}
-						busy={busy}
-						openDialog={openDialog}
-						onDuplicate={duplicate}
-					/>
+					<div>
+						<div className="flex flex-wrap items-center justify-between gap-x-3 pe-1 pb-1">
+							<LibraryCheckbox
+								id={selectionId}
+								label="Select all shown resumes"
+								checked={allShownSelected}
+								mixed={selectedShown > 0 && !allShownSelected}
+								disabled={selectionDisabled}
+								onChange={selectShown}
+							>
+								<span className="text-sm font-medium">Select all shown</span>
+							</LibraryCheckbox>
+							{selected.length > 0 && (
+								<Button
+									type="button"
+									variant="ghost"
+									className="sr-only me-auto focus:not-sr-only"
+									disabled={selectionDisabled}
+									onClick={() => document.getElementById(deleteSelectedId)?.focus()}
+								>
+									Go to selection actions
+								</Button>
+							)}
+							<span className="font-mono text-xs text-muted-foreground">
+								{nextMatch
+									? `${visible.length.toLocaleString()} of ${matches.length.toLocaleString()} shown`
+									: `${matches.length.toLocaleString()} ${matches.length === 1 ? "resume" : "resumes"}`}
+							</span>
+						</div>
+						<ResumeRows
+							resumes={visible}
+							busy={busy}
+							selectionDisabled={selectionDisabled}
+							openDialog={openDialog}
+							onDuplicate={duplicate}
+							onSelect={toggleSelection}
+							selectedIds={selectedIds}
+						/>
+					</div>
 				)}
 				{nextMatch && (
 					<Button
 						type="button"
 						variant="supporting"
 						className="self-center pointer-coarse:min-h-11"
+						disabled={selectionDisabled}
 						onClick={() => {
-							nextRowFocus.current = resumeRowId(nextMatch.id);
+							const nextId = resumeRowId(nextMatch.id);
+							nextRowFocus.current = hasSelection ? `${nextId}-select` : nextId;
 							uiStore.getState().showMoreLibraryRows();
 						}}
 					>
 						Show more resumes
 					</Button>
+				)}
+				{selected.length > 0 && (
+					<div role="group" aria-label="Selected resumes" className="library-selection-bar">
+						<div aria-hidden="true" className="min-w-0 px-1">
+							<p className="font-mono text-sm font-medium tabular-nums">{selectionCount}</p>
+							{hiddenCount && <p className="text-xs text-muted-foreground">{hiddenCount}</p>}
+						</div>
+						<div className="ms-auto flex flex-wrap items-center gap-1 border-s ps-2">
+							<Button
+								type="button"
+								variant="ghost"
+								className="pointer-coarse:min-h-11"
+								disabled={busy}
+								onClick={(event) => clearSelection(event.detail > 0)}
+							>
+								Clear
+							</Button>
+							<Button
+								id={deleteSelectedId}
+								type="button"
+								variant="outline"
+								className="pointer-coarse:min-h-11"
+								aria-label="Delete selected resumes"
+								disabled={selectionDisabled}
+								onClick={confirmSelection}
+							>
+								<Trash2Icon data-icon="inline-start" /> Delete
+							</Button>
+						</div>
+					</div>
 				)}
 			</main>
 		</>

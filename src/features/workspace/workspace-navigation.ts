@@ -1,7 +1,6 @@
-export type DialogRequest = { triggerId: string; fallbackId?: string } & (
-	| { type: "import" }
-	| { type: "delete" | "rename"; resumeId: string; title: string }
-);
+import type { WorkspaceDialog } from "@/stores/ui-store";
+
+export type DialogRequest = { triggerId: string; fallbackId?: string } & WorkspaceDialog;
 
 export type WorkspaceContext = {
 	isInitialLocation: boolean;

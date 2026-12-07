@@ -30,10 +30,20 @@ export type EditorFocusTarget = {
 	fieldId?: string;
 	selectText?: boolean;
 };
+export type WorkspaceDialog =
+	| { type: "import" }
+	| { type: "delete" | "rename"; resumeId: string; title: string }
+	| {
+			type: "delete-many";
+			resumeIds: readonly string[];
+			resumeNames: readonly string[];
+			successFocusId: string;
+			onDeleted: () => void;
+	  };
+
 type WorkspaceOverlay =
 	| { type: "resume-switcher" | "layout" | "backup" | "export" | "ats" | "job-keywords" | "theme" }
-	| { type: "import" }
-	| { type: "delete" | "rename"; resumeId: string; title: string };
+	| WorkspaceDialog;
 
 export type ResumeTitleEdit = { resumeId: string; triggerId: string };
 

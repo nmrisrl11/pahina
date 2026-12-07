@@ -49,6 +49,7 @@ interface EditorState {
 	duplicateResume(id: string, title?: string): Promise<ResumeDocument>;
 	renameResume(id: string, title: string): Promise<void>;
 	deleteResume(id: string): Promise<void>;
+	deleteResumes(ids: readonly string[]): Promise<number>;
 	importResumes(
 		resumes: readonly ResumeDocument[],
 		mode: "merge" | "replace",
@@ -193,6 +194,13 @@ export function createEditorStore() {
 							resetDraft(null);
 							await selectFallback(null);
 						}
+					}),
+				deleteResumes: (ids) =>
+					runWorkspace(async () => {
+						const count = await resumeRepository.removeMany(ids);
+						const activeId = get().metadata?.id;
+						if (activeId && ids.includes(activeId)) resetDraft(null);
+						return count;
 					}),
 				importResumes: (resumes, mode) =>
 					runWorkspace(async () => {

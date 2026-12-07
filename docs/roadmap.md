@@ -35,11 +35,10 @@ Inspired by the proven local-first patterns in **Sulok** and **DayBook**:
 - **Cover Letter Sheet:** Companion single-page cover letter sharing the exact same header, typography preset, and ink tokens as the active resume.
 - **Snapshot History:** Named point-in-time snapshots inside Dexie (e.g., `"Before 2026 Q4 refresh"`) with visual diffing.
 
-### Library multi-select and batch deletion
+### Library multi-select and batch deletion (implemented)
 
-- Add a **Select** mode with row checkboxes, a selected count, and **Delete selected**. Scope selection to the rows the user has revealed. Keep selections when they reveal more rows or change sort order, and clear them when the search changes.
-- Confirm the count and delete the selected resume IDs and their summaries in one IndexedDB transaction. Clear the last-active resume setting if its resume was deleted.
-- Verify keyboard and touch selection, canceling confirmation, deleting the final resume, and deleting a resume that is open in another tab. Check that a conflicting autosave retains its draft for recovery.
+- Select individual resumes or use **Select all shown**. The selection bar stays within reach while scrolling and lets users clear the selection or review the resumes before deleting. Selections carry across **Show more** and sorting, and clear when the search changes. The count includes selections that sorting moved outside the shown rows.
+- One IndexedDB transaction deletes the selected resumes and their Library summaries and clears the last-active setting if it points to a deleted resume. If another tab tries to save a deleted resume, the editor keeps its draft available to export.
 
 ### Resume section reordering
 

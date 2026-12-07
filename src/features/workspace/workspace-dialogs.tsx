@@ -1,4 +1,5 @@
-import { useRef, useState, type FormEvent } from "react";
+import { FileTextIcon } from "lucide-react";
+import { useRef, useState, type FormEvent, type ReactNode } from "react";
 import {
 	AlertDialog,
 	AlertDialogAction,
@@ -24,8 +25,8 @@ import { readJsonBackup } from "@/lib/exporters/json-exporter";
 import type { BackupParseResult } from "@/schemas/backup-schema";
 import { resumeTitleLimit, resumeTitleSchema, truncateResumeTitle } from "@/schemas/resume-schema";
 import { editorStore } from "@/stores/editor-store";
+import type { WorkspaceDialog } from "@/stores/ui-store";
 
-type DialogKind = "delete" | "import" | "rename";
 type MaybeError = string | undefined;
 const visibleIssueLimit = 12;
 const deleteTitlePreviewLimit = 56;
@@ -40,23 +41,27 @@ function errorMessage(error: unknown): string {
 }
 
 function DeleteDialog({
-	title,
-	id,
+	label,
+	description,
+	review,
 	onClose,
-	onDeleted,
+	onConfirm,
 	restoreFocus,
-}: DialogProps & { title: string; id: string; onDeleted: (id: string) => void }) {
+}: DialogProps & {
+	label: string;
+	description: ReactNode;
+	review?: ReactNode;
+	onConfirm: () => Promise<void>;
+}) {
 	const [busy, setBusy] = useState(false);
 	const [error, setError] = useState<MaybeError>();
-	const name = title.trim() || "Untitled resume";
-	const shortName = truncateResumeTitle(name, deleteTitlePreviewLimit);
 
 	async function remove() {
 		setBusy(true);
+		setError(undefined);
 		try {
-			await editorStore.getState().deleteResume(id);
+			await onConfirm();
 			onClose();
-			onDeleted(id);
 		} catch (cause) {
 			setError(errorMessage(cause));
 		} finally {
@@ -73,16 +78,10 @@ function DeleteDialog({
 		>
 			<AlertDialogContent onCloseAutoFocus={restoreFocus}>
 				<AlertDialogHeader>
-					<AlertDialogTitle>Delete resume?</AlertDialogTitle>
-					<AlertDialogDescription className="wrap-anywhere">
-						“
-						<bdi title={shortName === name ? undefined : name}>
-							{shortName}
-							{shortName !== name && "…"}
-						</bdi>
-						” will be deleted from this browser.
-					</AlertDialogDescription>
+					<AlertDialogTitle>{label}?</AlertDialogTitle>
+					<AlertDialogDescription className="wrap-anywhere">{description}</AlertDialogDescription>
 				</AlertDialogHeader>
+				{review}
 				<FieldError>{error}</FieldError>
 				<AlertDialogFooter>
 					<AlertDialogCancel disabled={busy}>Cancel</AlertDialogCancel>
@@ -94,7 +93,7 @@ function DeleteDialog({
 							void remove();
 						}}
 					>
-						{busy ? "Deleting…" : "Delete resume"}
+						{busy ? "Deleting…" : label}
 					</AlertDialogAction>
 				</AlertDialogFooter>
 			</AlertDialogContent>
@@ -389,23 +388,83 @@ function ImportDialog({
 }
 
 export default function WorkspaceDialogs({
-	kind,
-	id,
-	title,
+	dialog,
 	onClose,
 	restoreFocus,
 	onImported,
 	onDeleted,
+	onDeletedMany,
 }: DialogProps & {
-	kind: DialogKind;
-	id?: string;
-	title: string;
+	dialog: WorkspaceDialog;
 	onImported: (count: number) => void;
 	onDeleted: (id: string) => void;
+	onDeletedMany: (count: number) => void;
 }) {
 	const props = { onClose, restoreFocus };
-	if (kind === "delete" && id)
-		return <DeleteDialog {...props} title={title} id={id} onDeleted={onDeleted} />;
-	if (kind === "rename" && id) return <RenameDialog {...props} title={title} id={id} />;
-	if (kind === "import") return <ImportDialog {...props} onImported={onImported} />;
+	if (dialog.type === "delete") {
+		const name = dialog.title.trim() || "Untitled resume";
+		const shortName = truncateResumeTitle(name, deleteTitlePreviewLimit);
+		return (
+			<DeleteDialog
+				{...props}
+				label="Delete resume"
+				description={
+					<>
+						“
+						<bdi title={shortName === name ? undefined : name}>
+							{shortName}
+							{shortName !== name && "…"}
+						</bdi>
+						” will be deleted from this browser.
+					</>
+				}
+				onConfirm={async () => {
+					await editorStore.getState().deleteResume(dialog.resumeId);
+					onDeleted(dialog.resumeId);
+				}}
+			/>
+		);
+	}
+	if (dialog.type === "delete-many") {
+		const count = dialog.resumeIds.length;
+		const resumes = count === 1 ? "1 resume" : `${count.toLocaleString()} resumes`;
+		const remaining = count - dialog.resumeNames.length;
+		return (
+			<DeleteDialog
+				{...props}
+				label={`Delete ${resumes}`}
+				description={`${resumes} will be permanently deleted from this browser.`}
+				review={
+					<div className="min-w-0 border-y">
+						<ul aria-label="Resumes to delete" className="divide-y">
+							{dialog.resumeNames.map((title, index) => (
+								<li
+									key={dialog.resumeIds[index]}
+									className="flex min-w-0 items-center gap-2 py-2 text-sm"
+								>
+									<FileTextIcon
+										aria-hidden="true"
+										className="size-4 shrink-0 text-muted-foreground"
+									/>
+									<bdi className="line-clamp-2 wrap-anywhere">{title}</bdi>
+								</li>
+							))}
+						</ul>
+						{remaining > 0 && (
+							<p className="border-t py-2 text-xs text-muted-foreground">
+								and {remaining.toLocaleString()} more
+							</p>
+						)}
+					</div>
+				}
+				onConfirm={async () => {
+					const deletedCount = await editorStore.getState().deleteResumes(dialog.resumeIds);
+					onDeletedMany(deletedCount);
+				}}
+			/>
+		);
+	}
+	if (dialog.type === "rename")
+		return <RenameDialog {...props} title={dialog.title} id={dialog.resumeId} />;
+	return <ImportDialog {...props} onImported={onImported} />;
 }

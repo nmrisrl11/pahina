@@ -76,7 +76,10 @@ export default function Workspace() {
 	const busy = useStore(editorStore, (state) => state.isTransitioning);
 	const dialog = useStore(uiStore, (state) => {
 		const overlay = state.overlay;
-		return overlay?.type === "delete" || overlay?.type === "import" || overlay?.type === "rename"
+		return overlay?.type === "delete" ||
+			overlay?.type === "delete-many" ||
+			overlay?.type === "import" ||
+			overlay?.type === "rename"
 			? overlay
 			: null;
 	});
@@ -144,7 +147,8 @@ export default function Workspace() {
 		const request = focusReturn.current;
 		const target = request && document.getElementById(request.triggerId);
 		const fallback = request?.fallbackId && document.getElementById(request.fallbackId);
-		(target || fallback || document.getElementById("workspace-main"))?.focus();
+		const focusTarget = target && !target.matches(":disabled") ? target : fallback;
+		(focusTarget || document.getElementById("workspace-main"))?.focus();
 	}, []);
 	const focusLibrary = useCallback(() => {
 		const last = lastEditorId.current;
@@ -246,9 +250,7 @@ export default function Workspace() {
 			{dialog && (
 				<Suspense fallback={null}>
 					<WorkspaceDialogs
-						kind={dialog.type}
-						id={"resumeId" in dialog ? dialog.resumeId : undefined}
-						title={"title" in dialog ? dialog.title : ""}
+						dialog={dialog}
 						onClose={closeDialog}
 						restoreFocus={restoreFocus}
 						onDeleted={(id) => {
@@ -257,6 +259,20 @@ export default function Workspace() {
 							} else if (focusReturn.current?.fallbackId) {
 								focusReturn.current = { triggerId: focusReturn.current.fallbackId };
 							}
+						}}
+						onDeletedMany={(count) => {
+							if (dialog.type !== "delete-many") return;
+							focusReturn.current = {
+								triggerId: dialog.successFocusId,
+								fallbackId: "library-heading",
+							};
+							dialog.onDeleted();
+							setNotice({
+								error: false,
+								message: count
+									? `${count.toLocaleString()} ${count === 1 ? "resume" : "resumes"} deleted.`
+									: "The selected resumes were already deleted.",
+							});
 						}}
 						onImported={(count) => {
 							setNotice({
