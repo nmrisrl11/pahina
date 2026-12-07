@@ -132,8 +132,6 @@ export const resumeTitleSchema = z
 		message: `Use ${resumeTitleLimit} characters or fewer.`,
 	});
 
-const sectionRanks: readonly SectionType[] = coreSectionTypes;
-
 export const resumeDocumentSchema = resumeContentSchema
 	.extend({
 		id: z.uuid(),
@@ -145,7 +143,6 @@ export const resumeDocumentSchema = resumeContentSchema
 	.superRefine(({ sectionOrder }, ctx) => {
 		const usedIds = new Set<string>();
 		const usedTypes = new Set<SectionType>();
-		let lastRank = -1;
 
 		for (const [index, section] of sectionOrder.entries()) {
 			if (usedIds.has(section.id)) {
@@ -165,17 +162,6 @@ export const resumeDocumentSchema = resumeContentSchema
 				});
 			}
 			usedTypes.add(section.type);
-
-			const coreRank = sectionRanks.indexOf(section.type);
-			const rank = coreRank === -1 ? sectionRanks.length : coreRank;
-			if (rank < lastRank) {
-				ctx.addIssue({
-					code: "custom",
-					path: ["sectionOrder", index, "type"],
-					message: "Keep core sections in resume order before optional sections.",
-				});
-			}
-			lastRank = Math.max(lastRank, rank);
 		}
 	});
 

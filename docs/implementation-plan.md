@@ -223,7 +223,7 @@
    - **Education:** Institution, degree, location, dates, optional notes, reorder, and visibility toggles.
    - **Optional Sections (`+ Add Section`):** `Projects`, `Certifications`, `Languages`, and `Custom Section`, all editable (including custom section heading title), reorderable in `sectionOrder`, and toggleable.
 2. **Accessible Drag-and-Drop (`@dnd-kit`):**
-   - Keyboard, mouse, and touch reordering for optional sections, experience roles, bullets within roles, skill groups, contact links, education, and optional/custom entries using explicit `GripVerticalIcon` handles. Move Up and Move Down are available in the row menu. Core sections stay in their required print order.
+   - The MVP provides keyboard, mouse, and touch reordering for optional sections, experience roles, bullets within roles, skill groups, contact links, education, and optional/custom entries using explicit `GripVerticalIcon` handles. The post-MVP editor adds [top-level section reordering](roadmap.md#resume-section-reordering-implemented).
 3. **Live ATS Health Panel (`src/features/ats-panel/`):**
    - The toolbar `ATS Check` pill opens a desktop popover or a dialog on narrow screens.
    - Warnings and suggestions appear before passed checks. Actions can open and focus the relevant editor field, open the preview, or restore a standard section heading as an undoable edit.

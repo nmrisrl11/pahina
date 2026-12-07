@@ -130,7 +130,7 @@ export interface ResumeDocument {
 
 Workspace titles require 1–120 characters after trimming whitespace. The limit counts user-perceived characters, including combined accents and emoji. Existing documents and JSON backups preserve longer titles. Resume content fields have no character cap.
 
-Section IDs are unique. Core section types stay in summary, experience, skills, and education order. Their display headings are editable. New resumes default to **Skills**, and stored resumes and backups retain their section titles. Optional sections follow the core sections and can be reordered.
+Section IDs are unique, and each section type can appear once except custom sections. Header & Contact is stored separately and always appears first. The `sectionOrder` array stores the order of all other sections, including hidden ones. New resumes use Summary, Work Experience, Skills, and Education in that order. Added or restored sections are appended. Existing backups retain their section order and titles. Older app versions may reject backups containing a custom section order.
 
 ---
 

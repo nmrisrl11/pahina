@@ -40,11 +40,10 @@ Inspired by the proven local-first patterns in **Sulok** and **DayBook**:
 - Select individual resumes or use **Select all shown**. The selection bar stays within reach while scrolling and lets users clear the selection or review the resumes before deleting. Selections carry across **Show more** and sorting, and clear when the search changes. The count includes selections that sorting moved outside the shown rows.
 - One IndexedDB transaction deletes the selected resumes and their Library summaries and clears the last-active setting if it points to a deleted resume. If another tab tries to save a deleted resume, the editor keeps its draft available to export.
 
-### Resume section reordering
+### Resume section reordering (implemented)
 
-- Add a grip in each movable section header that moves the whole panel using a pointer, touch, or keyboard. Keep Header & Contact first. Decide whether optional sections can move between core sections when defining the new order rules.
-- Today, only optional sections reorder. Update the editor, schema, and fixed-order documentation together when core section reordering is implemented. Preserve the order of existing resumes and backups on import and reload.
-- Verify that each move is undoable, retains standard section headings, and produces the same single-column reading order in Preview, both PDF paths, Word, and plain text.
+- **Reorder sections** opens a compact list in the editor. Use the grips or the up and down buttons to move core and optional sections. Header & Contact stays first.
+- Each completed move is undoable. Preview, both PDF paths, Word, and plain text follow the saved order of visible sections. JSON backups also retain the positions of hidden sections.
 
 ### Paginated paper preview
 

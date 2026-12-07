@@ -78,6 +78,7 @@ interface EditorState {
 		typingKey?: string,
 	): void;
 	editOptionalSections(edit: OptionalSectionEdit, typingKey?: string): void;
+	moveSection(id: string, beforeId: string | null): void;
 	setSectionTitle(sectionId: string, title: string, typingKey: string): void;
 	toggleSection(sectionId: string): void;
 	showCoreSection(type: CoreSectionType): void;
@@ -281,6 +282,12 @@ export function createEditorStore() {
 					),
 				editOptionalSections: (edit, group) =>
 					changeDraft((draft) => editOptionalSection(draft, edit), group),
+				moveSection: (id, beforeId) =>
+					changeDraft((draft) =>
+						patch(draft, {
+							sectionOrder: editItemList(draft.sectionOrder, { type: "move", id, beforeId }),
+						}),
+					),
 				setSectionTitle: (id, title, group) =>
 					changeDraft(
 						(draft) =>
@@ -302,22 +309,13 @@ export function createEditorStore() {
 				showCoreSection: (type) =>
 					changeDraft((draft) => {
 						if (draft.sectionOrder.some((section) => section.type === type)) return draft;
-						const order = Object.keys(coreSectionTitles);
-						const sectionOrder = [
-							...draft.sectionOrder,
-							{
-								id: crypto.randomUUID(),
-								type,
-								title: coreSectionTitles[type],
-								visible: true,
-							},
-						];
-						const rank = (value: string) => {
-							const index = order.indexOf(value);
-							return index < 0 ? order.length : index;
+						return {
+							...draft,
+							sectionOrder: [
+								...draft.sectionOrder,
+								{ id: crypto.randomUUID(), type, title: coreSectionTitles[type], visible: true },
+							],
 						};
-						sectionOrder.sort((left, right) => rank(left.type) - rank(right.type));
-						return { ...draft, sectionOrder };
 					}),
 				restoreStandardHeading: (id) =>
 					changeDraft((draft) => {

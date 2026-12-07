@@ -22,11 +22,10 @@ export type OptionalSection = ResumeSectionConfig & {
 	type: Exclude<ResumeSectionConfig["type"], CoreSectionType>;
 };
 
-export type OptionalSectionEdit = ItemEdit<OptionalSection, "title" | "visible">;
-
-function isOptionalSection(section: ResumeSectionConfig): section is OptionalSection {
-	return !isCoreSectionType(section.type);
-}
+export type OptionalSectionEdit = Exclude<
+	ItemEdit<OptionalSection, "title" | "visible">,
+	{ type: "move" }
+>;
 
 export function editItemList<Item extends VisibleItem>(
 	items: Item[],
@@ -71,16 +70,6 @@ export function editOptionalSection(
 	draft: ResumeContent,
 	edit: OptionalSectionEdit,
 ): ResumeContent {
-	const core: ResumeSectionConfig[] = [];
-	const optional: OptionalSection[] = [];
-	for (const section of draft.sectionOrder) {
-		if (isOptionalSection(section)) {
-			optional.push(section);
-		} else {
-			core.push(section);
-		}
-	}
-
 	if (edit.type === "add") {
 		if (
 			draft.sectionOrder.some(
@@ -89,16 +78,16 @@ export function editOptionalSection(
 		) {
 			return draft;
 		}
+		return { ...draft, sectionOrder: [...draft.sectionOrder, edit.item] };
 	}
 
-	const updated = editItemList(optional, edit);
-	if (updated === optional) return draft;
-
-	const sectionOrder = [...core, ...updated];
+	const section = draft.sectionOrder.find(({ id }) => id === edit.id);
+	if (!section || isCoreSectionType(section.type)) return draft;
+	const sectionOrder = editItemList(draft.sectionOrder, edit);
+	if (sectionOrder === draft.sectionOrder) return draft;
 	if (edit.type !== "remove") return { ...draft, sectionOrder };
 
-	const removed = optional.find(({ id }) => id === edit.id);
-	if (removed?.type === "projects") return { ...draft, sectionOrder, projects: [] };
+	if (section.type === "projects") return { ...draft, sectionOrder, projects: [] };
 
 	const { [edit.id]: _removedEntries, ...customSections } = draft.customSections;
 	return { ...draft, sectionOrder, customSections };

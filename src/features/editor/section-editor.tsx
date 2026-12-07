@@ -36,24 +36,21 @@ export function sectionListScope(section: ResumeSectionConfig) {
 
 export function SectionEditor({
 	section,
-	title = documentSectionTitle(section),
 	children,
-	actions,
 	confirmation,
 	menuItems,
 	menuTriggerRef,
 	onMenuClose,
 }: {
 	section: ResumeSectionConfig;
-	title?: string;
 	children: ReactNode;
-	actions?: ReactNode;
 	confirmation?: ReactNode;
 	menuItems?: ReactNode;
 	menuTriggerRef?: Ref<HTMLButtonElement>;
 	onMenuClose?: (event: Event) => void;
 }) {
 	const { type, id } = section;
+	const title = documentSectionTitle(section);
 	const panelId = sectionPanelId(section);
 	const titleId = sectionTitleFieldId(id);
 	const renaming = useRef(false);
@@ -84,7 +81,6 @@ export function SectionEditor({
 							else if (isCoreSectionType(type)) editor.showCoreSection(type);
 						}}
 					/>
-					{actions}
 					{id && (
 						<DropdownMenu modal={false}>
 							<DropdownMenuTrigger asChild>

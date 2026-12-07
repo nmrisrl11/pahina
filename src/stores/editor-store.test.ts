@@ -77,12 +77,12 @@ describe("editor store", () => {
 		expect((await settingsRepository.get()).lastActiveResumeId).toBe(original?.id);
 	});
 
-	it("restores an omitted core section ahead of optional sections as one undoable edit", async () => {
+	it("appends an omitted core section without disturbing a custom order", async () => {
 		const editor = await initializedEditor();
 		const actions = editor.getState();
 		const resume = createBlankResume();
 		resume.sectionOrder = resume.sectionOrder.filter(({ type }) => type !== "education");
-		resume.sectionOrder.push({
+		resume.sectionOrder.unshift({
 			id: "projects",
 			type: "projects",
 			title: "Projects",
@@ -93,11 +93,11 @@ describe("editor store", () => {
 		actions.showCoreSection("education");
 		actions.showCoreSection("education");
 		expect(actions.getActiveResume()?.sectionOrder.map(({ type }) => type)).toEqual([
+			"projects",
 			"summary",
 			"experience",
 			"skills",
 			"education",
-			"projects",
 		]);
 		expect(editor.temporal.getState().pastStates).toHaveLength(1);
 		actions.undo();
@@ -186,7 +186,7 @@ describe("editor store", () => {
 		await actions.flush();
 	});
 
-	it("edits optional sections and their entries while keeping core order and undoing removals", async () => {
+	it("edits optional sections and their entries without resetting section order", async () => {
 		const editor = await initializedEditor();
 		const actions = editor.getState();
 		actions.editOptionalSections({
@@ -205,20 +205,62 @@ describe("editor store", () => {
 			type: "add",
 			item: { id: "bullet", text: "Coached a class", visible: true },
 		});
-		actions.editOptionalSections({ type: "move", id: "projects", beforeId: "custom" });
+		actions.moveSection("projects", "experience");
+		actions.moveSection("custom", "skills");
 		expect(actions.getActiveResume()?.sectionOrder.map(({ id }) => id)).toEqual([
 			"summary",
+			"projects",
+			"experience",
+			"custom",
+			"skills",
+			"education",
+		]);
+		actions.editOptionalSections({ type: "remove", id: "custom" });
+		expect(actions.getActiveResume()?.sectionOrder.map(({ id }) => id)).toEqual([
+			"summary",
+			"projects",
 			"experience",
 			"skills",
 			"education",
-			"projects",
-			"custom",
 		]);
-		actions.editOptionalSections({ type: "remove", id: "custom" });
 		expect(actions.getActiveResume()?.customSections.custom).toBeUndefined();
 		actions.undo();
 		expect(actions.getActiveResume()?.customSections.custom[0].bullets[0].id).toBe("bullet");
 		await actions.flush();
+	});
+
+	it("records a section move once, preserves section content, and reloads the saved order", async () => {
+		const editor = await initializedEditor();
+		const actions = editor.getState();
+		const original = actions.getActiveResume()!;
+		const originalDraft = editor.getState().draft;
+
+		actions.moveSection("summary", "experience");
+		actions.moveSection("education", "missing");
+		actions.moveSection("missing", null);
+		expect(editor.getState().draft).toBe(originalDraft);
+		expect(editor.temporal.getState().pastStates).toHaveLength(0);
+
+		actions.moveSection("education", "experience");
+		const moved = actions.getActiveResume()!;
+		expect(moved.sectionOrder.map(({ id }) => id)).toEqual([
+			"summary",
+			"education",
+			"experience",
+			"skills",
+		]);
+		expect(moved.sectionOrder[1]).toBe(original.sectionOrder[3]);
+		expect(moved.experience).toBe(original.experience);
+		expect(editor.temporal.getState().pastStates).toHaveLength(1);
+		actions.undo();
+		expect(actions.getActiveResume()?.sectionOrder).toBe(original.sectionOrder);
+		actions.redo();
+		await actions.flush();
+		await actions.openResume(original.id);
+		expect(actions.getActiveResume()?.sectionOrder).toEqual(moved.sectionOrder);
+		expect(await resumeRepository.getById(original.id)).toMatchObject({
+			sectionOrder: moved.sectionOrder,
+		});
 	});
 
 	it("finishes an in-flight write before saving a newer draft and backing up", async () => {

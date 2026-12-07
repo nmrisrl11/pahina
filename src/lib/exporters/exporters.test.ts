@@ -63,12 +63,14 @@ describe("plain-text exporter", () => {
 			highlights: [],
 			visible: true,
 		});
+		const [summary, experience, skills, education, projects] = resume.sectionOrder;
+		resume.sectionOrder = [summary, education, projects, experience, skills];
 		const text = serializeResumeText(resume);
 		expect(text.startsWith("Léa María Nguyễn\n")).toBe(true);
 		expect(text).toContain("Portfolio (https://example.com/)");
 		expect(text).toContain("- Rebuilt an inventory dashboard in React and TypeScript");
 		expect(text).toMatch(
-			/Summary[\s\S]+Work Experience[\s\S]+Education[\s\S]+Projects\nexample.com\/new \(https:\/\/example.com\/new\)/u,
+			/Summary[\s\S]+Education[\s\S]+Projects\nexample.com\/new \(https:\/\/example.com\/new\)[\s\S]+Work Experience/u,
 		);
 		for (const hidden of [
 			"Hidden link",
@@ -92,6 +94,8 @@ describe("Word exporter", () => {
 		resume.summary = "Accessibility in Hà Nội and 中文.";
 		resume.experience[0].bullets[1].visible = false;
 		resume.experience[1].visible = false;
+		const [summary, experience, skills, education] = resume.sectionOrder;
+		resume.sectionOrder = [summary, education, experience, skills];
 		const require = createRequire(import.meta.url);
 		const zip = createRequire(require.resolve("docx"))("jszip") as typeof import("jszip");
 		const archive = await zip.loadAsync(await Packer.toArrayBuffer(createWordDocument(resume)));
@@ -100,6 +104,7 @@ describe("Word exporter", () => {
 		expect(document).toContain("Léa María Nguyễn");
 		expect(document).toContain("Accessibility in Hà Nội and 中文.");
 		expect(document).toContain('w:val="Heading1"');
+		expect(document).toMatch(/>Summary<.*>Education<.*>Work Experience<.*>Skills</su);
 		expect(document).toContain("<w:numPr>");
 		expect(document).toContain('w:w="12240"');
 		expect(document).not.toContain("Partnered with design");
@@ -112,6 +117,8 @@ describe("JSON exporter", () => {
 	it("round-trips one resume, a workspace, and a bare resume", async () => {
 		const sample = createSampleResume("developer");
 		sample.sectionOrder[2].title = "Technical Skills";
+		sample.sectionOrder.unshift(sample.sectionOrder.pop()!);
+		sample.sectionOrder[2].visible = false;
 		sample.appearance.paperSize = "letter";
 		sample.experience[0].visible = false;
 		const time = new Date("2026-12-03T12:00:00Z");

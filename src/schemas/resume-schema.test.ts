@@ -51,25 +51,33 @@ describe("resume schema", () => {
 		expect(resumeDocumentSchema.parse(resume).basics).toEqual(resume.basics);
 	});
 
-	it("allows optional sections to move while preserving core order", () => {
+	it("preserves mixed section order and visibility when importing a backup", () => {
 		const resume = createBlankResume();
-		resume.sectionOrder.push(
-			{ id: "custom-a", type: "custom", title: "Volunteer Work", visible: true },
-			{ id: "certifications", type: "certifications", title: "Certifications", visible: true },
-		);
-		resume.customSections.certifications = [
-			{ id: "certificate", title: "Accessibility Fundamentals", visible: true, bullets: [] },
-		];
-		resume.sectionOrder.splice(4, 2, resume.sectionOrder[5], resume.sectionOrder[4]);
-		expect(resumeDocumentSchema.safeParse(resume).success).toBe(true);
-
-		resume.sectionOrder.unshift({
+		const [summary, experience, skills, education] = resume.sectionOrder;
+		const languages = {
 			id: "language",
 			type: "languages",
 			title: "Languages",
+			visible: false,
+		} as const;
+		const projects = {
+			id: "projects",
+			type: "projects",
+			title: "Projects",
 			visible: true,
-		});
-		expect(resumeDocumentSchema.safeParse(resume).success).toBe(false);
+		} as const;
+		resume.sectionOrder = [education, languages, summary, projects, experience, skills];
+		expect(resumeDocumentSchema.parse(resume).sectionOrder).toEqual(resume.sectionOrder);
+		expect(
+			parseBackupJson(
+				JSON.stringify({
+					app: "pahina",
+					exportVersion: 1,
+					exportedAt: "2026-12-03T10:00:00.000Z",
+					resumes: [resume],
+				}),
+			),
+		).toEqual({ success: true, data: [resume] });
 	});
 
 	it("rejects duplicate section identifiers and unsupported schema versions", () => {
@@ -81,6 +89,9 @@ describe("resume schema", () => {
 			visible: true,
 		});
 
+		expect(resumeDocumentSchema.safeParse(resume).success).toBe(false);
+		resume.sectionOrder.pop();
+		resume.sectionOrder.push({ ...resume.sectionOrder[0], id: "another-summary" });
 		expect(resumeDocumentSchema.safeParse(resume).success).toBe(false);
 		expect(
 			resumeDocumentSchema.safeParse({ ...createBlankResume(), schemaVersion: 2 }).success,

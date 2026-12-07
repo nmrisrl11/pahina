@@ -34,7 +34,7 @@ Read the relevant doc before scaffolding or implementing any feature:
    - The **resume document sheet** (`ResumeSheet`) uses the same isolated white-paper canvas and typography on screen and in browser print (`@page`, `@media print`). Both PDF paths use the preview’s page starts between document blocks. The browser handles fragmentation inside long blocks and custom print settings.
 
 3. **ATS-Safe Print Invariants (Never Break These):**
-   - Single-column, strictly linear DOM reading order (Header -> Summary -> Work Experience -> Skills -> Education -> Optional Sections).
+   - Single-column, strictly linear DOM reading order. Header & Contact always comes first, followed by sections in the saved order. New resumes start with Summary, Work Experience, Skills, and Education.
    - Never rasterize text into images (`html2canvas` / `jsPDF` are forbidden).
    - Keep `h1` `letter-spacing: 0` (or positive) with explicit `word-spacing` so PDF OCR / ATS extractors never collapse spaces in the candidate's name.
    - Use real `<a href="...">` links, real `<ul><li>` lists, and semantic headings. Default to `Summary`, `Work Experience`, `Skills`, and `Education`. The ATS checker also accepts `Technical Skills` for Skills.

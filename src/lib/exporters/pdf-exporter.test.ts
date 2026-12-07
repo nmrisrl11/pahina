@@ -100,17 +100,22 @@ it("places the next role below the wrapped final bullet in a tagged PDF", async 
 });
 
 it.each([
-	{ before: 2, firstLine: "Skills" },
-	{ before: 4, firstLine: "Backend: PostgreSQL" },
+	{ before: 2, firstLine: "Skills", reordered: false },
+	{ before: 4, firstLine: "Backend: PostgreSQL", reordered: false },
+	{ before: 3, firstLine: "Summary", reordered: true },
 ])(
 	"starts a new PDF page at the preview’s selected block ($firstLine)",
-	async ({ before, firstLine }) => {
+	async ({ before, firstLine, reordered }) => {
 		const resume = createBlankResume();
 		resume.summary = "Builds accessible web applications.";
 		resume.skills = [
 			{ id: "frontend", visible: true, category: "Frontend", items: ["React", "TypeScript"] },
 			{ id: "backend", visible: true, category: "Backend", items: ["PostgreSQL"] },
 		];
+		if (reordered) {
+			const [summary, experience, skills, education] = resume.sectionOrder;
+			resume.sectionOrder = [skills, summary, experience, education];
+		}
 		const { layout, warnings } = await renderDocumentWithLayout(
 			createPdfDocument(
 				{

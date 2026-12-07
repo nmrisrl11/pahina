@@ -1,6 +1,8 @@
-import { useCallback, useEffect, useState } from "react";
+import { ListOrderedIcon } from "lucide-react";
+import { memo, useCallback, useEffect, useMemo, useState } from "react";
 import { useStore } from "zustand";
 import { Accordion } from "@/components/ui/accordion";
+import { Button } from "@/components/ui/button";
 import { ContactSection, contactPanelId } from "@/features/editor/contact-section";
 import {
 	EducationSection,
@@ -9,9 +11,10 @@ import {
 } from "@/features/editor/core-sections";
 import { editorId } from "@/features/editor/editor-controls";
 import { EditorDragContext } from "@/features/editor/editor-sortable";
-import { AddOptionalSection, OptionalPanels } from "@/features/editor/optional-sections";
+import { AddOptionalSection, OptionalPanel } from "@/features/editor/optional-sections";
 import { ResumeTitle } from "@/features/editor/resume-title";
 import { sectionPanelId } from "@/features/editor/section-editor";
+import { SectionOrderEditor, sectionOrderEditorId } from "@/features/editor/section-order-editor";
 import { SummarySection } from "@/features/editor/summary-section";
 import {
 	coreSectionTitles,
@@ -24,6 +27,7 @@ import type { OptionalSection } from "@/stores/resume-edits";
 import { uiStore } from "@/stores/ui-store";
 
 const openByDefault = [contactPanelId];
+const noSections: readonly ResumeSectionConfig[] = [];
 const coreEditors = {
 	summary: SummarySection,
 	experience: ExperienceSection,
@@ -39,11 +43,24 @@ const fixedPanelIds = new Set([
 	...coreTypes.map((type) => sectionPanelId(missingCore[type])),
 ]);
 
+const ResumeSectionPanel = memo(function ResumeSectionPanel({
+	section,
+}: {
+	section: ResumeSectionConfig;
+}) {
+	if (isCoreSectionType(section.type)) {
+		const Editor = coreEditors[section.type];
+		return <Editor section={section} />;
+	}
+	return <OptionalPanel section={section} />;
+});
+
 export function ResumeEditor() {
 	const resumeId = useStore(editorStore, ({ metadata }) => metadata?.id);
-	const sections = useStore(editorStore, ({ draft }) => draft?.sectionOrder);
+	const sections = useStore(editorStore, ({ draft }) => draft?.sectionOrder ?? noSections);
 	const busy = useStore(editorStore, (state) => state.isTransitioning);
 	const [open, setOpen] = useState(openByDefault);
+	const [reordering, setReordering] = useState(false);
 	const request = useStore(uiStore, (state) => state.editorFocus);
 	const openPanel = useCallback((panelId: string) => {
 		const existing = new Set(editorStore.getState().draft?.sectionOrder.map(sectionPanelId));
@@ -52,11 +69,20 @@ export function ResumeEditor() {
 			return next.includes(panelId) ? next : [...next, panelId];
 		});
 	}, []);
-	const optional =
-		sections?.filter((section): section is OptionalSection => !isCoreSectionType(section.type)) ??
-		[];
-
-	const visiblePanelIds = new Set([...fixedPanelIds, ...optional.map(sectionPanelId)]);
+	const { orderedPanels, optional, visiblePanelIds } = useMemo(() => {
+		const optional = sections.filter(
+			(section): section is OptionalSection => !isCoreSectionType(section.type),
+		);
+		const present = new Set(sections.map(({ type }) => type));
+		return {
+			orderedPanels: [
+				...sections,
+				...coreTypes.filter((type) => !present.has(type)).map((type) => missingCore[type]),
+			],
+			optional,
+			visiblePanelIds: new Set([...fixedPanelIds, ...optional.map(sectionPanelId)]),
+		};
+	}, [sections]);
 	const activeRequest = request?.resumeId === resumeId ? request : null;
 	const panels = open.filter((id) => visiblePanelIds.has(id));
 	if (
@@ -74,6 +100,7 @@ export function ResumeEditor() {
 				uiStore.getState().clearEditorFocus(request);
 				return;
 			}
+			setReordering(false);
 
 			const row = request.rowId && document.getElementById(request.rowId);
 			const trigger = row
@@ -103,18 +130,33 @@ export function ResumeEditor() {
 			<ResumeTitle resumeId={resumeId} busy={busy} />
 			<fieldset disabled={busy} className="flex min-w-0 flex-col gap-3">
 				<legend className="sr-only">Resume editor</legend>
-				<EditorDragContext>
-					<Accordion type="multiple" value={panels} onValueChange={setOpen} className="border-t">
-						<ContactSection />
-						{coreTypes.map((type) => {
-							const Editor = coreEditors[type];
-							const section = sections?.find((item) => item.type === type) ?? missingCore[type];
-							return <Editor key={type} section={section} />;
-						})}
-						<OptionalPanels sections={optional} />
-					</Accordion>
-				</EditorDragContext>
-				<AddOptionalSection sections={optional} openPanel={openPanel} />
+				{(sections.length > 1 || reordering) && (
+					<Button
+						type="button"
+						variant="ghost"
+						className="self-end pointer-coarse:min-h-11"
+						aria-expanded={reordering}
+						aria-controls={sectionOrderEditorId}
+						onClick={() => setReordering((current) => !current)}
+					>
+						<ListOrderedIcon data-icon="inline-start" />
+						{reordering ? "Done reordering" : "Reorder sections"}
+					</Button>
+				)}
+				<div id={sectionOrderEditorId} hidden={!reordering}>
+					{reordering && <SectionOrderEditor sections={sections} />}
+				</div>
+				<div className={reordering ? "hidden" : "flex min-w-0 flex-col gap-3"}>
+					<EditorDragContext>
+						<Accordion type="multiple" value={panels} onValueChange={setOpen} className="border-t">
+							<ContactSection />
+							{orderedPanels.map((section) => (
+								<ResumeSectionPanel key={sectionPanelId(section)} section={section} />
+							))}
+						</Accordion>
+					</EditorDragContext>
+					<AddOptionalSection sections={optional} openPanel={openPanel} />
+				</div>
 			</fieldset>
 		</section>
 	);
