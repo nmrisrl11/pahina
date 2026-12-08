@@ -213,10 +213,15 @@ test.describe("first visit on mobile", () => {
 		await page.addInitScript(() => {
 			new MutationObserver(() => {
 				const main = document.querySelector(".resume-library");
-				if (main && !main.querySelector("ul")) {
+				if (main && main.getAttribute("aria-busy") !== "true" && !main.querySelector("ul")) {
 					document.documentElement.dataset.renderedWithoutResumes = "";
 				}
-			}).observe(document, { childList: true, subtree: true });
+			}).observe(document, {
+				childList: true,
+				subtree: true,
+				attributes: true,
+				attributeFilter: ["aria-busy"],
+			});
 		});
 		await page.reload();
 		await expect(page.getByRole("heading", { name: "Library" })).toBeVisible();
