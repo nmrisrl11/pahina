@@ -1,4 +1,4 @@
-import { memo, useLayoutEffect, useRef, useState } from "react";
+import { memo, type CSSProperties, useLayoutEffect, useRef, useState } from "react";
 import { useStore } from "zustand";
 import { useShallow } from "zustand/react/shallow";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
@@ -19,6 +19,8 @@ function selectSheet({
 type PreviewPaneProps = {
 	onError: (error: unknown) => void;
 };
+
+const pageGap = 28;
 
 const PreviewDocument = memo(function PreviewDocument({
 	resume,
@@ -43,6 +45,32 @@ const PreviewDocument = memo(function PreviewDocument({
 		let frame = 0;
 		let pagesChanged = true;
 		let invalidate = false;
+		let shiftedBlocks = new Set<HTMLElement>();
+		const applyPageOffsets = (plan: PreviewPagination) => {
+			const shifted = new Set<HTMLElement>();
+			if (plan.breaks.length && plan.breaks.every(({ beforeBlock }) => beforeBlock !== null)) {
+				const blocks = sheet.querySelectorAll<HTMLElement>("[data-resume-block]");
+				let pageIndex = 0;
+				let offset = 0;
+				for (const [index, block] of blocks.entries()) {
+					const next = plan.breaks[pageIndex];
+					if (next?.beforeBlock === index) {
+						pageIndex += 1;
+						offset = pageIndex * plan.paperHeight + plan.marginTop - next.offset;
+					}
+					if (pageIndex === 0) continue;
+					block.style.setProperty(
+						"--resume-page-position",
+						`0 calc(${offset}px + ${pageIndex} * var(--resume-preview-gap))`,
+					);
+					shifted.add(block);
+				}
+			}
+			for (const block of shiftedBlocks) {
+				if (!shifted.has(block)) block.style.removeProperty("--resume-page-position");
+			}
+			shiftedBlocks = shifted;
+		};
 		const measure = () => {
 			const width = viewport.clientWidth;
 			const sheetHeight = sheet.offsetHeight;
@@ -65,8 +93,11 @@ const PreviewDocument = memo(function PreviewDocument({
 			pagesChanged = false;
 			invalidate = false;
 			const next = measurePagination(sheet);
+			applyPageOffsets(next);
 			setPagination((previous) =>
 				previous?.pageCount === next.pageCount &&
+				previous.paperHeight === next.paperHeight &&
+				previous.marginTop === next.marginTop &&
 				previous.lastPageLineCount === next.lastPageLineCount &&
 				previous.breaks.every(
 					({ offset, beforeBlock }, index) =>
@@ -102,6 +133,7 @@ const PreviewDocument = memo(function PreviewDocument({
 			observer.disconnect();
 			document.fonts.removeEventListener("loadingdone", onFontsReady);
 			cancelAnimationFrame(frame);
+			for (const block of shiftedBlocks) block.style.removeProperty("--resume-page-position");
 			scheduleRef.current = null;
 			measureRef.current = null;
 			uiStore.getState().setPageEstimate(null);
@@ -118,7 +150,11 @@ const PreviewDocument = memo(function PreviewDocument({
 
 	const scale =
 		zoom === "fit" ? Math.min(1, (dimensions.width || paper.width) / paper.width) : zoom / 100;
-	const height = Math.max(paper.height, dimensions.sheetHeight);
+	const paged = pagination && pagination.breaks.every(({ beforeBlock }) => beforeBlock !== null);
+	const pageHeight = (pagination?.paperHeight ?? paper.height) * scale;
+	const height = paged
+		? pagination.pageCount * pageHeight + (pagination.pageCount - 1) * pageGap
+		: Math.max(paper.height, dimensions.sheetHeight) * scale;
 
 	return (
 		<section
@@ -140,10 +176,15 @@ const PreviewDocument = memo(function PreviewDocument({
 					{pagination && (
 						<span
 							className="font-mono text-xs text-muted-foreground"
-							title="Estimated page count"
+							title={paged ? undefined : "Estimated page count"}
 							role="status"
 						>
 							· {pagination.pageCount} {pagination.pageCount === 1 ? "page" : "pages"}
+						</span>
+					)}
+					{pagination && !paged && (
+						<span className="text-xs text-muted-foreground">
+							Long content may split differently in print.
 						</span>
 					)}
 				</div>
@@ -180,32 +221,55 @@ const PreviewDocument = memo(function PreviewDocument({
 				<div ref={viewportRef} data-resume-print-flow="true">
 					<div
 						className="resume-preview-frame"
-						style={{ width: paper.width * scale, height: height * scale }}
+						data-paged={paged || undefined}
+						style={{ width: paper.width * scale, height }}
 						data-resume-print-flow="true"
 					>
+						{paged &&
+							Array.from({ length: pagination.pageCount }, (_, index) => (
+								<div
+									key={index}
+									className="resume-preview-page"
+									style={{ top: index * (pageHeight + pageGap), height: pageHeight }}
+									aria-hidden="true"
+									data-print-hide="true"
+								>
+									{pagination.pageCount > 1 && (
+										<span className="resume-preview-page-label font-mono text-xs text-muted-foreground">
+											Page {index + 1}
+										</span>
+									)}
+								</div>
+							))}
 						<div className="absolute inset-0 overflow-clip" data-resume-print-flow="true">
 							<div
 								className="resume-preview-canvas"
-								style={{ transform: `scale(${scale})` }}
+								style={
+									{
+										transform: `scale(${scale})`,
+										"--resume-preview-gap": `${pageGap / scale}px`,
+									} as CSSProperties
+								}
 								data-resume-print-flow="true"
 							>
 								<ResumeSheet ref={sheetRef} resume={resume} />
 							</div>
 						</div>
-						{pagination?.breaks.map(({ offset }, index) => (
-							<div
-								key={offset}
-								className="resume-page-guide"
-								style={{ top: offset * scale }}
-								aria-hidden="true"
-								data-print-hide="true"
-							>
-								<span className="resume-page-guide-label rounded-sm border bg-surface px-1 font-mono text-xs text-muted-foreground">
-									<span className="hidden sm:inline">Page </span>
-									{index + 2}
-								</span>
-							</div>
-						))}
+						{!paged &&
+							pagination?.breaks.map(({ offset }, index) => (
+								<div
+									key={offset}
+									className="resume-page-guide"
+									style={{ top: offset * scale }}
+									aria-hidden="true"
+									data-print-hide="true"
+								>
+									<span className="resume-page-guide-label rounded-sm border bg-surface px-1 font-mono text-xs text-muted-foreground">
+										<span className="hidden sm:inline">Page </span>
+										{index + 2}
+									</span>
+								</div>
+							))}
 					</div>
 				</div>
 			</div>

@@ -45,8 +45,7 @@ Inspired by the proven local-first patterns in **Sulok** and **DayBook**:
 - **Reorder sections** in the **Sections** heading opens a compact list in the editor. Use the grips or the up and down buttons to move core and optional sections. The pinned Header & Contact row stays first.
 - Each completed move is undoable. Preview, both PDF paths, Word, and plain text follow the saved order of visible sections. JSON backups also retain the positions of hidden sections.
 
-### Paginated paper preview
+### Paginated paper preview (implemented)
 
-- Revisit separate A4 and Letter page frames if users still struggle to locate page starts with the numbered v1 guides. Keep page labels outside the resume content and support Fit, 75%, and 100% zoom.
-- Use the same page starts for Preview and both PDF paths when breaks fall between document blocks. Define how Preview represents oversized blocks that browser print can split and how it describes estimates when printer settings change the result.
-- Compare A4 and Letter across margins, densities, and font presets. Include a break between roles, a heading kept with its first entry, and an entry longer than one page. Verify selectable text, links, and reading order in both PDFs.
+- Preview shows separate A4 and Letter sheets with page labels outside the resume content. Fit, 75%, and 100% zoom keep the same page starts.
+- Preview and both PDF paths use the same starts for breaks between blocks. For a break inside a long entry or paragraph, Preview shows estimated guides and browser print handles the split. Custom printer settings can change the result.

@@ -4,7 +4,11 @@ type BlockKind = "heading" | "entry" | "flow";
 type Position = { top: number; bottom: number };
 export type PaginationBlock = Position & { kind: BlockKind };
 export type PageBreak = { offset: number; beforeBlock: number | null };
-export type PreviewPagination = AtsPageEstimate & { breaks: PageBreak[] };
+export type PreviewPagination = AtsPageEstimate & {
+	breaks: PageBreak[];
+	marginTop: number;
+	paperHeight: number;
+};
 
 const roundingAllowance = 0.5;
 
@@ -78,6 +82,16 @@ function countTrailingLines(
 }
 
 export function measurePagination(sheet: HTMLElement): PreviewPagination {
+	// Screen-only offsets must not enter the measurements used by either PDF path.
+	sheet.setAttribute("data-resume-measuring", "");
+	try {
+		return measureUnpaginatedSheet(sheet);
+	} finally {
+		sheet.removeAttribute("data-resume-measuring");
+	}
+}
+
+function measureUnpaginatedSheet(sheet: HTMLElement): PreviewPagination {
 	const style = getComputedStyle(sheet);
 	const paperHeight = Number.parseFloat(style.minHeight);
 	const paddingTop = Number.parseFloat(style.paddingTop);
@@ -87,7 +101,7 @@ export function measurePagination(sheet: HTMLElement): PreviewPagination {
 	const scale = sheetRect.width / Number.parseFloat(style.width);
 
 	if (sheetRect.height / scale <= paperHeight + roundingAllowance)
-		return { pageCount: 1, breaks: [] };
+		return { pageCount: 1, breaks: [], marginTop: paddingTop, paperHeight };
 
 	const origin = sheetRect.top + paddingTop * scale;
 	const entries = Array.from(
@@ -122,5 +136,7 @@ export function measurePagination(sheet: HTMLElement): PreviewPagination {
 		pageCount: breaks.length + 1,
 		breaks: breaks.map(({ offset, beforeBlock }) => ({ offset: paddingTop + offset, beforeBlock })),
 		lastPageLineCount,
+		marginTop: paddingTop,
+		paperHeight,
 	};
 }

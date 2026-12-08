@@ -297,6 +297,36 @@
 	box-shadow: 0 8px 32px rgb(0 0 0 / 0.08);
 }
 
+.resume-preview-frame[data-paged] {
+	background: transparent;
+	box-shadow: none;
+}
+
+.resume-preview-page {
+	position: absolute;
+	inset-inline: 0;
+	background: var(--sheet-bg);
+	box-shadow: 0 8px 32px rgb(0 0 0 / 0.08);
+	pointer-events: none;
+}
+
+.resume-preview-page-label {
+	position: absolute;
+	inset-inline-start: 0;
+	inset-block-end: calc(100% + 4px);
+	white-space: nowrap;
+}
+
+@media screen {
+	.resume-preview-frame[data-paged] .resume-sheet {
+		background: transparent;
+	}
+
+	.resume-sheet:not([data-resume-measuring]) [data-resume-block] {
+		translate: var(--resume-page-position, none);
+	}
+}
+
 .resume-preview-canvas {
 	position: absolute;
 	inset: 0 auto auto 0;

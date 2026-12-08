@@ -139,7 +139,7 @@ Every print stylesheet rule in `src/styles/print.css` must preserve these invari
 - **Hyperlinks:** Render clean display labels (`nmrisrl.dev`, `github.com/nmrisrl11`) with full `https://` / `mailto:` `href` attributes and zero decorative icons inside link text.
 - **No columns / tables for layout:** Strictly linear top-to-bottom block flow so every ATS parses sections in exact reading order.
 
-The print stylesheet uses named pages for paper and margin presets. The workspace uses the same sheet on screen and in print. The preview marks estimated breaks at the paper edges and labels the next page in the gutter. Both PDF exports use the preview’s page starts when the breaks fall between document blocks.
+The print stylesheet uses named pages for paper and margin presets. Preview shows separate A4 or Letter sheets when the breaks fall between document blocks. Page labels sit above the sheets in the workspace. Both PDF exports use those page starts. If a break falls within a long block, Preview shows a continuous sheet with estimated break guides and browser print handles the split.
 
 **Download PDF** uses Forme with embedded fonts. **Print / save as PDF** uses the browser’s `ResumeSheet` layout and handles breaks within long blocks. Printer settings can affect the final pagination.
 
