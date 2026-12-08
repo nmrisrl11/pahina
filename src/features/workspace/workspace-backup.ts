@@ -4,7 +4,9 @@ import { editorStore } from "@/stores/editor-store";
 
 export function exportActiveResume() {
 	const resume = editorStore.getState().getActiveResume();
-	if (resume) downloadJsonBackup([resume], resumeExportFilename(resume, "json"));
+	if (!resume) return false;
+	downloadJsonBackup([resume], resumeExportFilename(resume, "json"));
+	return true;
 }
 
 export async function exportWorkspace() {

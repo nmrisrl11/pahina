@@ -319,7 +319,8 @@ export function ResumeLibrary() {
 	const selectionCount = `${selected.length.toLocaleString()} selected`;
 	const hiddenCount =
 		hiddenSelections > 0 ? `${hiddenSelections.toLocaleString()} outside this view` : "";
-	const { openDialog, onError, focusLibrary } = useOutletContext<WorkspaceContext>();
+	const { openDialog, onError, focusLibrary, showNotice, setSelectionToolbar } =
+		useOutletContext<WorkspaceContext>();
 	const { key } = useLocation();
 	const navigate = useNavigate();
 	const focused = useRef(false);
@@ -415,7 +416,12 @@ export function ResumeLibrary() {
 				<div className="workspace-toolbar-inner mx-auto flex w-full max-w-4xl flex-wrap items-center justify-between gap-2">
 					<WorkspaceBrand />
 					<div className="flex items-center gap-1">
-						<BackupMenu disabled={busy} onError={onError} openDialog={openDialog} />
+						<BackupMenu
+							disabled={busy}
+							onError={onError}
+							openDialog={openDialog}
+							showNotice={showNotice}
+						/>
 						<ThemeMenu onError={onError} />
 					</div>
 				</div>
@@ -609,6 +615,8 @@ export function ResumeLibrary() {
 					hiddenCount={hiddenCount}
 					disabled={selectionDisabled}
 					onError={onError}
+					showNotice={showNotice}
+					setSelectionToolbar={setSelectionToolbar}
 					clearAction={
 						<Button
 							type="button"

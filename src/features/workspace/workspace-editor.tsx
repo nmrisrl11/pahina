@@ -48,7 +48,8 @@ function SampleBanner({ onError }: { onError: (error: unknown) => void }) {
 export function Component() {
 	const { id } = useParams();
 	const { resumes } = useLoaderData<typeof loadResume>();
-	const { isInitialLocation, onError, openDialog } = useOutletContext<WorkspaceContext>();
+	const { isInitialLocation, onError, openDialog, showNotice } =
+		useOutletContext<WorkspaceContext>();
 	const activeId = useStore(editorStore, (state) => state.metadata?.id);
 	const canPrint = activeId === id;
 	const navigate = useNavigate();
@@ -76,6 +77,7 @@ export function Component() {
 				resumes={resumes}
 				onError={onError}
 				openDialog={openDialog}
+				showNotice={showNotice}
 				onOpenResume={openResume}
 				print={print}
 				canPrint={canPrint}

@@ -263,14 +263,16 @@ export const WorkspaceToolbar = memo(function WorkspaceToolbar({
 	resumes,
 	onError,
 	openDialog,
+	showNotice,
 	onOpenResume,
 	print,
 	canPrint,
-}: ToolbarActions & {
-	resumes: ResumeSummary[];
-	print: () => void;
-	canPrint: boolean;
-}) {
+}: ToolbarActions &
+	Pick<WorkspaceContext, "showNotice"> & {
+		resumes: ResumeSummary[];
+		print: () => void;
+		canPrint: boolean;
+	}) {
 	const busy = useStore(editorStore, (state) => state.isTransitioning);
 	return (
 		<header className="workspace-toolbar border-b bg-surface" data-print-hide="true">
@@ -301,9 +303,16 @@ export const WorkspaceToolbar = memo(function WorkspaceToolbar({
 						includeCurrent={canPrint}
 						onError={onError}
 						openDialog={openDialog}
+						showNotice={showNotice}
 					/>
 					<ThemeMenu onError={onError} />
-					<ExportMenu disabled={busy} canPrint={canPrint} print={print} onError={onError} />
+					<ExportMenu
+						disabled={busy}
+						canPrint={canPrint}
+						print={print}
+						onError={onError}
+						showNotice={showNotice}
+					/>
 				</div>
 			</div>
 		</header>

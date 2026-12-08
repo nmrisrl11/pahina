@@ -93,7 +93,8 @@ test("shows export progress for a slow PDF and reports the browser handoff", asy
 
 		worker.release();
 		expect((await download).suggestedFilename()).toBe("Mara Reyes - Resume.pdf");
-		await expect(status).toHaveText("Download started");
+		const toast = page.locator(".workspace-notices").getByRole("status");
+		await expect(toast).toContainText("Download started");
 		await expect(exportButton).toHaveAttribute("aria-busy", "false");
 		await expect(status).toHaveCount(0);
 	} finally {

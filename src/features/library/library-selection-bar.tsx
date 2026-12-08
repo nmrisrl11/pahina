@@ -20,7 +20,8 @@ import {
 } from "@/components/ui/dropdown-menu";
 import type { ResumeSummary } from "@/db/repositories/resume-repository";
 import type { BatchFile, BatchFormat, BatchResult } from "@/features/library/library-downloads";
-import { resumePath } from "@/features/workspace/workspace-navigation";
+import { resumePath, type WorkspaceContext } from "@/features/workspace/workspace-navigation";
+import type { WorkspaceSuccess } from "@/features/workspace/workspace-notices";
 import { downloadBlob } from "@/lib/exporters/download";
 import { AppFeatureLoadError, loadAppFeature } from "@/lib/load-app-feature";
 
@@ -54,14 +55,15 @@ export function LibrarySelectionBar({
 	hiddenCount,
 	disabled,
 	onError,
+	showNotice,
+	setSelectionToolbar,
 	clearAction,
 	children,
-}: {
+}: Pick<WorkspaceContext, "onError" | "showNotice" | "setSelectionToolbar"> & {
 	selected: readonly ResumeSummary[];
 	count: string;
 	hiddenCount: string;
 	disabled: boolean;
-	onError: (error: unknown) => void;
 	clearAction: ReactNode;
 	children: ReactNode;
 }) {
@@ -69,12 +71,17 @@ export function LibrarySelectionBar({
 	const active = useRef<AbortController | null>(null);
 	const trigger = useRef<HTMLButtonElement>(null);
 	const dismiss = useRef<HTMLButtonElement>(null);
+	const savedNotice = useRef<WorkspaceSuccess | null>(null);
 
 	useEffect(() => () => active.current?.abort(), []);
 
 	function close() {
 		active.current?.abort();
 		active.current = null;
+		if (savedNotice.current) {
+			showNotice(savedNotice.current);
+			savedNotice.current = null;
+		}
 		setJob(null);
 	}
 
@@ -152,7 +159,12 @@ export function LibrarySelectionBar({
 	return (
 		<>
 			{selected.length > 0 && (
-				<div role="group" aria-label="Selected resumes" className="library-selection-bar">
+				<div
+					ref={setSelectionToolbar}
+					role="group"
+					aria-label="Selected resumes"
+					className="library-selection-bar"
+				>
 					<div className="library-selection-summary">
 						<div aria-hidden="true" className="min-w-0 ps-1">
 							<p className="font-mono text-sm font-medium tabular-nums">{count}</p>
@@ -300,6 +312,13 @@ export function LibrarySelectionBar({
 								onClick={() => {
 									if (!job.file) return;
 									downloadBlob(job.file.blob, job.file.filename);
+									savedNotice.current = {
+										message: backup ? "Backup download started" : "Download started",
+										detail: job.file.filename.endsWith(".zip")
+											? `${ready.toLocaleString()} ${ready === 1 ? "file" : "files"} in one ZIP`
+											: undefined,
+										download: true,
+									};
 									setJob({ ...job, saved: true });
 								}}
 							>

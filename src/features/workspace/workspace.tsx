@@ -1,5 +1,5 @@
-import { CircleAlertIcon, XIcon } from "lucide-react";
-import { lazy, Suspense, useCallback, useEffect, useRef, useState } from "react";
+import { CircleAlertIcon } from "lucide-react";
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
 	Outlet,
 	useBlocker,
@@ -21,6 +21,11 @@ import {
 	type DialogRequest,
 	type WorkspaceContext,
 } from "@/features/workspace/workspace-navigation";
+import {
+	WorkspaceNotices,
+	type WorkspaceNotice,
+	type WorkspaceSuccess,
+} from "@/features/workspace/workspace-notices";
 import { useTheme } from "@/hooks/use-theme";
 import { AppFeatureLoadError, loadAppFeature } from "@/lib/load-app-feature";
 import { cn } from "@/lib/utils";
@@ -36,7 +41,7 @@ function SaveError({ onError }: { onError: (error: unknown) => void }) {
 	if (!error) return null;
 
 	return (
-		<Alert variant="destructive" className="pointer-events-auto shadow-md" data-print-hide="true">
+		<Alert variant="destructive" className="pointer-events-auto" data-print-hide="true">
 			<CircleAlertIcon />
 			<AlertTitle>Changes are unsaved</AlertTitle>
 			<AlertDescription className="flex flex-wrap items-center gap-2">
@@ -71,7 +76,9 @@ function SaveError({ onError }: { onError: (error: unknown) => void }) {
 }
 
 export default function Workspace() {
-	const [notice, setNotice] = useState<{ message: string; error: boolean; canReload?: boolean }>();
+	const [notice, setNotice] = useState<WorkspaceNotice>();
+	const [selectionToolbar, setSelectionToolbar] = useState<HTMLDivElement | null>(null);
+	const shell = useRef<HTMLDivElement>(null);
 	const theme = useStore(uiStore, (state) => state.theme);
 	const busy = useStore(editorStore, (state) => state.isTransitioning);
 	const dialog = useStore(uiStore, (state) => {
@@ -137,6 +144,12 @@ export default function Workspace() {
 			canReload: cause instanceof AppFeatureLoadError,
 		});
 	}, []);
+	const showNotice = useCallback((next: WorkspaceSuccess) => {
+		setNotice((current) => (current?.canReload ? current : { ...next }));
+	}, []);
+	const dismissNotice = useCallback((dismissed: WorkspaceNotice) => {
+		setNotice((current) => (current === dismissed ? undefined : current));
+	}, []);
 	const openDialog = useCallback(({ triggerId, fallbackId, ...dialog }: DialogRequest) => {
 		focusReturn.current = { triggerId, fallbackId };
 		uiStore.getState().setOverlay(dialog);
@@ -157,10 +170,21 @@ export default function Workspace() {
 		(row || document.getElementById("library-heading"))?.focus();
 	}, [isInitialLocation]);
 
-	const context: WorkspaceContext = { isInitialLocation, onError, openDialog, focusLibrary };
+	const context = useMemo<WorkspaceContext>(
+		() => ({
+			isInitialLocation,
+			onError,
+			openDialog,
+			focusLibrary,
+			showNotice,
+			setSelectionToolbar,
+		}),
+		[isInitialLocation, onError, openDialog, focusLibrary, showNotice],
+	);
 	return (
 		<TooltipProvider delayDuration={400}>
 			<div
+				ref={shell}
 				className={cn(
 					"workspace-shell flex min-h-(--workspace-height) flex-col",
 					editorId && "lg:h-(--workspace-height)",
@@ -206,47 +230,15 @@ export default function Workspace() {
 					</Tooltip>
 				</footer>
 			</div>
-			<div
-				className="workspace-notices pointer-events-none fixed z-20 grid gap-2"
-				data-print-hide="true"
+			<WorkspaceNotices
+				notice={notice}
+				dismiss={dismissNotice}
+				onError={onError}
+				toolbar={selectionToolbar}
+				shell={shell}
 			>
 				<SaveError onError={onError} />
-				{notice && (
-					<Alert
-						role={notice.error ? "alert" : "status"}
-						variant={notice.error ? "destructive" : "default"}
-						className="pointer-events-auto flex items-center gap-3 shadow-md"
-					>
-						<AlertDescription className="min-w-0 flex-1 wrap-anywhere">
-							{notice.message}
-							{notice.canReload && (
-								<Button
-									variant="supporting"
-									size="sm"
-									className="mt-2 flex w-fit"
-									onClick={() => {
-										void editorStore
-											.getState()
-											.flush()
-											.then(() => window.location.reload())
-											.catch(onError);
-									}}
-								>
-									Reload Pahina
-								</Button>
-							)}
-						</AlertDescription>
-						<Button
-							variant="ghost"
-							size="icon-sm"
-							aria-label="Dismiss message"
-							onClick={() => setNotice(undefined)}
-						>
-							<XIcon />
-						</Button>
-					</Alert>
-				)}
-			</div>
+			</WorkspaceNotices>
 			{dialog && (
 				<Suspense fallback={null}>
 					<WorkspaceDialogs
@@ -254,6 +246,7 @@ export default function Workspace() {
 						onClose={closeDialog}
 						restoreFocus={restoreFocus}
 						onDeleted={(id) => {
+							showNotice({ message: "1 resume deleted." });
 							if (editorId === id) {
 								void navigate("/", { replace: true });
 							} else if (focusReturn.current?.fallbackId) {
@@ -267,17 +260,15 @@ export default function Workspace() {
 								fallbackId: "library-heading",
 							};
 							dialog.onDeleted();
-							setNotice({
-								error: false,
+							showNotice({
 								message: count
 									? `${count.toLocaleString()} ${count === 1 ? "resume" : "resumes"} deleted.`
 									: "The selected resumes were already deleted.",
 							});
 						}}
 						onImported={(count) => {
-							setNotice({
-								error: false,
-								message: `${count} ${count === 1 ? "resume" : "resumes"} imported.`,
+							showNotice({
+								message: `${count.toLocaleString()} ${count === 1 ? "resume" : "resumes"} imported.`,
 							});
 							const activeId = editorStore.getState().metadata?.id;
 							if (editorId && activeId !== editorId) {

@@ -40,7 +40,8 @@ export function BackupMenu({
 	includeCurrent = false,
 	onError,
 	openDialog,
-}: Pick<WorkspaceContext, "onError" | "openDialog"> & {
+	showNotice,
+}: Pick<WorkspaceContext, "onError" | "openDialog" | "showNotice"> & {
 	disabled: boolean;
 	compact?: boolean;
 	includeCurrent?: boolean;
@@ -72,7 +73,8 @@ export function BackupMenu({
 						<DropdownMenuItem
 							onSelect={() => {
 								try {
-									exportActiveResume();
+									if (exportActiveResume())
+										showNotice({ message: "Backup download started", download: true });
 								} catch (error) {
 									onError(error);
 								}
@@ -84,7 +86,9 @@ export function BackupMenu({
 					)}
 					<DropdownMenuItem
 						onSelect={() => {
-							void exportWorkspace().catch(onError);
+							void exportWorkspace()
+								.then(() => showNotice({ message: "Backup download started", download: true }))
+								.catch(onError);
 						}}
 					>
 						<FilePlus2Icon />
