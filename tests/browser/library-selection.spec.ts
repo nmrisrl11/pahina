@@ -25,6 +25,17 @@ test("reads Library summaries once on entry and loads editor switcher summaries 
 			if (this.objectStore.name === "resumeSummaries") performance.mark("library-summary-read");
 			return getAll.apply(this, args);
 		};
+
+		const observer = new MutationObserver(() => {
+			const main = document.getElementById("workspace-main");
+			if (main?.textContent?.includes("Opening Library…")) {
+				performance.mark("library-loading-view");
+			}
+			if (main?.textContent?.includes("No resumes yet")) {
+				performance.mark("library-empty-view");
+			}
+		});
+		observer.observe(document, { childList: true, subtree: true });
 	});
 	const readCount = () =>
 		page.evaluate(() => performance.getEntriesByName("library-summary-read").length);
@@ -44,6 +55,13 @@ test("reads Library summaries once on entry and loads editor switcher summaries 
 	await page.reload();
 	await expect(sample).toBeVisible();
 	expect(await readCount()).toBe(1);
+	expect(
+		await page.evaluate(() =>
+			performance
+				.getEntriesByType("mark")
+				.filter(({ name }) => /library-(loading|empty)-view/u.test(name)),
+		),
+	).toEqual([]);
 
 	await page.getByRole("button", { name: "Backup", exact: true }).click();
 	await page.getByRole("menuitem", { name: "Import JSON", exact: true }).click();

@@ -55,7 +55,7 @@ import {
 	resumeRowId,
 	type WorkspaceContext,
 } from "@/features/workspace/workspace-navigation";
-import { EmptyWorkspace, LibraryLoading } from "@/features/workspace/workspace-states";
+import { EmptyWorkspace } from "@/features/workspace/workspace-states";
 import { displayResumeTitle } from "@/lib/resume-text";
 import { editorStore } from "@/stores/editor-store";
 import { uiStore } from "@/stores/ui-store";
@@ -65,6 +65,7 @@ const titleOrder = new Intl.Collator(undefined, { sensitivity: "base", numeric: 
 const searchId = "library-search";
 const selectionId = "library-selection";
 const deleteSelectedId = "library-delete-selected";
+const emptyResumes: readonly ResumeSummary[] = [];
 const emptySelection: ReadonlySet<string> = new Set();
 
 async function readLibrarySummaries() {
@@ -252,7 +253,7 @@ const ResumeRows = memo(function ResumeRows({
 	selectedIds,
 	...actions
 }: Omit<RowProps, "resume" | "fallbackId" | "selected"> & {
-	resumes: ResumeSummary[];
+	resumes: readonly ResumeSummary[];
 	selectedIds: ReadonlySet<string>;
 }) {
 	return (
@@ -274,11 +275,9 @@ const ResumeRows = memo(function ResumeRows({
 });
 
 export function ResumeLibrary() {
-	const resumes = useLiveQuery(readLibrarySummaries);
-	return resumes ? <LibraryView resumes={resumes} /> : <LibraryLoading />;
-}
-
-function LibraryView({ resumes }: { resumes: ResumeSummary[] }) {
+	const summaries = useLiveQuery(readLibrarySummaries);
+	const loading = summaries === undefined;
+	const resumes = summaries ?? emptyResumes;
 	const busy = useStore(editorStore, (state) => state.isTransitioning);
 	const query = useStore(uiStore, (state) => state.libraryQuery);
 	const sort = useStore(uiStore, (state) => state.librarySort);
@@ -351,11 +350,11 @@ function LibraryView({ resumes }: { resumes: ResumeSummary[] }) {
 	}, [visible]);
 
 	useEffect(() => {
-		if (!focused.current) {
+		if (!loading && !focused.current) {
 			focused.current = true;
 			focusLibrary();
 		}
-	}, [focusLibrary]);
+	}, [focusLibrary, loading]);
 
 	const openCreated = useCallback(
 		(resume: { id: string } | null) => {
@@ -440,11 +439,12 @@ function LibraryView({ resumes }: { resumes: ResumeSummary[] }) {
 			<main
 				id="workspace-main"
 				tabIndex={-1}
+				aria-busy={loading || undefined}
 				className="resume-library mx-auto flex w-full max-w-4xl flex-1 flex-col gap-6"
 				data-selection-active={selected.length > 0 || undefined}
 				data-print-hide="true"
 			>
-				<div className="flex flex-wrap items-center justify-between gap-3">
+				<div className="flex min-h-11 flex-wrap items-center justify-between gap-3">
 					<h1
 						id="library-heading"
 						tabIndex={-1}
@@ -463,7 +463,7 @@ function LibraryView({ resumes }: { resumes: ResumeSummary[] }) {
 						</Button>
 					)}
 				</div>
-				{resumes.length === 0 && (
+				{!loading && resumes.length === 0 && (
 					<EmptyWorkspace
 						onCreateBlank={createBlank}
 						onCreateSample={() => {
