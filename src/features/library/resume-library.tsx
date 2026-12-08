@@ -142,33 +142,23 @@ const ResumeRow = memo(function ResumeRow({
 	return (
 		<li
 			data-selected={selected || undefined}
-			className="library-resume-row flex min-w-0 items-center pe-1 sm:pe-2"
+			className="library-resume-row flex min-w-0 items-center px-2 sm:px-3"
 		>
-			<div className="library-row-leading me-2.5 grid size-9 shrink-0 items-center sm:me-3 pointer-coarse:size-11">
-				<span
-					className="library-row-document size-9 place-items-center rounded-md border bg-surface text-muted-foreground"
-					aria-hidden="true"
-				>
-					<FileTextIcon className="size-4" />
-				</span>
-				<LibraryCheckbox
-					id={`${rowId}-select`}
-					label={`Select ${title}`}
-					checked={selected}
-					disabled={selectionDisabled}
-					onChange={(checked) => onSelect(id, checked)}
-				/>
-			</div>
 			<Link
 				id={rowId}
 				to={resumePath(id)}
-				title={`Open ${title}`}
 				aria-disabled={busy}
 				onClick={(event) => {
 					if (busy) event.preventDefault();
 				}}
-				className="flex min-w-0 flex-1 items-center rounded-lg py-3 pe-2 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring"
+				className="flex min-w-0 flex-1 items-center gap-2.5 rounded-lg py-3 pe-2 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring sm:gap-3"
 			>
+				<span
+					className="library-row-document grid size-9 shrink-0 place-items-center rounded-md border bg-surface text-muted-foreground"
+					aria-hidden="true"
+				>
+					<FileTextIcon className="size-4" />
+				</span>
 				<span className="min-w-0">
 					<span dir="auto" title={title} className="line-clamp-2 text-sm font-medium wrap-anywhere">
 						{title}
@@ -184,6 +174,13 @@ const ResumeRow = memo(function ResumeRow({
 					</span>
 				</span>
 			</Link>
+			<LibraryCheckbox
+				id={`${rowId}-select`}
+				label={`Select ${title}`}
+				checked={selected}
+				disabled={selectionDisabled}
+				onChange={(checked) => onSelect(id, checked)}
+			/>
 			<DropdownMenu>
 				<DropdownMenuTrigger asChild>
 					<Button
@@ -302,6 +299,8 @@ export function ResumeLibrary() {
 		[matches, rowLimit],
 	);
 	const nextMatch = matches[rowLimit];
+	const visibleCount = visible.length.toLocaleString();
+	const selectLabel = nextMatch ? `Select ${visibleCount}` : "Select all";
 	const summariesById = useMemo(
 		() => (hasSelection ? new Map(resumes.map((resume) => [resume.id, resume])) : null),
 		[hasSelection, resumes],
@@ -549,33 +548,33 @@ export function ResumeLibrary() {
 				)}
 				{matches.length > 0 && (
 					<div>
-						<div className="flex flex-wrap items-center justify-between gap-x-3 pe-1 pb-1">
+						<div className="flex flex-wrap items-center justify-between gap-x-3 px-2 pb-1 sm:px-3">
+							<span className="font-mono text-xs text-muted-foreground">
+								{nextMatch
+									? `${visibleCount} of ${matches.length.toLocaleString()} shown`
+									: `${matches.length.toLocaleString()} ${matches.length === 1 ? "resume" : "resumes"}`}
+							</span>
 							<LibraryCheckbox
 								id={selectionId}
-								label="Select all shown resumes"
+								label={`${selectLabel} resumes`}
 								checked={allShownSelected}
 								mixed={selectedShown > 0 && !allShownSelected}
 								disabled={selectionDisabled}
 								onChange={selectShown}
 							>
-								<span className="text-sm font-medium">Select all shown</span>
+								<span className="text-sm font-medium">{selectLabel}</span>
 							</LibraryCheckbox>
 							{selected.length > 0 && (
 								<Button
 									type="button"
 									variant="ghost"
-									className="sr-only me-auto focus:not-sr-only"
+									className="sr-only ms-auto focus:not-sr-only"
 									disabled={selectionDisabled}
 									onClick={() => document.getElementById(deleteSelectedId)?.focus()}
 								>
 									Go to selection actions
 								</Button>
 							)}
-							<span className="font-mono text-xs text-muted-foreground">
-								{nextMatch
-									? `${visible.length.toLocaleString()} of ${matches.length.toLocaleString()} shown`
-									: `${matches.length.toLocaleString()} ${matches.length === 1 ? "resume" : "resumes"}`}
-							</span>
 						</div>
 						<ResumeRows
 							resumes={visible}

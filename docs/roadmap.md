@@ -37,7 +37,7 @@ Inspired by the proven local-first patterns in **Sulok** and **DayBook**:
 
 ### Library multi-select and batch deletion (implemented)
 
-- Select individual resumes or use **Select all shown**. The selection bar stays within reach while scrolling and lets users clear the selection or review the resumes before deleting. Selections carry across **Show more** and sorting, and clear when the search changes. The count includes selections that sorting moved outside the shown rows.
+- Select individual resumes beside the row menu or use **Select all** above the list. When more matching resumes are available, the checkbox names how many it selects, such as **Select 60**. On wide mouse-first layouts, row checkboxes appear on hover or focus and stay visible once a selection starts. Touch and narrow layouts show them by default. The selection bar stays within reach while scrolling and lets users clear the selection or review the resumes before deleting. Selections carry across **Show more** and sorting, and clear when the search changes. The count includes selections that sorting moved outside the shown rows.
 - One IndexedDB transaction deletes the selected resumes and their Library summaries and clears the last-active setting if it points to a deleted resume. If another tab tries to save a deleted resume, the editor keeps its draft available to export.
 
 ### Resume section reordering (implemented)

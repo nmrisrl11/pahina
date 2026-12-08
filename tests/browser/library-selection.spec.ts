@@ -15,7 +15,7 @@ async function exportBackup(page: Page, item: "Export all" | "Export draft") {
 	return JSON.parse(await readFile(await download.path(), "utf-8")) as BackupEnvelope;
 }
 
-test("shares the document icon’s space with the checkbox on mouse-first layouts", async ({
+test("reveals selection next to the menu without moving the resume on mouse-first layouts", async ({
 	page,
 }) => {
 	await page.goto("/");
@@ -30,14 +30,16 @@ test("shares the document icon’s space with the checkbox on mouse-first layout
 	const sampleControl = page.locator("label").filter({ has: sample });
 	const blankControl = page.locator("label").filter({ has: blank });
 	const sampleLink = page.getByRole("link", { name: /^Sample resume/ });
+	const blankLink = page.getByRole("link", { name: /^Untitled resume/ });
 	const sampleRow = page.getByRole("listitem").filter({ has: sample });
 	const documentIcon = sampleRow.locator(".library-row-document");
+	const actions = sampleRow.getByRole("button", { name: "Actions for Sample resume" });
 
 	for (const width of [1280, 820]) {
 		await page.setViewportSize({ width, height: 800 });
 		await page.mouse.move(0, 0);
-		await heading.focus();
-		await expect(page.getByRole("checkbox", { name: "Select all shown resumes" })).toBeVisible();
+		await blankLink.focus();
+		await expect(page.getByRole("checkbox", { name: "Select all resumes" })).toBeVisible();
 		await expect(sampleControl).toHaveCSS("opacity", "0");
 		await expect(sampleControl).toHaveCSS("pointer-events", "none");
 		await expect(blankControl).toHaveCSS("opacity", "0");
@@ -45,30 +47,43 @@ test("shares the document icon’s space with the checkbox on mouse-first layout
 		const beforeHover = await sampleLink.boundingBox();
 		const leading = await documentIcon.boundingBox();
 		const row = await sampleRow.boundingBox();
-		expect(leading!.x).toBe(row!.x);
-		expect(beforeHover!.x - leading!.x - leading!.width).toBe(12);
+		const menu = await actions.boundingBox();
+		const count = await page.getByText("2 resumes", { exact: true }).boundingBox();
+		expect(leading!.x - row!.x).toBe(12);
+		expect(leading!.x).toBe(count!.x);
 
 		await sampleLink.hover();
 		await expect(sampleControl).toHaveCSS("opacity", "1");
 		await expect(sampleControl).toHaveCSS("pointer-events", "auto");
 		await expect(blankControl).toHaveCSS("opacity", "0");
-		await expect(documentIcon).toBeHidden();
-		await expect(sampleControl).toHaveCSS("width", `${leading!.width}px`);
+		await expect(documentIcon).toBeVisible();
+		const control = await sampleControl.boundingBox();
+		expect(control!.x).toBe(beforeHover!.x + beforeHover!.width);
+		expect(control!.x + control!.width).toBe(menu!.x);
 		expect(await sampleLink.boundingBox()).toEqual(beforeHover);
+		expect(await documentIcon.boundingBox()).toEqual(leading);
+		expect(await actions.boundingBox()).toEqual(menu);
 	}
 
 	await page.mouse.move(0, 0);
-	await sample.focus();
+	await sampleLink.focus();
+	await page.keyboard.press("Tab");
+	await expect(sample).toBeFocused();
 	await expect(sampleControl).toHaveCSS("opacity", "1");
 	await sample.press("Space");
 	await expect(sample).toBeChecked();
 	await heading.focus();
 	await expect(sampleControl).toHaveCSS("opacity", "1");
 	await expect(blankControl).toHaveCSS("opacity", "1");
-	await expect(documentIcon).toBeHidden();
+	await expect(documentIcon).toBeVisible();
 	await page.getByRole("button", { name: "Clear", exact: true }).press("Enter");
 	await expect(sampleControl).toHaveCSS("opacity", "0");
 	await expect(blankControl).toHaveCSS("opacity", "0");
+	await expect(documentIcon).toBeVisible();
+
+	await page.setViewportSize({ width: 390, height: 800 });
+	await heading.focus();
+	await expect(sampleControl).toHaveCSS("opacity", "1");
 	await expect(documentIcon).toBeVisible();
 });
 
@@ -96,12 +111,14 @@ test("keeps selections across sort and Show more, clears them on search, and del
 	});
 	await page.getByRole("button", { name: "Merge resumes" }).click();
 
-	const select = page.getByRole("checkbox", { name: "Select all shown resumes" });
+	const select = page.getByRole("checkbox", { name: /^Select (all|60) resumes$/u });
 	const dock = page.getByRole("group", { name: "Selected resumes" });
 	const deleteSelected = dock.getByRole("button", { name: "Delete selected resumes" });
 	const zulu = page.getByRole("checkbox", { name: "Select Zulu", exact: true });
 	const search = page.getByRole("searchbox", { name: "Search resumes" });
 	await expect(dock).toHaveCount(0);
+	await expect(select).toHaveAccessibleName("Select 60 resumes");
+	await expect(page.getByText("Select 60", { exact: true })).toBeVisible();
 	await select.press("Space");
 	await expect(
 		page.getByRole("list", { name: "Saved resumes" }).getByRole("checkbox", { checked: true }),
@@ -198,10 +215,10 @@ test.describe("Library selection on a touch viewport", () => {
 			.filter({ has: sampleControl })
 			.locator(".library-row-document");
 		await expect(sampleControl).toHaveCSS("opacity", "1");
-		await expect(documentIcon).toBeHidden();
+		await expect(documentIcon).toBeVisible();
 		await page.setViewportSize({ width: 820, height: 900 });
 		await expect(sampleControl).toHaveCSS("opacity", "1");
-		await expect(documentIcon).toBeHidden();
+		await expect(documentIcon).toBeVisible();
 		await expect(sampleControl).toHaveCSS("pointer-events", "auto");
 		await page.setViewportSize({ width: 320, height: 720 });
 
@@ -214,7 +231,7 @@ test.describe("Library selection on a touch viewport", () => {
 		await editor.clock.pauseAt(new Date(Date.now() + 1_000));
 		await name.fill("Draft from the other tab");
 
-		await page.getByText("Select all shown", { exact: true }).tap();
+		await page.getByText("Select all", { exact: true }).tap();
 		const checkedRows = page
 			.getByRole("list", { name: "Saved resumes" })
 			.getByRole("checkbox", { checked: true });

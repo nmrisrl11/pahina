@@ -209,13 +209,8 @@
 	box-shadow: inset 2px 0 var(--foreground);
 }
 
-.library-row-leading > * {
-	grid-area: 1 / 1;
-}
-
-.library-row-document {
-	display: none;
-	pointer-events: none;
+.library-resume-row > .library-checkbox {
+	flex-shrink: 0;
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -229,16 +224,9 @@
 	}
 }
 
-@media (hover: hover) and (pointer: fine) and (forced-colors: none) {
+@media (width >= 48rem) and (hover: hover) and (pointer: fine) and (forced-colors: none) {
 	.resume-library:not([data-selection-active])
-		.library-resume-row:not(:hover, :focus-within)
-		.library-row-document {
-		display: grid;
-	}
-
-	.resume-library:not([data-selection-active])
-		.library-resume-row:not(:hover, :focus-within)
-		.library-row-leading
+		.library-resume-row:not(:hover, :has(:focus-visible))
 		> .library-checkbox {
 		opacity: 0;
 		pointer-events: none;

@@ -66,7 +66,7 @@ it("displays an untitled Library row for a whitespace-only legacy title", async 
 	await resumeRepository.importMany([legacy], "replace");
 	const instance = await open("/");
 
-	expect(markup(instance)).toContain('title="Open Untitled resume"');
+	expect(markup(instance)).toContain('title="Untitled resume"');
 	expect(await resumeRepository.getById(legacy.id)).toEqual(legacy);
 });
 
