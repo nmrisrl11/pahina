@@ -1,4 +1,4 @@
-import { FileTextIcon } from "lucide-react";
+import { CheckIcon, CircleAlertIcon, FileJsonIcon, FileTextIcon } from "lucide-react";
 import { useRef, useState, type FormEvent, type ReactNode } from "react";
 import {
 	AlertDialog,
@@ -19,7 +19,7 @@ import {
 	DialogHeader,
 	DialogTitle,
 } from "@/components/ui/dialog";
-import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field";
+import { Field, FieldDescription, FieldError, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { readJsonBackup } from "@/lib/exporters/json-exporter";
 import type { BackupParseResult } from "@/schemas/backup-schema";
@@ -28,7 +28,7 @@ import { editorStore } from "@/stores/editor-store";
 import type { WorkspaceDialog } from "@/stores/ui-store";
 
 type MaybeError = string | undefined;
-const visibleIssueLimit = 12;
+const visibleIssueLimit = 6;
 const deleteTitlePreviewLimit = 56;
 
 interface DialogProps {
@@ -248,6 +248,7 @@ function ImportDialog({
 	const remainingIssues = Math.max(0, issues.length - visibleIssueLimit);
 	const valid = parsed?.success === true;
 	const count = valid ? parsed.data.length : 0;
+	const backupError = issues.length === 1 && issues[0].path === "" ? issues[0].message : null;
 
 	return (
 		<Dialog
@@ -259,96 +260,131 @@ function ImportDialog({
 			<DialogContent
 				onCloseAutoFocus={restoreFocus}
 				showCloseButton={!busy}
-				className="sm:max-w-md"
+				className="gap-5 sm:max-w-md"
 			>
-				<DialogHeader>
-					<DialogTitle>Import JSON</DialogTitle>
+				<DialogHeader className="pr-8">
+					<DialogTitle className="text-lg">Import JSON</DialogTitle>
 					<DialogDescription>
-						Choose a Pahina backup. Merge adds its resumes to this browser.
+						Open a Pahina backup to bring its resumes into this browser.
 					</DialogDescription>
 				</DialogHeader>
-				<FieldGroup>
-					<Field data-invalid={issues.length > 0}>
-						<FieldLabel htmlFor="import-backup">Backup file</FieldLabel>
+				<div className="grid min-w-0 gap-3">
+					<div className="min-w-0 rounded-lg border bg-muted/50 p-3">
 						<Input
-							id="import-backup"
 							ref={fileInput}
 							type="file"
 							accept=".json,application/json"
 							disabled={busy}
 							hidden
 							className="hidden"
-							aria-invalid={issues.length > 0}
-							aria-describedby={issues.length ? "backup-issues" : undefined}
 							onChange={(event) => {
-								void readFile(event.target.files?.[0]);
+								const file = event.target.files?.[0];
+								if (file) void readFile(file);
+								event.target.value = "";
 							}}
 						/>
-						<div className="flex min-w-0 flex-wrap items-center gap-2">
+						<div className="flex min-w-0 flex-wrap items-center justify-between gap-3">
+							<div className="flex min-w-0 flex-[1_1_11rem] items-center gap-3">
+								<span className="flex size-9 shrink-0 items-center justify-center rounded-md border bg-background">
+									<FileJsonIcon aria-hidden="true" className="size-4 text-muted-foreground" />
+								</span>
+								<div className="min-w-0">
+									<p dir="auto" title={fileName || undefined} className="truncate font-medium">
+										{fileName || "Pahina backup"}
+									</p>
+									<p id="import-backup-hint" className="text-xs text-muted-foreground">
+										JSON file exported from Pahina
+									</p>
+								</div>
+							</div>
 							<Button
 								type="button"
-								variant="supporting"
+								variant={fileName ? "outline" : "default"}
 								className="pointer-coarse:min-h-11"
 								disabled={busy}
-								aria-describedby={fileName ? "backup-file-name" : undefined}
-								aria-invalid={issues.length > 0}
+								aria-describedby={
+									issues.length ? "import-backup-hint backup-issues" : "import-backup-hint"
+								}
 								onClick={() => fileInput.current?.click()}
 							>
-								Choose file
+								{fileName ? "Choose another file" : "Choose backup file"}
 							</Button>
-							{fileName && (
-								<span
-									id="backup-file-name"
-									dir="auto"
-									className="min-w-0 text-sm wrap-anywhere text-muted-foreground"
-								>
-									{fileName}
-								</span>
+						</div>
+						<div role="status" className="text-sm">
+							{reading && <p className="mt-3 text-muted-foreground">Reading backup…</p>}
+							{valid && (
+								<p className="mt-3 flex items-center gap-2 border-t pt-3 font-medium">
+									<CheckIcon aria-hidden="true" className="size-4 shrink-0 text-muted-foreground" />
+									{count === 0
+										? "This backup contains no resumes."
+										: `${count} ${count === 1 ? "resume" : "resumes"} ready to import.`}
+								</p>
 							)}
 						</div>
-						{issues.length > 0 && (
-							<div id="backup-issues" className="wrap-anywhere">
-								<FieldError
-									errors={issues.slice(0, visibleIssueLimit).map(({ path, message }) => ({
-										message: path ? `${path} · ${message}` : message,
-									}))}
-								/>
-								{remainingIssues > 0 && (
-									<p className="mt-1 text-sm text-muted-foreground">
-										{remainingIssues} more {remainingIssues === 1 ? "issue" : "issues"} in this
-										file.
+					</div>
+					{issues.length > 0 && (
+						<div className="flex min-w-0 items-start gap-2.5 rounded-lg border bg-background p-3">
+							<CircleAlertIcon
+								aria-hidden="true"
+								className="mt-0.5 size-4 shrink-0 text-destructive"
+							/>
+							<div className="grid min-w-0 gap-2">
+								<div id="backup-issues" role="alert">
+									<p className="font-medium">Couldn’t open this backup</p>
+									<p className="mt-0.5 text-muted-foreground">
+										{backupError && `${backupError} `}Choose a JSON backup exported from Pahina.
 									</p>
+								</div>
+								{!backupError && (
+									<details className="min-w-0 text-xs text-muted-foreground">
+										<summary className="w-fit cursor-pointer py-1 font-medium focus-visible:outline-2 focus-visible:outline-ring">
+											Technical details
+										</summary>
+										<ul className="mt-1 list-disc space-y-1 ps-4 wrap-anywhere">
+											{issues.slice(0, visibleIssueLimit).map(({ path, message }, index) => (
+												<li key={`${path}-${index}`}>{path ? `${path} · ${message}` : message}</li>
+											))}
+										</ul>
+										{remainingIssues > 0 && (
+											<p className="mt-2">
+												{remainingIssues} more {remainingIssues === 1 ? "issue" : "issues"} in this
+												file.
+											</p>
+										)}
+									</details>
 								)}
 							</div>
-						)}
-					</Field>
-				</FieldGroup>
-				<span role="status" className="text-sm text-muted-foreground">
-					{reading
-						? "Reading backup…"
-						: valid
-							? `${count} ${count === 1 ? "resume" : "resumes"} ready to import.`
-							: ""}
-				</span>
-				<FieldError>{error}</FieldError>
-				<DialogFooter>
-					<Button
-						variant="supporting"
-						ref={replaceTrigger}
-						disabled={!valid || busy}
-						onClick={() => setReplace(true)}
-					>
-						Replace workspace…
-					</Button>
-					<Button
-						disabled={!valid || count === 0 || busy}
-						onClick={() => {
-							void applyImport("merge");
-						}}
-					>
-						{busy ? "Importing…" : "Merge resumes"}
-					</Button>
-				</DialogFooter>
+						</div>
+					)}
+					{count > 0 && (
+						<p className="text-sm text-muted-foreground">
+							Merge adds these resumes and keeps your current Library.
+						</p>
+					)}
+					<FieldError>{error}</FieldError>
+				</div>
+				{valid && (
+					<DialogFooter className="sm:flex-wrap">
+						<Button
+							variant="ghost"
+							className="h-auto min-h-8 whitespace-normal pointer-coarse:min-h-11"
+							ref={replaceTrigger}
+							disabled={busy}
+							onClick={() => setReplace(true)}
+						>
+							Replace workspace…
+						</Button>
+						<Button
+							className="h-auto min-h-8 whitespace-normal pointer-coarse:min-h-11"
+							disabled={count === 0 || busy}
+							onClick={() => {
+								void applyImport("merge");
+							}}
+						>
+							{busy ? "Importing…" : "Merge resumes"}
+						</Button>
+					</DialogFooter>
+				)}
 				<AlertDialog
 					open={replace}
 					onOpenChange={(open) => {

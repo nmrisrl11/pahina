@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { createBlankResume } from "../../src/data/sample-resume";
 
 function holdRequest() {
 	let release!: () => void;
@@ -578,11 +579,16 @@ test.describe("narrow workspace", () => {
 		await page.getByRole("menuitem", { name: "Import JSON" }).click();
 		const dialog = page.getByRole("dialog", { name: "Import JSON" });
 		await expect(dialog).toBeVisible();
+		await dialog.locator('input[type="file"]').setInputFiles({
+			name: "draft.json",
+			mimeType: "application/json",
+			buffer: Buffer.from(JSON.stringify(createBlankResume())),
+		});
+		await expect(dialog.getByRole("button", { name: "Replace workspace…" })).toBeVisible();
 		const { clientWidth, scrollWidth } = await dialog.evaluate((element) => ({
 			clientWidth: element.clientWidth,
 			scrollWidth: element.scrollWidth,
 		}));
 		expect(scrollWidth).toBe(clientWidth);
-		await expect(dialog.getByRole("button", { name: "Replace workspace…" })).toBeVisible();
 	});
 });

@@ -54,7 +54,7 @@ Pahina has no account or server-side resume storage. Saved data belongs to the c
 
 The production site uses cookieless Vercel Web Analytics to count public homepage openings. It records one page view per eligible load and strips query strings and fragments. Editor and recovery routes, previews, and development builds are excluded. Pahina never sends resume content, resume IDs, pasted job descriptions, or editing events to Analytics.
 
-**Backup → Import JSON** validates the file before changing the workspace. **Merge resumes** adds imported resumes alongside existing ones, including a copy when IDs match. **Replace workspace** replaces the stored resumes after confirmation. JSON backups contain the full resume data, including hidden content. Keep them somewhere you trust.
+**Backup → Import JSON** checks the file and shows how many resumes are ready before you make changes. If the file fails validation, the dialog explains how to choose a Pahina backup and offers technical details for schema errors. **Merge resumes** adds imported resumes alongside existing ones, including a copy when IDs match. **Replace workspace** replaces the stored resumes after confirmation. JSON backups contain the full resume data, including hidden content. Keep them somewhere you trust.
 
 Document exports are generated in the browser. The first use of an exporter can fetch its code or fonts from the app’s host. Resume content stays on the device.
 
