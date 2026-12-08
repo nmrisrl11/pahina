@@ -29,7 +29,10 @@ test("reorders core and optional sections, preserves editor state, and exports t
 		.fill("Independent project");
 	await expect(headings.last()).toHaveText("Projects");
 
+	await expect(page.getByRole("heading", { name: "Sections", exact: true })).toBeVisible();
 	await page.getByRole("button", { name: "Reorder sections", exact: true }).click();
+	await expect(page.getByRole("heading", { name: "Section order", exact: true })).toBeVisible();
+	await expect(page.getByText("Drag a grip or use the arrows.", { exact: false })).toBeVisible();
 	const list = page.getByRole("list", { name: "Section order", exact: true });
 	await expect(list.getByRole("listitem")).toHaveCount(5);
 	await expect(page.getByText("Fixed first", { exact: true })).toBeVisible();

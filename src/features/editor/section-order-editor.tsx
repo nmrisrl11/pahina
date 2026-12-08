@@ -46,8 +46,11 @@ export const SectionOrderEditor = memo(function SectionOrderEditor({
 	}
 
 	return (
-		<div className="border-y">
-			<div className="flex min-h-12 flex-wrap items-center justify-between gap-x-3 px-2 py-2">
+		<div className="rounded-lg border bg-surface">
+			<p className="px-3 py-2.5 text-sm text-muted-foreground">
+				Drag a grip or use the arrows. Preview and exports follow this order.
+			</p>
+			<div className="flex min-h-12 flex-wrap items-center justify-between gap-x-3 border-t bg-surface-subtle px-3 py-2">
 				<span className="flex items-center gap-2 text-sm font-medium">
 					<LockKeyholeIcon aria-hidden="true" className="size-4 text-muted-foreground" />
 					Header &amp; Contact

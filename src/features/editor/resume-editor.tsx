@@ -1,4 +1,4 @@
-import { ListOrderedIcon } from "lucide-react";
+import { CheckIcon, ListOrderedIcon } from "lucide-react";
 import { memo, useCallback, useEffect, useMemo, useState } from "react";
 import { useStore } from "zustand";
 import { Accordion } from "@/components/ui/accordion";
@@ -130,19 +130,26 @@ export function ResumeEditor() {
 			<ResumeTitle resumeId={resumeId} busy={busy} />
 			<fieldset disabled={busy} className="flex min-w-0 flex-col gap-3">
 				<legend className="sr-only">Resume editor</legend>
-				{(sections.length > 1 || reordering) && (
-					<Button
-						type="button"
-						variant="ghost"
-						className="self-end pointer-coarse:min-h-11"
-						aria-expanded={reordering}
-						aria-controls={sectionOrderEditorId}
-						onClick={() => setReordering((current) => !current)}
-					>
-						<ListOrderedIcon data-icon="inline-start" />
-						{reordering ? "Done reordering" : "Reorder sections"}
-					</Button>
-				)}
+				<div className="flex min-h-8 flex-wrap items-center justify-between gap-x-3 gap-y-1">
+					<h2 className="text-sm font-semibold">{reordering ? "Section order" : "Sections"}</h2>
+					{(sections.length > 1 || reordering) && (
+						<Button
+							type="button"
+							variant={reordering ? "secondary" : "ghost"}
+							className="pointer-coarse:min-h-11"
+							aria-expanded={reordering}
+							aria-controls={sectionOrderEditorId}
+							onClick={() => setReordering((current) => !current)}
+						>
+							{reordering ? (
+								<CheckIcon data-icon="inline-start" />
+							) : (
+								<ListOrderedIcon data-icon="inline-start" />
+							)}
+							{reordering ? "Done reordering" : "Reorder sections"}
+						</Button>
+					)}
+				</div>
 				<div id={sectionOrderEditorId} hidden={!reordering}>
 					{reordering && <SectionOrderEditor sections={sections} />}
 				</div>

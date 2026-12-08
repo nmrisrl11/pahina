@@ -42,7 +42,7 @@ Inspired by the proven local-first patterns in **Sulok** and **DayBook**:
 
 ### Resume section reordering (implemented)
 
-- **Reorder sections** opens a compact list in the editor. Use the grips or the up and down buttons to move core and optional sections. Header & Contact stays first.
+- **Reorder sections** in the **Sections** heading opens a compact list in the editor. Use the grips or the up and down buttons to move core and optional sections. The pinned Header & Contact row stays first.
 - Each completed move is undoable. Preview, both PDF paths, Word, and plain text follow the saved order of visible sections. JSON backups also retain the positions of hidden sections.
 
 ### Paginated paper preview
