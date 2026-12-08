@@ -47,6 +47,6 @@ GitHub Actions runs checks and builds a static Vite deployment. On `main`, it se
 
 An already open tab can ask for an older lazy-loaded file after a deployment. **Reload Pahina** flushes the draft before reloading. If saving fails, export the draft before reloading manually.
 
-The manifest supports installing Pahina. The production service worker caches the Library, editor, and screen fonts after an online visit. Once setup finishes, the Library and editor can reopen offline. When a new build is ready, it waits for open Pahina tabs and installed windows to close. Vercel Analytics can count an eligible opening of the public homepage. Resume IDs, resume data, and editing events stay on the device.
+Install Pahina from the Library or editor footer. On Android, the footer still gives you a way to try again if you cancel the final home-screen confirmation. The production service worker caches the Library, editor, and screen fonts after an online visit. Once setup finishes, the Library and editor can reopen offline. When a new build is ready, it waits for open Pahina tabs and installed windows to close. Vercel Analytics can count an eligible opening of the public homepage. Resume IDs, resume data, and editing events stay on the device.
 
 For file-by-file details, see [Architecture](architecture.md), [Data schema](data-schema.md), and [Release verification](implementation-plan.md#release-candidate-verification).

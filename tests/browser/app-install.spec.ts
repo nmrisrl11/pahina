@@ -69,6 +69,52 @@ test("consumes a dismissed prompt and respects installation through the browser"
 	).toBe(1);
 });
 
+test.describe("Android launcher confirmation", () => {
+	test.use({
+		userAgent:
+			"Mozilla/5.0 (Linux; Android 14; Pixel 4) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Mobile Safari/537.36",
+	});
+
+	test("keeps installation reachable until Pahina opens in standalone mode", async ({
+		context,
+		page,
+	}) => {
+		await page.goto("/");
+		await offerNativeInstall(page, "accepted");
+		const install = page.getByRole("button", { name: "Install Pahina", exact: true });
+		await install.click();
+		await page.evaluate(() => window.dispatchEvent(new Event("appinstalled")));
+		const guide = page.getByRole("dialog", { name: "Add Pahina to your Home Screen" });
+		await expect(guide).toHaveCount(0);
+		await expect(install).toBeFocused();
+		await install.click();
+		await expect(guide.getByText("Open Chrome’s menu", { exact: true })).toBeVisible();
+		await page.keyboard.press("Escape");
+		await expect(install).toBeFocused();
+
+		await offerNativeInstall(page, "accepted");
+		await install.click();
+		expect(
+			await page.evaluate(() => performance.getEntriesByName("native-install-prompt").length),
+		).toBe(2);
+
+		const standalone = await context.newPage();
+		await standalone.addInitScript(() => {
+			const original = window.matchMedia.bind(window);
+			window.matchMedia = (query) => {
+				const media = original(query);
+				if (query === "(display-mode: standalone)") {
+					Object.defineProperty(media, "matches", { value: true });
+				}
+				return media;
+			};
+		});
+		await standalone.goto("/");
+		await expect(install).toHaveCount(0);
+		await expect(standalone.getByRole("button", { name: "Install Pahina" })).toHaveCount(0);
+	});
+});
+
 test.describe("iPhone install help", () => {
 	test.use({
 		viewport: { width: 320, height: 720 },

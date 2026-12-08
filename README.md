@@ -43,6 +43,8 @@ On an online visit, wait for **Pahina is ready to use offline**. You can then re
 
 Choose **Install Pahina** in the footer of the Library or editor. Browsers that offer installation open their own confirmation. Supported Chrome versions show illustrated install cards sized for desktop or mobile. The install action is hidden inside the installed app.
 
+On Android, if you cancel the final **Add to home screen** confirmation, tap **Install Pahina** again for the Chrome menu steps. After adding Pahina, open it from your home screen or choose **I’ve added it** in the guide to hide the action in the browser tab.
+
 On iPhone or iPad, open **Share → Add to Home Screen** and turn on **Open as Web App** if shown. Tap **I’ve added it** in the guide to hide the action in the original browser tab. In Safari on Mac, choose **File → Add to Dock**. If your installed Safari app opens a separate workspace, use **Export backup** in the install guide and **Backup → Import JSON** in the installed app.
 
 ### Keyboard shortcuts

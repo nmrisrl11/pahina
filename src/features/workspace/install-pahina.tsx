@@ -1,6 +1,7 @@
 import {
 	ChevronDownIcon,
 	DownloadIcon,
+	EllipsisVerticalIcon,
 	PanelTopIcon,
 	PlusIcon,
 	ShareIcon,
@@ -26,6 +27,19 @@ import {
 	type InstallMethod,
 } from "@/lib/app-install";
 import { cn } from "@/lib/utils";
+
+const androidSteps = [
+	{
+		Icon: EllipsisVerticalIcon,
+		title: "Open Chrome’s menu",
+		detail: "Tap the three dots and choose Add to Home screen or Install app.",
+	},
+	{
+		Icon: PlusIcon,
+		title: "Confirm and open Pahina",
+		detail: "Confirm Add to home screen if asked, then open Pahina from your home screen.",
+	},
+];
 
 const iosSteps = [
 	{
@@ -67,8 +81,9 @@ const installLabel = (
 	</>
 );
 
-function AppleInstallGuide({ method }: { method: Exclude<InstallMethod, "native"> }) {
-	const ios = method === "ios";
+function ManualInstallGuide({ method }: { method: Exclude<InstallMethod, "native"> }) {
+	const mobile = method !== "mac";
+	const steps = { android: androidSteps, ios: iosSteps, mac: macSteps }[method];
 	const [open, setOpen] = useState(false);
 	const [exporting, setExporting] = useState(false);
 	const [backupStatus, setBackupStatus] = useState<"started" | "error" | null>(null);
@@ -92,6 +107,7 @@ function AppleInstallGuide({ method }: { method: Exclude<InstallMethod, "native"
 		<Dialog open={open} onOpenChange={setOpen}>
 			<DialogTrigger asChild>
 				<Button
+					id="install-pahina-action"
 					type="button"
 					size="sm"
 					variant="ghost"
@@ -102,7 +118,7 @@ function AppleInstallGuide({ method }: { method: Exclude<InstallMethod, "native"
 				</Button>
 			</DialogTrigger>
 			<DialogContent
-				placement={ios ? "mobile-sheet" : "center"}
+				placement={mobile ? "mobile-sheet" : "center"}
 				className="sm:max-w-md pointer-coarse:**:data-[slot=dialog-close]:size-11"
 				onOpenAutoFocus={(event) => {
 					event.preventDefault();
@@ -129,15 +145,17 @@ function AppleInstallGuide({ method }: { method: Exclude<InstallMethod, "native"
 							tabIndex={-1}
 							className="font-display text-xl leading-tight outline-none sm:text-2xl"
 						>
-							{ios ? "Add Pahina to your Home Screen" : "Add Pahina to your Dock"}
+							{mobile ? "Add Pahina to your Home Screen" : "Add Pahina to your Dock"}
 						</DialogTitle>
 						<DialogDescription>
-							Open Pahina directly and edit offline after setup.
+							{method === "android"
+								? "If you canceled the final confirmation, try again from Chrome’s menu."
+								: "Open Pahina directly and edit offline after setup."}
 						</DialogDescription>
 					</div>
 				</DialogHeader>
 				<ol className="grid gap-3 border-y py-3">
-					{(ios ? iosSteps : macSteps).map(({ Icon, title, detail }) => (
+					{steps.map(({ Icon, title, detail }) => (
 						<li key={title} className="flex items-start gap-3">
 							<span
 								className="grid size-8 shrink-0 place-items-center rounded-md bg-muted text-muted-foreground"
@@ -152,7 +170,7 @@ function AppleInstallGuide({ method }: { method: Exclude<InstallMethod, "native"
 						</li>
 					))}
 				</ol>
-				{ios && (
+				{method === "ios" && (
 					<p className="text-xs text-muted-foreground">
 						If your browser’s Share menu doesn’t offer Add to Home Screen, open Pahina in Safari.
 					</p>
@@ -194,7 +212,7 @@ function AppleInstallGuide({ method }: { method: Exclude<InstallMethod, "native"
 					</div>
 				</details>
 				<DialogFooter
-					className={cn(ios && "max-sm:pb-[calc(1rem+env(safe-area-inset-bottom,0px))]")}
+					className={cn(mobile && "max-sm:pb-[calc(1rem+env(safe-area-inset-bottom,0px))]")}
 				>
 					<Button
 						type="button"
@@ -204,7 +222,7 @@ function AppleInstallGuide({ method }: { method: Exclude<InstallMethod, "native"
 							setOpen(false);
 						}}
 					>
-						{ios ? "I’ve added it" : "I’ve added it to the Dock"}
+						{mobile ? "I’ve added it" : "I’ve added it to the Dock"}
 					</Button>
 				</DialogFooter>
 			</DialogContent>
@@ -217,7 +235,7 @@ export function InstallPahina({ onError }: { onError: (error: unknown) => void }
 	const prompting = useStore(appInstallStore, (state) => state.prompting);
 	if (!method) return null;
 
-	if (method !== "native") return <AppleInstallGuide method={method} />;
+	if (method !== "native") return <ManualInstallGuide method={method} />;
 	return (
 		<Button
 			type="button"
@@ -226,13 +244,19 @@ export function InstallPahina({ onError }: { onError: (error: unknown) => void }
 			className={installButtonClass}
 			aria-label="Install Pahina"
 			aria-disabled={prompting}
-			onClick={() => {
+			onClick={(event) => {
+				const restoreFocus = document.activeElement === event.currentTarget;
 				void promptAppInstall()
 					.catch(onError)
 					.finally(() => {
-						if (!appInstallStore.getState().method && document.activeElement === document.body) {
-							document.getElementById("workspace-main")?.focus({ preventScroll: true });
-						}
+						if (!restoreFocus) return;
+						requestAnimationFrame(() => {
+							if (document.activeElement !== document.body) return;
+							const target =
+								document.getElementById("install-pahina-action") ??
+								document.getElementById("workspace-main");
+							target?.focus({ preventScroll: true });
+						});
 					});
 			}}
 		>

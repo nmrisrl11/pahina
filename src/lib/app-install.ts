@@ -1,6 +1,6 @@
 import { createStore } from "zustand/vanilla";
 
-export type InstallMethod = "native" | "ios" | "mac";
+export type InstallMethod = "native" | "android" | "ios" | "mac";
 
 interface InstallPrompt extends Event {
 	prompt(): Promise<unknown>;
@@ -14,7 +14,7 @@ export const appInstallStore = createStore<{
 
 const manualInstallKey = "pahina:manual-install:v1";
 let nativePrompt: InstallPrompt | undefined;
-let confirmNativeInstall = () => {};
+let onNativeInstallAccepted = () => {};
 let updateAvailability = () => {};
 let manualInstallConfirmed = false;
 
@@ -40,7 +40,9 @@ export function initializeAppInstall() {
 
 	const standalone = window.matchMedia("(display-mode: standalone)");
 	const manual = manualMethod();
+	const android = /Android/u.test(navigator.userAgent);
 	let installed = false;
+	let androidInstallAccepted = false;
 	const channel =
 		typeof BroadcastChannel === "function" ? new BroadcastChannel("pahina:app-install") : null;
 	const refresh = () => {
@@ -52,7 +54,9 @@ export function initializeAppInstall() {
 					? "native"
 					: manualInstallConfirmed
 						? null
-						: manual;
+						: androidInstallAccepted
+							? "android"
+							: manual;
 		appInstallStore.setState({ method });
 	};
 	const hideInstalled = () => {
@@ -61,10 +65,21 @@ export function initializeAppInstall() {
 		refresh();
 	};
 	updateAvailability = refresh;
-	confirmNativeInstall = () => {
+	const confirmInstalled = () => {
 		if (installed) return;
 		hideInstalled();
 		channel?.postMessage("installed");
+	};
+	onNativeInstallAccepted = () => {
+		if (!android) {
+			confirmInstalled();
+			return;
+		}
+		if (installed) return;
+		// Chrome can report acceptance before the Android launcher asks the user to add it.
+		androidInstallAccepted = true;
+		nativePrompt = undefined;
+		refresh();
 	};
 	channel?.addEventListener("message", (event) => {
 		if (event.data === "installed") hideInstalled();
@@ -75,7 +90,7 @@ export function initializeAppInstall() {
 		nativePrompt = event as InstallPrompt;
 		refresh();
 	});
-	window.addEventListener("appinstalled", confirmNativeInstall);
+	window.addEventListener("appinstalled", onNativeInstallAccepted);
 	window.addEventListener("pageshow", () => {
 		readManualInstall();
 		refresh();
@@ -85,9 +100,13 @@ export function initializeAppInstall() {
 		manualInstallConfirmed = event.newValue === "1";
 		refresh();
 	});
-	standalone.addEventListener("change", refresh);
+	const onDisplayModeChange = () => {
+		if (android && standalone.matches) confirmInstalled();
+		else refresh();
+	};
+	standalone.addEventListener("change", onDisplayModeChange);
 	readManualInstall();
-	refresh();
+	onDisplayModeChange();
 }
 
 export async function promptAppInstall() {
@@ -96,7 +115,7 @@ export async function promptAppInstall() {
 	appInstallStore.setState({ prompting: true });
 	try {
 		await prompt.prompt();
-		if ((await prompt.userChoice).outcome === "accepted") confirmNativeInstall();
+		if ((await prompt.userChoice).outcome === "accepted") onNativeInstallAccepted();
 	} finally {
 		if (nativePrompt === prompt) nativePrompt = undefined;
 		appInstallStore.setState({ prompting: false });

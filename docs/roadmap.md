@@ -4,6 +4,15 @@
 
 ---
 
+## Recommended next work
+
+1. **Installed-app verification.** Finish the Android and iPhone device pass, including canceling installation, reopening offline, and recovering an open draft across an update.
+2. **Snapshot History.** Start with named snapshots of a saved resume. Let users preview a snapshot and restore it as a separate copy. Add visual comparison after that workflow is proven.
+3. **Markdown export.** Reuse the visible section order, headings, lists, and links. Make it available alongside plain text.
+4. **Device transfer prototype.** Test sending selected resumes once via QR code or a short code. Review conflicts before importing, then decide whether ongoing sync is worth building.
+
+Keep resume import deferred until it saves time over entering the same resume directly in the editor.
+
 ## Phase 2 — Offline PWA & P2P Device Sync
 
 Inspired by the proven local-first patterns in **Sulok** and **DayBook**:
@@ -14,6 +23,7 @@ Inspired by the proven local-first patterns in **Sulok** and **DayBook**:
 - Cache editor assets and self-hosted screen fonts during setup. Load the PDF renderer and PDF fonts on demand and reuse assets already cached by earlier downloads.
 - Let open tabs finish on their current release. Show a notice when an update is ready to use on reopening.
 - Offer installation on request through the shared workspace footer. Use native prompts with illustrated desktop and mobile cards when supported and show manual Home Screen or Dock instructions on Apple devices. Hide install actions in installed windows.
+- Keep installation reachable when Android’s launcher confirmation is canceled. Show Chrome menu steps until Pahina opens from the home screen, the user confirms it, or Chrome offers a fresh native prompt.
 
 ### 2.2 Peer-to-Peer Device Sync (`PeerJS` / WebRTC)
 
