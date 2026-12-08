@@ -13,6 +13,7 @@ Inspired by the proven local-first patterns in **Sulok** and **DayBook**:
 - After the first online visit finishes offline setup, reopen the Library and edit, preview, and save resumes offline.
 - Cache editor assets and self-hosted screen fonts during setup. Load the PDF renderer and PDF fonts on demand and reuse assets already cached by earlier downloads.
 - Let open tabs finish on their current release. Show a notice when an update is ready to use on reopening.
+- Offer installation on request through the shared workspace footer. Use native prompts with illustrated desktop and mobile cards when supported and show manual Home Screen or Dock instructions on Apple devices. Hide install actions in installed windows.
 
 ### 2.2 Peer-to-Peer Device Sync (`PeerJS` / WebRTC)
 

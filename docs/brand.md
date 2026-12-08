@@ -96,6 +96,8 @@ The social card and both README banners share the Pahina wordmark, the line “L
 | `public/icons/icon-512.png`          | `512×512` PNG                 | High-res PWA / splash icon                    |
 | `public/icons/icon-maskable-512.png` | `512×512` PNG                 | Full-bleed safe-zone padded maskable PWA icon |
 
+Chrome’s install gallery uses four illustrated PNGs specified in the [web manifest](../public/site.webmanifest). Desktop cards are 1280 × 800 and mobile cards are 390 × 844. Each pair shows resume creation and the Library with generic content, using Pahina’s paper, typography, and monochrome palette.
+
 ### Documentation & Repository Assets (`docs/assets/`)
 
 The workspace renders the standalone symbol inline. The [brand originals](assets/brand/) include the light badge, both standalone symbols, and both horizontal wordmarks.

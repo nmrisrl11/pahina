@@ -41,6 +41,10 @@ In the Library, select resumes and open **Download** in the selection toolbar to
 
 On an online visit, wait for **Pahina is ready to use offline**. You can then reopen the Library, edit and preview resumes, and save changes without a connection. The same setup works in the browser and in an installed Pahina window. Plain-text download and browser print are available offline. Direct PDF and Word load on first use and can reuse previously downloaded assets.
 
+Choose **Install Pahina** in the footer of the Library or editor. Browsers that offer installation open their own confirmation. Supported Chrome versions show illustrated install cards sized for desktop or mobile. The install action is hidden inside the installed app.
+
+On iPhone or iPad, open **Share → Add to Home Screen** and turn on **Open as Web App** if shown. Tap **I’ve added it** in the guide to hide the action in the original browser tab. In Safari on Mac, choose **File → Add to Dock**. If your installed Safari app opens a separate workspace, use **Export backup** in the install guide and **Backup → Import JSON** in the installed app.
+
 ### Keyboard shortcuts
 
 | Action                     | Shortcut                                                                |

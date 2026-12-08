@@ -185,6 +185,8 @@ The production build generates a service worker from the built HTML and module g
 
 Plain-text export is available offline after setup. Browser print uses the cached preview. The direct PDF and Word exporters are loaded on demand. A later offline download can reuse the renderer and fonts fetched earlier. Direct PDF may need to reconnect for a font subset that has yet to be downloaded. A new worker waits for open Pahina tabs and installed windows to close before replacing the old release. Unchanged, content-hashed download assets can be reused across releases.
 
+In secure production contexts, app startup captures the browser’s install event. The shared workspace footer invokes the native prompt on click or opens the manual Apple instructions. A confirmed native installation hides the action across open tabs. A manual confirmation stays in the current browser’s local preferences, and standalone windows always hide the action. The manifest lists the desktop and mobile [install cards](brand.md#brand--icon-asset-inventory-public). Vercel caches them for one day, and the service worker leaves them outside the offline cache.
+
 ### Project Agent Skills
 
 Codex loads project skills from [`.agents/skills/`](../.agents/skills/), where

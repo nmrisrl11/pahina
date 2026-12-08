@@ -29,6 +29,11 @@
 			"continue": true
 		},
 		{
+			"src": "^/screenshots/install-(?:desktop|mobile)-(?:create|versions)[.]png$",
+			"headers": { "Cache-Control": "public, max-age=86400" },
+			"continue": true
+		},
+		{
 			"src": "^/(?:og-image\\.jpg|site\\.webmanifest|favicon\\.svg|favicon\\.ico|apple-touch-icon\\.png|robots\\.txt|sitemap\\.xml|llms\\.txt)$",
 			"headers": { "Cache-Control": "public, max-age=3600" },
 			"continue": true

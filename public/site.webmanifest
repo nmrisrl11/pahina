@@ -2,7 +2,7 @@
 	"id": "/",
 	"name": "Pahina",
 	"short_name": "Pahina",
-	"description": "A local-first, ATS-friendly resume builder.",
+	"description": "Build and tailor ATS-friendly resumes with a live preview. Keep your resumes on this device and edit offline after setup.",
 	"lang": "en",
 	"start_url": "/",
 	"scope": "/",
@@ -17,6 +17,36 @@
 			"sizes": "512x512",
 			"type": "image/png",
 			"purpose": "maskable"
+		}
+	],
+	"screenshots": [
+		{
+			"src": "/screenshots/install-desktop-create.png",
+			"sizes": "1280x800",
+			"type": "image/png",
+			"form_factor": "wide",
+			"label": "Create a resume with a live paper preview beside the editor"
+		},
+		{
+			"src": "/screenshots/install-desktop-versions.png",
+			"sizes": "1280x800",
+			"type": "image/png",
+			"form_factor": "wide",
+			"label": "Keep a master resume, tailored copy, and draft in the Library"
+		},
+		{
+			"src": "/screenshots/install-mobile-create.png",
+			"sizes": "390x844",
+			"type": "image/png",
+			"form_factor": "narrow",
+			"label": "Switch between editing a resume and reviewing its A4 preview"
+		},
+		{
+			"src": "/screenshots/install-mobile-versions.png",
+			"sizes": "390x844",
+			"type": "image/png",
+			"form_factor": "narrow",
+			"label": "Keep resume versions together in the mobile Library"
 		}
 	]
 }

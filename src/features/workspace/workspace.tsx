@@ -15,6 +15,7 @@ import { Button } from "@/components/ui/button";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { ResumeSaveConflictError } from "@/db/repositories/resume-repository";
 import { exportActiveResume } from "@/features/workspace/workspace-backup";
+import { InstallPahina } from "@/features/workspace/install-pahina";
 import {
 	resumePath,
 	resumeRowId,
@@ -211,25 +212,28 @@ export default function Workspace() {
 					data-print-hide="true"
 				>
 					<p className="min-w-0 wrap-anywhere">Local-first · Your resumes stay in this browser.</p>
-					<Tooltip>
-						<TooltipTrigger asChild>
-							<a
-								href="https://github.com/nmrisrl11/pahina"
-								target="_blank"
-								rel="noreferrer"
-								aria-label="Pahina repository on GitHub"
-								title="Pahina repository on GitHub"
-								className="inline-flex items-center rounded-sm transition-colors duration-150 ease-out hover:text-foreground focus-visible:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring motion-reduce:transition-none"
-							>
-								<span title="" className="grid size-6 place-items-center">
-									<GitHubIcon />
-								</span>
-							</a>
-						</TooltipTrigger>
-						<TooltipContent side="top" sideOffset={6}>
-							Star Pahina on GitHub
-						</TooltipContent>
-					</Tooltip>
+					<div className="flex items-center gap-1.5">
+						<InstallPahina onError={onError} />
+						<Tooltip>
+							<TooltipTrigger asChild>
+								<a
+									href="https://github.com/nmrisrl11/pahina"
+									target="_blank"
+									rel="noreferrer"
+									aria-label="Pahina repository on GitHub"
+									title="Pahina repository on GitHub"
+									className="inline-flex items-center rounded-sm transition-colors duration-150 ease-out hover:text-foreground focus-visible:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring motion-reduce:transition-none"
+								>
+									<span title="" className="grid size-6 place-items-center">
+										<GitHubIcon />
+									</span>
+								</a>
+							</TooltipTrigger>
+							<TooltipContent side="top" sideOffset={6}>
+								Star Pahina on GitHub
+							</TooltipContent>
+						</Tooltip>
+					</div>
 				</footer>
 			</div>
 			<WorkspaceNotices
