@@ -29,9 +29,12 @@ export async function readJsonBackup(file: Pick<Blob, "text">): Promise<BackupPa
 }
 
 export function downloadJsonBackup(resumes: readonly ResumeDocument[], filename: string): void {
-	const backup = new Blob([serializeJsonBackup(resumes)], { type: "application/json" });
 	downloadBlob(
-		backup,
+		createJsonBackupBlob(resumes),
 		(sanitizeExportStem(filename.replace(/\.json$/iu, "")) || "Pahina Backup") + ".json",
 	);
+}
+
+export function createJsonBackupBlob(resumes: readonly ResumeDocument[], exportedAt?: Date) {
+	return new Blob([serializeJsonBackup(resumes, exportedAt)], { type: "application/json" });
 }

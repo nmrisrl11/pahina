@@ -1,5 +1,5 @@
 import { downloadBlob } from "@/lib/exporters/download";
-import type { ResumeExporter } from "@/lib/exporters/types";
+import type { ResumeFileExporter } from "@/lib/exporters/types";
 import { buildResumeDocument } from "@/lib/resume-document";
 import { stripInlineBold } from "@/lib/resume-text";
 import type { ResumeContent } from "@/schemas/resume-schema";
@@ -44,13 +44,15 @@ export function serializeResumeText(resume: ResumeContent) {
 	return text ? text.replace(/\r\n?/gu, "\n") + "\n" : "";
 }
 
-export const textExporter: ResumeExporter = {
+async function createBlob(resume: ResumeContent) {
+	return new Blob([serializeResumeText(resume)], { type: "text/plain;charset=utf-8" });
+}
+
+export const textExporter: ResumeFileExporter = {
 	id: "text",
 	label: "Plain text (.txt)",
+	createBlob,
 	async export(resume, { filename }) {
-		downloadBlob(
-			new Blob([serializeResumeText(resume)], { type: "text/plain;charset=utf-8" }),
-			filename,
-		);
+		downloadBlob(await createBlob(resume), filename);
 	},
 };

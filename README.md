@@ -35,6 +35,8 @@ On your first visit, Pahina opens an editable sample in the resume editor. It pi
 4. Open **Export → Download PDF** to save a PDF directly. Both PDF options use the preview’s page starts when its breaks fall between document blocks. Use **Print / save as PDF** for a break inside a long block, a download that can’t match the preview, or unsupported text. Choose **Word (.docx)** or **Plain text (.txt)** to edit a copy outside Pahina.
 5. Use **Backup → Export JSON** in the editor for the active resume or **Backup → Export all** for every resume in the workspace.
 
+In the Library, select resumes and open **Download** in the selection toolbar to export PDF, Word, or plain text. A single resume downloads as a file. Multiple selections produce one ZIP. You can save the files that finished and retry recoverable failures. Choose **Backup selected (.json)** in the same menu to save a restorable backup of the selected resumes, including hidden content and layout settings. **Clear** deselects the resumes.
+
 ### Keyboard shortcuts
 
 | Action                     | Shortcut                                                                |

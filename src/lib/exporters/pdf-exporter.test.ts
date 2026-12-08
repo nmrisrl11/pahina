@@ -198,3 +198,39 @@ it.each(["success", "failure", "page mismatch", "timeout"] as const)(
 		expect(vi.getTimerCount()).toBe(0);
 	},
 );
+
+it("reuses the batch PDF worker until cancellation and clears the pending render timer", async () => {
+	vi.useFakeTimers();
+	const start = vi.fn();
+	const terminate = vi.fn();
+	let sent = 0;
+	vi.stubGlobal(
+		"Worker",
+		class {
+			onmessage?: (event: { data: PdfWorkerResult }) => void;
+			terminate = terminate;
+
+			constructor() {
+				start();
+			}
+
+			postMessage() {
+				sent += 1;
+				if (sent < 3) this.onmessage?.({ data: { pdf: new ArrayBuffer(10) } });
+			}
+		},
+	);
+	const session = pdfExporter.openSession!();
+	const resume = createBlankResume();
+	await session.createBlob(resume);
+	await session.createBlob(resume);
+	const controller = new AbortController();
+	const pending = session.createBlob(resume, { signal: controller.signal });
+	controller.abort();
+	await expect(pending).rejects.toMatchObject({ name: "AbortError" });
+	session.close();
+	expect(start).toHaveBeenCalledOnce();
+	expect(terminate).toHaveBeenCalledOnce();
+	expect(sent).toBe(3);
+	expect(vi.getTimerCount()).toBe(0);
+});

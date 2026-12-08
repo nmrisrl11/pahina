@@ -9,7 +9,7 @@ import {
 	type ParagraphChild,
 } from "docx";
 import { downloadBlob } from "@/lib/exporters/download";
-import type { ResumeExporter } from "@/lib/exporters/types";
+import type { ResumeFileExporter } from "@/lib/exporters/types";
 import { buildResumeDocument, type DocumentEntry, type DocumentLink } from "@/lib/resume-document";
 import { splitInlineBold } from "@/lib/resume-text";
 import type { ResumeContent } from "@/schemas/resume-schema";
@@ -161,10 +161,15 @@ export function createWordDocument(resume: ResumeContent) {
 	});
 }
 
-export const wordExporter: ResumeExporter = {
+function createBlob(resume: ResumeContent) {
+	return Packer.toBlob(createWordDocument(resume));
+}
+
+export const wordExporter: ResumeFileExporter = {
 	id: "word",
 	label: "Word (.docx)",
+	createBlob,
 	async export(resume, { filename }) {
-		downloadBlob(await Packer.toBlob(createWordDocument(resume)), filename);
+		downloadBlob(await createBlob(resume), filename);
 	},
 };

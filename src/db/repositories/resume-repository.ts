@@ -38,6 +38,9 @@ export const resumeRepository = {
 	getById(id: string): Promise<ResumeDocument | undefined> {
 		return db.resumes.get(id);
 	},
+	getByIds(ids: readonly string[]): Promise<(ResumeDocument | undefined)[]> {
+		return db.resumes.bulkGet([...ids]);
+	},
 
 	getMostRecent(): Promise<ResumeDocument | undefined> {
 		return db.resumes.orderBy("updatedAt").last();

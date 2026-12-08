@@ -10,10 +10,8 @@ import {
 	DropdownMenuSeparator,
 	DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import {
-	downloadActiveResume,
-	type ResumeDownloadFormat,
-} from "@/features/workspace/workspace-commands";
+import { downloadActiveResume } from "@/features/workspace/workspace-commands";
+import type { ResumeDownloadFormat } from "@/lib/exporters/resume-download";
 import { editorStore } from "@/stores/editor-store";
 import { uiStore } from "@/stores/ui-store";
 

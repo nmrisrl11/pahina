@@ -17,12 +17,15 @@ import {
 
 declare const self: DedicatedWorkerGlobalScope;
 
-async function loadFont(
-	url: string,
-	family: string,
-	fontWeight: number,
-): Promise<FontRegistration> {
-	return { family, fontWeight, src: await loadPdfFontBytes(url) };
+const baseFonts = new Map<string, Promise<FontRegistration>>();
+
+function loadFont(url: string, family: string, fontWeight: number): Promise<FontRegistration> {
+	let font = baseFonts.get(url);
+	if (!font) {
+		font = loadPdfFontBytes(url).then((src) => ({ family, fontWeight, src }));
+		baseFonts.set(url, font);
+	}
+	return font;
 }
 
 self.onmessage = async ({ data }: MessageEvent<PdfRequest>) => {

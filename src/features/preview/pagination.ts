@@ -91,6 +91,10 @@ export function measurePagination(sheet: HTMLElement): PreviewPagination {
 	}
 }
 
+export function measurePageStarts(sheet: HTMLElement) {
+	return measurePagination(sheet).breaks.map(({ beforeBlock }) => beforeBlock);
+}
+
 function measureUnpaginatedSheet(sheet: HTMLElement): PreviewPagination {
 	const style = getComputedStyle(sheet);
 	const paperHeight = Number.parseFloat(style.minHeight);

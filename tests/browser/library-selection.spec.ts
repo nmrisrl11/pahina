@@ -127,7 +127,7 @@ test("keeps selections across sort and Show more, clears them on search, and del
 	const goToActions = page.getByRole("button", { name: "Go to selection actions" });
 	await goToActions.focus();
 	await goToActions.press("Enter");
-	await expect(deleteSelected).toBeFocused();
+	await expect(dock.getByRole("button", { name: "Download", exact: true })).toBeFocused();
 	await page.evaluate(() => window.scrollTo(0, 700));
 	await expect(dock).toBeInViewport({ ratio: 1 });
 	await dock.getByRole("button", { name: "Clear", exact: true }).click();

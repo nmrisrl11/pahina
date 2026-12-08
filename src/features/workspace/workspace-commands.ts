@@ -1,19 +1,11 @@
-import { measurePagination } from "@/features/preview/pagination";
+import { measurePageStarts } from "@/features/preview/pagination";
 import { loadResumeFonts } from "@/features/preview/resume-fonts";
 import { printExporter } from "@/lib/exporters/print-exporter";
+import { loadResumeExporter, type ResumeDownloadFormat } from "@/lib/exporters/resume-download";
 import { resumeExportFilename } from "@/lib/filename";
-import { loadAppFeature } from "@/lib/load-app-feature";
 import { editorStore } from "@/stores/editor-store";
 
 let printPending = false;
-
-export type ResumeDownloadFormat = "pdf" | "docx" | "txt";
-
-const loadExporter = {
-	pdf: () => import("@/lib/exporters/pdf-exporter").then(({ pdfExporter }) => pdfExporter),
-	docx: () => import("@/lib/exporters/word-exporter").then(({ wordExporter }) => wordExporter),
-	txt: () => import("@/lib/exporters/text-exporter").then(({ textExporter }) => textExporter),
-};
 
 async function readPageBreaks(editor: ReturnType<typeof editorStore.getState>) {
 	const sheet = document.querySelector<HTMLElement>('[data-resume-sheet="true"]');
@@ -30,15 +22,14 @@ async function readPageBreaks(editor: ReturnType<typeof editorStore.getState>) {
 	}
 
 	// The preview stays mounted but is hidden while editing on small screens.
-	if (sheet.offsetWidth)
-		return measurePagination(sheet).breaks.map(({ beforeBlock }) => beforeBlock);
+	if (sheet.offsetWidth) return measurePageStarts(sheet);
 	const copy = sheet.cloneNode(true) as HTMLElement;
 	copy.setAttribute("aria-hidden", "true");
 	copy.inert = true;
 	Object.assign(copy.style, { position: "fixed", top: "0", left: "0", visibility: "hidden" });
 	document.body.append(copy);
 	try {
-		return measurePagination(copy).breaks.map(({ beforeBlock }) => beforeBlock);
+		return measurePageStarts(copy);
 	} finally {
 		copy.remove();
 	}
@@ -48,7 +39,7 @@ export async function downloadActiveResume(format: ResumeDownloadFormat, onCreat
 	const editor = editorStore.getState();
 	const resume = editor.getActiveResume();
 	if (!resume || editor.isTransitioning) return false;
-	const exporter = await loadAppFeature(loadExporter[format]);
+	const exporter = await loadResumeExporter(format);
 	const pageBreaks = format === "pdf" ? await readPageBreaks(editor) : undefined;
 	onCreating();
 	await exporter.export(resume, { filename: resumeExportFilename(resume, format), pageBreaks });

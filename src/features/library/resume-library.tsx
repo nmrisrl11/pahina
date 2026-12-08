@@ -46,6 +46,7 @@ import {
 import { Field, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { resumeRepository, type ResumeSummary } from "@/db/repositories/resume-repository";
+import { downloadSelectedId, LibrarySelectionBar } from "@/features/library/library-selection-bar";
 import { ThemeMenu } from "@/features/settings/theme-menu";
 import { BackupMenu, WorkspaceBrand } from "@/features/workspace/workspace-controls";
 import type { loadLibrary } from "@/features/workspace/workspace-loaders";
@@ -570,7 +571,7 @@ export function ResumeLibrary() {
 									variant="ghost"
 									className="sr-only ms-auto focus:not-sr-only"
 									disabled={selectionDisabled}
-									onClick={() => document.getElementById(deleteSelectedId)?.focus()}
+									onClick={() => document.getElementById(downloadSelectedId)?.focus()}
 								>
 									Go to selection actions
 								</Button>
@@ -602,36 +603,36 @@ export function ResumeLibrary() {
 						Show more resumes
 					</Button>
 				)}
-				{selected.length > 0 && (
-					<div role="group" aria-label="Selected resumes" className="library-selection-bar">
-						<div aria-hidden="true" className="min-w-0 px-1">
-							<p className="font-mono text-sm font-medium tabular-nums">{selectionCount}</p>
-							{hiddenCount && <p className="text-xs text-muted-foreground">{hiddenCount}</p>}
-						</div>
-						<div className="ms-auto flex flex-wrap items-center gap-1 border-s ps-2">
-							<Button
-								type="button"
-								variant="ghost"
-								className="pointer-coarse:min-h-11"
-								disabled={busy}
-								onClick={(event) => clearSelection(event.detail > 0)}
-							>
-								Clear
-							</Button>
-							<Button
-								id={deleteSelectedId}
-								type="button"
-								variant="outline"
-								className="pointer-coarse:min-h-11"
-								aria-label="Delete selected resumes"
-								disabled={selectionDisabled}
-								onClick={confirmSelection}
-							>
-								<Trash2Icon data-icon="inline-start" /> Delete
-							</Button>
-						</div>
-					</div>
-				)}
+				<LibrarySelectionBar
+					selected={selected}
+					count={selectionCount}
+					hiddenCount={hiddenCount}
+					disabled={selectionDisabled}
+					onError={onError}
+					clearAction={
+						<Button
+							type="button"
+							variant="ghost"
+							className="text-muted-foreground pointer-coarse:min-h-11"
+							disabled={busy}
+							onClick={(event) => clearSelection(event.detail > 0)}
+						>
+							Clear
+						</Button>
+					}
+				>
+					<Button
+						id={deleteSelectedId}
+						type="button"
+						variant="ghost"
+						className="text-destructive pointer-coarse:min-h-11"
+						aria-label="Delete selected resumes"
+						disabled={selectionDisabled}
+						onClick={confirmSelection}
+					>
+						<Trash2Icon data-icon="inline-start" /> Delete
+					</Button>
+				</LibrarySelectionBar>
 			</main>
 		</>
 	);
