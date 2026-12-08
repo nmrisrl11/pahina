@@ -37,6 +37,10 @@ On your first visit, Pahina opens an editable sample in the resume editor. It pi
 
 In the Library, select resumes and open **Download** in the selection toolbar to export PDF, Word, or plain text. A single resume downloads as a file. Multiple selections produce one ZIP. You can save the files that finished and retry recoverable failures. Choose **Backup selected (.json)** in the same menu to save a restorable backup of the selected resumes, including hidden content and layout settings. **Clear** deselects the resumes.
 
+### Work offline
+
+On an online visit, wait for **Pahina is ready to use offline**. You can then reopen the Library, edit and preview resumes, and save changes without a connection. The same setup works in the browser and in an installed Pahina window. Plain-text download and browser print are available offline. Direct PDF and Word load on first use and can reuse previously downloaded assets.
+
 ### Keyboard shortcuts
 
 | Action                     | Shortcut                                                                |
@@ -62,7 +66,7 @@ The matcher keeps the pasted job description in memory while you work on the act
 
 If the editor stops unexpectedly, choose **Restart editor** to return to your workspace. **Export draft** is available when there are unsaved edits to recover.
 
-If an app feature cannot load, **Reload Pahina** fetches the current app files after saving the draft.
+If an app feature cannot load, **Reload Pahina** saves the draft before reloading. When an update is ready, close all Pahina tabs and windows, then reopen the app to apply it.
 
 ## Run locally
 
@@ -91,6 +95,8 @@ Open [localhost:5173](http://localhost:5173) or the address printed by Vite. The
 | `npm run preview`      | Serve the production build locally               |
 
 To set up the browser tests, run `npx playwright install chromium` once, then run `npm run test:browser`.
+
+To try offline editing locally, run `npm run build` and `npm run preview`. Wait for offline setup on the preview origin, then use DevTools to go offline and reload. The service worker is enabled in the production build. The preview and dev server use separate browser storage when they run on different ports.
 
 With the development server running, open `/dev/ui-audit.html` on the same origin to switch between demo, worst-case, empty, single-resume, and 1,284-resume fixtures. Each dataset uses a separate IndexedDB workspace. The audit page is available only on the development server.
 

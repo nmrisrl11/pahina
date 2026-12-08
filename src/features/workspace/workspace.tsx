@@ -28,6 +28,7 @@ import {
 } from "@/features/workspace/workspace-notices";
 import { useTheme } from "@/hooks/use-theme";
 import { AppFeatureLoadError, loadAppFeature } from "@/lib/load-app-feature";
+import { observeOfflineApp } from "@/lib/offline-app";
 import { cn } from "@/lib/utils";
 import { editorStore } from "@/stores/editor-store";
 import { uiStore } from "@/stores/ui-store";
@@ -147,6 +148,7 @@ export default function Workspace() {
 	const showNotice = useCallback((next: WorkspaceSuccess) => {
 		setNotice((current) => (current?.canReload ? current : { ...next }));
 	}, []);
+	useEffect(() => observeOfflineApp(showNotice), [showNotice]);
 	const dismissNotice = useCallback((dismissed: WorkspaceNotice) => {
 		setNotice((current) => (current === dismissed ? undefined : current));
 	}, []);

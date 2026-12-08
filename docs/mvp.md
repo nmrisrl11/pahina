@@ -85,7 +85,7 @@ A pure, deterministic checklist (zero AI/API calls) that runs live against the v
 - No accounts, cloud sync, or backend API
 - No AI bullet rewriter / LLM integration
 - No multi-column / infographic / photo-heavy templates (intentional: ATS safety first)
-- Offline installation and peer-to-peer device sync are in the [post-MVP roadmap](roadmap.md#phase-2--offline-pwa--p2p-device-sync).
+- Offline editing and installation were added after v1. Peer-to-peer device sync is planned in the [post-MVP roadmap](roadmap.md#phase-2--offline-pwa--p2p-device-sync).
 - Library batch deletion, core section reordering, and a paginated paper preview are in the [post-MVP roadmap](roadmap.md#phase-4--quality-of-life--job-hunting-tools).
 
 ---

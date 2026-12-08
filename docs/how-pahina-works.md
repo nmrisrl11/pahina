@@ -38,15 +38,15 @@ The document and its Library summary update in the same transaction. Database ve
 
 - The paper preview renders one selectable HTML document at A4 or Letter dimensions. Preview shows separate sheets for breaks between content blocks and uses continuous guides for breaks within long blocks. Resize and font observers schedule pagination measurements, and zoom scales the chosen layout. The app removes those observers and pending frames when the preview unmounts. Both PDF paths use the same page starts between blocks. Browser print handles fragmentation within long blocks or layouts that the direct renderer cannot fit to those starts.
 - Direct PDF export starts a worker only on request. The worker loads the Forme WebAssembly binary and the font bytes needed for that document. The caller terminates the worker after completion, failure, or timeout.
-- Word and plain text exporters load on demand. All three downloads are generated in the browser. In the Library, **Download** reuses those exporters for the selected resumes. Multi-resume downloads collect successful files into one ZIP. Retrying recoverable failures reuses the files already prepared. **Backup selected (.json)** uses the same restorable format as the full Library backup.
+- Word and plain text exporters load when requested. Offline setup caches the plain-text exporter and leaves Word and direct PDF downloads on demand. All three downloads are generated in the browser. In the Library, **Download** reuses those exporters for the selected resumes. Multi-resume downloads collect successful files into one ZIP. Retrying recoverable failures reuses the files already prepared. **Backup selected (.json)** uses the same restorable format as the full Library backup.
 - Job descriptions for keyword matching stay in editor memory and clear when leaving or switching resumes.
 
 ## How deployments and caching work
 
-GitHub Actions runs checks and builds a static Vite deployment. On `main`, it sends the prebuilt output to Vercel. The HTML entry points revalidate. JavaScript, stylesheets, WebAssembly, and PDF font subsets get immutable cache headers through content-hashed URLs. Public metadata, icons, and font notices have shorter lifetimes.
+GitHub Actions runs checks and builds a static Vite deployment. On `main`, it sends the prebuilt output to Vercel. The HTML entry points and service worker revalidate. JavaScript, stylesheets, screen fonts, WebAssembly, and PDF font subsets get immutable cache headers through content-hashed URLs. Public metadata, icons, and font notices have shorter lifetimes.
 
-An already open tab can ask for an older lazy-loaded file after a deployment. If a feature module fails to load, use **Reload Pahina** to request the current HTML and assets. The app flushes the draft before reloading. If saving fails, export the draft and reload manually.
+An already open tab can ask for an older lazy-loaded file after a deployment. **Reload Pahina** flushes the draft before reloading. If saving fails, export the draft before reloading manually.
 
-The manifest supports installing Pahina as a shortcut. There is no service worker or offline app-shell cache. Vercel Analytics can count an eligible opening of the public homepage. Resume IDs, resume data, and editing events stay on the device.
+The manifest supports installing Pahina. The production service worker caches the Library, editor, and screen fonts after an online visit. Once setup finishes, the Library and editor can reopen offline. When a new build is ready, it waits for open Pahina tabs and installed windows to close. Vercel Analytics can count an eligible opening of the public homepage. Resume IDs, resume data, and editing events stay on the device.
 
 For file-by-file details, see [Architecture](architecture.md), [Data schema](data-schema.md), and [Release verification](implementation-plan.md#release-candidate-verification).

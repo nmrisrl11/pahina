@@ -8,11 +8,11 @@
 
 Inspired by the proven local-first patterns in **Sulok** and **DayBook**:
 
-### 2.1 PWA Offline Install (`vite-plugin-pwa`)
+### 2.1 Offline editing and installation (implemented)
 
-- Add `vite-plugin-pwa` with a service worker for offline use of the app shell, editor, and self-hosted fonts. The MVP already has a web manifest and app icons.
-- Verify which document exports are available offline. Give the PDF worker, WebAssembly, and the font subsets an explicit caching policy.
-- Show a subtle non-intrusive update toast when a new build is available.
+- After the first online visit finishes offline setup, reopen the Library and edit, preview, and save resumes offline.
+- Cache editor assets and self-hosted screen fonts during setup. Load the PDF renderer and PDF fonts on demand and reuse assets already cached by earlier downloads.
+- Let open tabs finish on their current release. Show a notice when an update is ready to use on reopening.
 
 ### 2.2 Peer-to-Peer Device Sync (`PeerJS` / WebRTC)
 

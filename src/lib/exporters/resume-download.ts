@@ -8,6 +8,16 @@ const loaders = {
 
 export type ResumeDownloadFormat = keyof typeof loaders;
 
-export function loadResumeExporter(format: ResumeDownloadFormat) {
-	return loadAppFeature(loaders[format]);
+export async function loadResumeExporter(format: ResumeDownloadFormat) {
+	try {
+		return await loadAppFeature(loaders[format]);
+	} catch (error) {
+		if (globalThis.navigator?.onLine !== false) throw error;
+		throw new Error(
+			format === "pdf"
+				? "Reconnect to load PDF download, or use Print / save as PDF."
+				: "Reconnect to load this download format.",
+			{ cause: error },
+		);
+	}
 }

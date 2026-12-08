@@ -1,0 +1,106 @@
+import { expect, test, type Page } from "@playwright/test";
+
+test.use({ serviceWorkers: "allow" });
+
+const pdfPath = /\/(?:pdf-exporter-|pdf\.worker-|forme_bg-|liberation-|noto-sans-sc-)/u;
+
+async function cachedPaths(page: Page) {
+	return page.evaluate(async () => {
+		const names = await caches.keys();
+		const appCaches = names.filter(
+			(key) => key.startsWith("pahina-offline-") || key === "pahina-on-demand-assets",
+		);
+		const requests = await Promise.all(
+			appCaches.map(async (key) => (await caches.open(key)).keys()),
+		);
+		return requests.flat().map(({ url }) => new URL(url).pathname);
+	});
+}
+
+for (const width of [390, 1440]) {
+	test(`reopens the Library and saves edits offline at ${width}px`, async ({ context, page }) => {
+		await page.setViewportSize({ width, height: 844 });
+		if (width === 390) {
+			await context.addInitScript(() =>
+				Object.defineProperty(navigator, "standalone", { value: true }),
+			);
+		}
+		const startupPdfRequests: string[] = [];
+		context.on("request", (request) => {
+			const path = new URL(request.url()).pathname;
+			if (pdfPath.test(path)) startupPdfRequests.push(path);
+		});
+		await page.goto("/");
+		await expect(page.getByRole("heading", { name: "Sample resume", exact: true })).toBeVisible();
+		await expect(page.getByText("Pahina is ready to use offline.")).toBeVisible();
+		const cached = await cachedPaths(page);
+		expect(cached.some((path) => /\/workspace-editor-[^/]+\.js$/u.test(path))).toBe(true);
+		expect(cached.some((path) => /inter-latin-wght-normal.*\.woff2$/u.test(path))).toBe(true);
+		expect(cached.some((path) => /newsreader-latin-wght-normal.*\.woff2$/u.test(path))).toBe(true);
+		expect(cached.some((path) => /plus-jakarta-sans-latin-wght-normal.*\.woff2$/u.test(path))).toBe(
+			true,
+		);
+		expect(cached.filter((path) => pdfPath.test(path))).toEqual([]);
+		expect(startupPdfRequests).toEqual([]);
+
+		await page.close();
+		await context.setOffline(true);
+		const reopened = await context.newPage();
+		await reopened.setViewportSize({ width, height: 844 });
+		const response = await reopened.goto("/");
+		expect(response?.fromServiceWorker()).toBe(true);
+		await reopened.getByRole("link", { name: /^Sample resume/u }).click();
+		const name = reopened.getByRole("textbox", { name: "Full name" });
+		await name.fill("Mara Reyes");
+		await expect(reopened.getByText("Saved locally", { exact: true })).toBeVisible();
+		if (width === 390) await reopened.getByRole("tab", { name: "Preview" }).click();
+		const sheet = reopened.getByRole("article", { name: "Resume sheet" });
+		await expect(sheet.getByRole("heading", { name: "Mara Reyes" })).toBeVisible();
+		const fontLoaded = await reopened.evaluate(async () => {
+			const faces = await document.fonts.load(
+				'700 18px "Plus Jakarta Sans Variable"',
+				"Mara Reyes",
+			);
+			return faces.length > 0 && faces.every((face) => face.status === "loaded");
+		});
+		expect(fontLoaded).toBe(true);
+		await reopened.reload();
+		await expect(name).toHaveValue("Mara Reyes");
+		expect(startupPdfRequests).toEqual([]);
+	});
+}
+
+test("downloads PDF on demand and reuses the downloaded renderer offline", async ({
+	context,
+	page,
+}) => {
+	await page.goto("/");
+	await expect(page.getByText("Pahina is ready to use offline.")).toBeVisible();
+	await page.getByRole("link", { name: "Library", exact: true }).click();
+	await page.getByRole("button", { name: "New blank", exact: true }).click();
+	await page.getByRole("textbox", { name: "Full name" }).fill("Mara Reyes");
+	await expect(page.getByText("Saved locally", { exact: true })).toBeVisible();
+	const openPdf = async () => {
+		await page.getByRole("button", { name: "Export", exact: true }).click();
+		await page.getByRole("menuitem", { name: "Download PDF", exact: true }).click();
+	};
+
+	await context.setOffline(true);
+	await openPdf();
+	await expect(page.getByRole("alert")).toContainText("Reconnect to load PDF download");
+	await context.setOffline(false);
+	// A failed dynamic import is remembered for the current document.
+	await page.reload();
+	const download = page.waitForEvent("download");
+	await openPdf();
+	expect((await download).suggestedFilename()).toMatch(/\.pdf$/u);
+	await expect
+		.poll(async () => (await cachedPaths(page)).some((path) => /forme_bg-.*\.wasm$/u.test(path)))
+		.toBe(true);
+
+	await context.setOffline(true);
+	await page.reload();
+	const offlineDownload = page.waitForEvent("download");
+	await openPdf();
+	expect((await offlineDownload).suggestedFilename()).toMatch(/\.pdf$/u);
+});

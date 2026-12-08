@@ -2,11 +2,12 @@ import { fileURLToPath } from "node:url";
 import tailwindcss from "@tailwindcss/vite";
 import react from "@vitejs/plugin-react";
 import { defineConfig } from "vite";
+import { offlineBuild } from "./scripts/offline-build.ts";
 
 export default defineConfig({
 	// Hash routes only request the root document. Unknown paths should return HTTP 404.
 	appType: "mpa",
-	plugins: [react(), tailwindcss()],
+	plugins: [react(), tailwindcss(), offlineBuild()],
 	worker: { format: "es" },
 	build: {
 		rolldownOptions: {
