@@ -23,7 +23,7 @@ import {
 	useState,
 	type ReactNode,
 } from "react";
-import { Link, useLoaderData, useLocation, useNavigate, useOutletContext } from "react-router";
+import { Link, useLocation, useNavigate, useOutletContext } from "react-router";
 import { useStore } from "zustand";
 import { Button } from "@/components/ui/button";
 import {
@@ -49,13 +49,13 @@ import { resumeRepository, type ResumeSummary } from "@/db/repositories/resume-r
 import { downloadSelectedId, LibrarySelectionBar } from "@/features/library/library-selection-bar";
 import { ThemeMenu } from "@/features/settings/theme-menu";
 import { BackupMenu, WorkspaceBrand } from "@/features/workspace/workspace-controls";
-import type { loadLibrary } from "@/features/workspace/workspace-loaders";
+import { WorkspaceStorageError } from "@/features/workspace/workspace-loaders";
 import {
 	resumePath,
 	resumeRowId,
 	type WorkspaceContext,
 } from "@/features/workspace/workspace-navigation";
-import { EmptyWorkspace } from "@/features/workspace/workspace-states";
+import { EmptyWorkspace, LibraryLoading } from "@/features/workspace/workspace-states";
 import { displayResumeTitle } from "@/lib/resume-text";
 import { editorStore } from "@/stores/editor-store";
 import { uiStore } from "@/stores/ui-store";
@@ -66,6 +66,14 @@ const searchId = "library-search";
 const selectionId = "library-selection";
 const deleteSelectedId = "library-delete-selected";
 const emptySelection: ReadonlySet<string> = new Set();
+
+async function readLibrarySummaries() {
+	try {
+		return await resumeRepository.listSummaries();
+	} catch (cause) {
+		throw new WorkspaceStorageError(cause);
+	}
+}
 
 function searchableTitle(value: string) {
 	return value.normalize("NFC").toLowerCase();
@@ -266,8 +274,11 @@ const ResumeRows = memo(function ResumeRows({
 });
 
 export function ResumeLibrary() {
-	const initialResumes = useLoaderData<typeof loadLibrary>();
-	const resumes = useLiveQuery(resumeRepository.listSummaries) ?? initialResumes;
+	const resumes = useLiveQuery(readLibrarySummaries);
+	return resumes ? <LibraryView resumes={resumes} /> : <LibraryLoading />;
+}
+
+function LibraryView({ resumes }: { resumes: ResumeSummary[] }) {
 	const busy = useStore(editorStore, (state) => state.isTransitioning);
 	const query = useStore(uiStore, (state) => state.libraryQuery);
 	const sort = useStore(uiStore, (state) => state.librarySort);

@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import { expect, test, type Page } from "@playwright/test";
+import { createBlankResume } from "../../src/data/sample-resume";
 import type { BackupEnvelope } from "../../src/schemas/backup-schema";
 
 async function exportBackup(page: Page, item: "Export all" | "Export draft") {
@@ -14,6 +15,46 @@ async function exportBackup(page: Page, item: "Export all" | "Export draft") {
 	const download = await downloading;
 	return JSON.parse(await readFile(await download.path(), "utf-8")) as BackupEnvelope;
 }
+
+test("reads Library summaries once on entry and loads editor switcher summaries on demand", async ({
+	page,
+}) => {
+	await page.addInitScript(() => {
+		const getAll = IDBIndex.prototype.getAll;
+		IDBIndex.prototype.getAll = function (...args) {
+			if (this.objectStore.name === "resumeSummaries") performance.mark("library-summary-read");
+			return getAll.apply(this, args);
+		};
+	});
+	const readCount = () =>
+		page.evaluate(() => performance.getEntriesByName("library-summary-read").length);
+
+	await page.goto("/");
+	await expect(page.getByRole("heading", { name: "Sample resume", exact: true })).toBeVisible();
+	expect(await readCount()).toBe(0);
+	const switcher = page.getByRole("button", { name: /^Resume switcher/ });
+	await switcher.press("Enter");
+	await expect(page.getByRole("menuitemradio", { name: "Sample resume" })).toBeFocused();
+	await expect.poll(readCount).toBe(1);
+	await page.keyboard.press("Escape");
+
+	await page.getByRole("link", { name: "Library", exact: true }).click();
+	const sample = page.getByRole("link", { name: /^Sample resume/ });
+	await expect(sample).toBeFocused();
+	await page.reload();
+	await expect(sample).toBeVisible();
+	expect(await readCount()).toBe(1);
+
+	await page.getByRole("button", { name: "Backup", exact: true }).click();
+	await page.getByRole("menuitem", { name: "Import JSON", exact: true }).click();
+	await page.locator('input[type="file"]').setInputFiles({
+		name: "legacy.json",
+		mimeType: "application/json",
+		buffer: Buffer.from(JSON.stringify({ ...createBlankResume(), title: "  " })),
+	});
+	await page.getByRole("button", { name: "Merge resumes" }).click();
+	await expect(page.getByRole("link", { name: /^Untitled resume/ })).toBeVisible();
+});
 
 test("reveals selection next to the menu without moving the resume on mouse-first layouts", async ({
 	page,

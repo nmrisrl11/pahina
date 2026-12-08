@@ -16,6 +16,14 @@ type EmptyWorkspaceProps = {
 	onCreateSample: () => void;
 };
 
+export function LibraryLoading() {
+	return (
+		<main id="workspace-main" tabIndex={-1} className="flex-1 p-6 text-sm text-muted-foreground">
+			<p role="status">Opening Library…</p>
+		</main>
+	);
+}
+
 export function EmptyWorkspace({ onCreateBlank, onCreateSample }: EmptyWorkspaceProps) {
 	const busy = useStore(editorStore, (state) => state.isTransitioning);
 	return (

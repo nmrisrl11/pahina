@@ -29,7 +29,7 @@ import {
 	DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
-import { resumeRepository, type ResumeSummary } from "@/db/repositories/resume-repository";
+import { resumeRepository } from "@/db/repositories/resume-repository";
 import { AtsPanel } from "@/features/ats-panel/ats-panel";
 import { LibraryLink } from "@/features/library/library-link";
 import { LayoutControls } from "@/features/settings/layout-controls";
@@ -47,24 +47,28 @@ type ToolbarActions = Pick<WorkspaceContext, "onError" | "openDialog"> & {
 };
 const switcherResumeLimit = 60;
 
+const readSwitcherSummaries = () => resumeRepository.listSummaries().catch(() => []);
+
 function ResumeList({
 	activeId,
+	activeTitle,
 	onOpenResume,
-	initialResumes,
 }: {
 	activeId?: string;
+	activeTitle: string | null;
 	onOpenResume: (id: string) => void;
-	initialResumes: ResumeSummary[];
 }) {
 	const navigate = useNavigate();
-	const resumes = useLiveQuery(resumeRepository.listSummaries) ?? initialResumes;
-	if (!resumes.length) return null;
-	const recent = resumes.slice(0, switcherResumeLimit);
+	const resumes = useLiveQuery(readSwitcherSummaries);
+	const recent: { id: string; title: string }[] = resumes?.slice(0, switcherResumeLimit) ?? [];
 	if (activeId && !recent.some(({ id }) => id === activeId)) {
-		const active = resumes.find(({ id }) => id === activeId);
+		const active = resumes
+			? resumes.find(({ id }) => id === activeId)
+			: { id: activeId, title: activeTitle ?? "" };
 		if (active) recent.push(active);
 	}
-	const hasMore = resumes.length > recent.length;
+	if (!recent.length) return null;
+	const hasMore = (resumes?.length ?? 0) > recent.length;
 
 	return (
 		<>
@@ -87,11 +91,10 @@ function ResumeList({
 
 function ResumeSwitcher({
 	disabled,
-	resumes,
 	onError,
 	openDialog,
 	onOpenResume,
-}: ToolbarActions & { disabled: boolean; resumes: ResumeSummary[] }) {
+}: ToolbarActions & { disabled: boolean }) {
 	const id = useStore(editorStore, (state) => state.metadata?.id);
 	const title = useStore(
 		editorStore,
@@ -133,7 +136,7 @@ function ResumeSwitcher({
 					renaming.current = false;
 				}}
 			>
-				{open && <ResumeList activeId={id} onOpenResume={onOpenResume} initialResumes={resumes} />}
+				{open && <ResumeList activeId={id} activeTitle={title} onOpenResume={onOpenResume} />}
 				<DropdownMenuGroup>
 					<DropdownMenuItem
 						onSelect={() => {
@@ -260,7 +263,6 @@ function SaveStatus() {
 }
 
 export const WorkspaceToolbar = memo(function WorkspaceToolbar({
-	resumes,
 	onError,
 	openDialog,
 	showNotice,
@@ -269,7 +271,6 @@ export const WorkspaceToolbar = memo(function WorkspaceToolbar({
 	canPrint,
 }: ToolbarActions &
 	Pick<WorkspaceContext, "showNotice"> & {
-		resumes: ResumeSummary[];
 		print: () => void;
 		canPrint: boolean;
 	}) {
@@ -285,7 +286,6 @@ export const WorkspaceToolbar = memo(function WorkspaceToolbar({
 						</LibraryLink>
 					</Button>
 					<ResumeSwitcher
-						resumes={resumes}
 						disabled={busy}
 						onError={onError}
 						openDialog={openDialog}

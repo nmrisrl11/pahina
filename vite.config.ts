@@ -20,8 +20,8 @@ export default defineConfig({
 						{ name: "react", test: /[/\\]node_modules[/\\](?:react|react-dom|scheduler)[/\\]/u },
 						{ name: "editor-dnd", test: /[/\\]node_modules[/\\]@dnd-kit[/\\]/u },
 						{
-							name: "workspace-vendor",
-							test: /[/\\]node_modules[/\\](?:@radix-ui|dexie|dexie-react-hooks|radix-ui|zod)[/\\]/u,
+							name: "workspace-data",
+							test: /[/\\]node_modules[/\\](?:dexie|dexie-react-hooks|zod)[/\\]/u,
 						},
 					],
 				},

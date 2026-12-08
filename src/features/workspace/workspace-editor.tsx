@@ -1,12 +1,11 @@
 import { InfoIcon, XIcon } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
-import { useLoaderData, useNavigate, useOutletContext, useParams } from "react-router";
+import { useNavigate, useOutletContext, useParams } from "react-router";
 import { useStore } from "zustand";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { useEditorFocus } from "@/features/editor/editor-controls";
 import { printActiveResume } from "@/features/workspace/workspace-commands";
-import type { loadResume } from "@/features/workspace/workspace-loaders";
 import { resumePath, type WorkspaceContext } from "@/features/workspace/workspace-navigation";
 import { WorkspacePanes } from "@/features/workspace/workspace-panes";
 import { WorkspaceToolbar } from "@/features/workspace/workspace-toolbar";
@@ -47,7 +46,6 @@ function SampleBanner({ onError }: { onError: (error: unknown) => void }) {
 
 export function Component() {
 	const { id } = useParams();
-	const { resumes } = useLoaderData<typeof loadResume>();
 	const { isInitialLocation, onError, openDialog, showNotice } =
 		useOutletContext<WorkspaceContext>();
 	const activeId = useStore(editorStore, (state) => state.metadata?.id);
@@ -74,7 +72,6 @@ export function Component() {
 	return (
 		<>
 			<WorkspaceToolbar
-				resumes={resumes}
 				onError={onError}
 				openDialog={openDialog}
 				showNotice={showNotice}

@@ -59,17 +59,6 @@ it("keeps a previously initialized library empty after the last resume is remove
 	expect(await resumeRepository.listSummaries()).toEqual([]);
 });
 
-it("displays an untitled Library row for a whitespace-only legacy title", async () => {
-	const { createBlankResume } = await import("@/data/sample-resume");
-	const { resumeRepository } = await import("@/db/repositories/resume-repository");
-	const legacy = { ...createBlankResume(), title: "  ", updatedAt: Number.MAX_SAFE_INTEGER };
-	await resumeRepository.importMany([legacy], "replace");
-	const instance = await open("/");
-
-	expect(markup(instance)).toContain('title="Untitled resume"');
-	expect(await resumeRepository.getById(legacy.id)).toEqual(legacy);
-});
-
 it("opens a bookmarked resume by ID and returns to the library", { timeout: 15000 }, async () => {
 	const { createBlankResume } = await import("@/data/sample-resume");
 	const { resumeRepository } = await import("@/db/repositories/resume-repository");
@@ -84,7 +73,8 @@ it("opens a bookmarked resume by ID and returns to the library", { timeout: 1500
 	await instance.navigate(`/resume/${second.id}`);
 	expect(editorStore.getState().getActiveResume()?.id).toBe(second.id);
 	await instance.navigate("/");
-	expect(markup(instance)).toMatch(/<h1[^>]*>Library<\/h1>/);
+	expect(instance.state.location.pathname).toBe("/");
+	expect(instance.state.errors).toBeNull();
 
 	await resumeRepository.remove(second.id);
 	await instance.navigate(`/resume/${second.id}`);

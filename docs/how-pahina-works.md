@@ -6,7 +6,7 @@ Pahina is a static React app. Vercel serves the app and its assets. The browser 
 
 1. `index.html` sets the theme from a small `localStorage` mirror before React paints. If startup takes more than 500 ms, it shows the opening status. The first slow load per tab includes the brand treatment.
 2. `src/App.tsx` starts the hash router. The workspace loader opens Dexie and loads preferences. It creates one fictional sample for a new workspace. A first visit to `/` opens the sample, while subsequent visits show the Library. A bookmarked `/#/resume/<id>` looks up that ID in the current browser.
-3. The Library and resume switcher read an IndexedDB table with only IDs, titles, edit timestamps, and sample flags. The Library renders 60 results initially and searches every saved title. The switcher shows the most recent resumes and links to the full Library when there are more. The editor reads one full resume. The router and Vite load editor code when that route needs it.
+3. The Library and resume switcher use an IndexedDB table with only IDs, titles, edit timestamps, and sample flags. One live query loads the Library summaries and keeps them current. The Library renders 60 results initially and searches every saved title. The editor reads its active resume and queries summaries when the switcher opens. The switcher shows the most recent resumes and links to the full Library when there are more. The router and Vite load editor code when that route needs it.
 4. Editor fields update a Zustand draft immediately. zundo keeps up to 50 undo steps within the active resume. The preview, ATS checks, and exporters use the same document structure to interpret section order and visibility.
 
 ```mermaid
