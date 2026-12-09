@@ -16,6 +16,7 @@ Aligned with the established local-first stack used across **Sulok** and **DayBo
 | **Fonts**                | `@fontsource-variable/newsreader`, `@fontsource-variable/inter`, `@fontsource-variable/jetbrains-mono`, `@fontsource-variable/plus-jakarta-sans` | Self-hosted variable fonts, loaded before native printing                 |
 | **State + History**      | Zustand + `zundo`                                                                                                                                | Active resume editing store with instant `Ctrl+Z` / `Ctrl+Y` undo/redo    |
 | **Local Database**       | Dexie v4 + `dexie-react-hooks`                                                                                                                   | IndexedDB persistence for multiple resumes and user settings              |
+| **Device Transfer**      | PeerJS Cloud + WebRTC                                                                                                                            | Temporary pairing for sending selected resumes to another device          |
 | **Validation**           | Zod v4                                                                                                                                           | Schema validation for resumes, forms, JSON import/export, and migrations  |
 | **Drag & Drop**          | `@dnd-kit/core`, `@dnd-kit/sortable`, `@dnd-kit/utilities`                                                                                       | Accessible reordering of sections, roles, bullets, and skill groups       |
 | **PDF Export**           | Native `@media print` + `@page` (`window.print()`) and Forme in a Web Worker                                                                     | Selectable text, linear reading order, and links in both PDF workflows    |
@@ -38,13 +39,14 @@ pahina/
 │   ├── brand.md
 │   ├── data-schema.md
 │   ├── design-system.md
+│   ├── how-pahina-works.md
 │   ├── implementation-plan.md
 │   ├── mvp.md
 │   └── roadmap.md
 ├── public/
-│   ├── brand/                    # Pahina marks and wordmarks
 │   ├── favicon.svg
-│   └── icons/                    # App and favicon assets
+│   ├── icons/                    # App and favicon assets
+│   └── screenshots/              # Installation gallery
 ├── src/
 │   ├── main.tsx
 │   ├── App.tsx
@@ -61,10 +63,14 @@ pahina/
 │   │   ├── seed.ts                # First-run and on-demand sample resume creation
 │   │   └── repositories/
 │   │       ├── resume-repository.ts
+│   │       ├── resume-snapshot-repository.ts
+│   │       ├── resume-transfer-repository.ts
 │   │       └── settings-repository.ts
 │   ├── schemas/
 │   │   ├── resume-schema.ts       # Zod schemas + inferred TS types
 │   │   ├── backup-schema.ts       # Versioned JSON export/import envelope
+│   │   ├── resume-snapshot-schema.ts
+│   │   ├── resume-transfer-schema.ts
 │   │   └── settings-schema.ts
 │   ├── stores/
 │   │   ├── editor-store.ts        # Zustand + zundo (active resume, dirty state, undo/redo)
@@ -131,13 +137,12 @@ Zustand `editor-store` (wrapped with `zundo` temporal middleware)
 Both PDF workflows use the interface in `src/lib/exporters/types.ts`.
 
 ```ts
-export interface ExportOptions {
+interface ExportOptions {
 	filename: string;
+	pageBreaks?: readonly (number | null)[];
 }
 
 export interface ResumeExporter {
-	readonly id: string;
-	readonly label: string;
 	export(resume: ResumeDocument, options: ExportOptions): Promise<void>;
 }
 ```
@@ -185,7 +190,7 @@ The cache rules run in Vercel’s `hit` routing phase. Successful static files g
 
 The production build generates a service worker from the built HTML and module graph. After the first online visit finishes setup, it can reopen the Library and editor with the same release of HTML, modules, styles, and screen fonts. The Library and editor still read and save resumes in IndexedDB. The service worker caches application files only.
 
-Plain-text export is available offline after setup. Browser print uses the cached preview. The direct PDF and Word exporters are loaded on demand. A later offline download can reuse the renderer and fonts fetched earlier. Direct PDF may need to reconnect for a font subset that has yet to be downloaded. A new worker waits for open Pahina tabs and installed windows to close before replacing the old release. Unchanged, content-hashed download assets can be reused across releases.
+The editor’s plain text and Markdown exports and the selected JSON backup workflow are available offline after setup. Browser print uses the cached preview. Direct PDF, Word, and ZIP packaging load on demand. A later offline download can reuse the code and fonts fetched earlier. Direct PDF may need to reconnect to fetch a missing font subset. A new worker waits for open Pahina tabs and installed windows to close before replacing the old release. Unchanged, content-hashed download assets can be reused across releases.
 
 In secure production contexts, app startup captures the browser’s install event. The shared workspace footer invokes the native prompt on click or opens manual Apple instructions. On Android, Chrome can report acceptance before the launcher’s final confirmation, so the footer offers Chrome menu instructions until a standalone launch confirms installation across open tabs or the user confirms it. A fresh browser prompt takes priority over retry instructions. On desktop Chromium, native acceptance hides the action across open tabs. Manual confirmation stays in the browser’s local preferences, and standalone windows always hide the action. The manifest lists the desktop and mobile [install cards](brand.md#brand--icon-asset-inventory-public). Vercel caches them for one day, and the service worker leaves them outside the offline cache.
 

@@ -1,6 +1,6 @@
 # Pahina — Post-MVP Roadmap
 
-> Planned phases after **v1.0 MVP** ships cleanly. Keep v1.0 focused and only pull these in once the core editing + print experience is rock-solid.
+> Features added after v1.0 and the remaining verification and product work.
 
 ---
 
@@ -9,9 +9,9 @@
 1. **Installed-app verification.** Finish the Android and iPhone device pass, including canceling installation, reopening offline, and recovering an open draft across an update.
 2. **Device transfer verification.** Test one-scan pairing, typed codes, and conflict choices on physical devices on the same and separate networks. Include a connection failure and the offline JSON backup path.
 
-Keep resume import deferred until it saves time over entering the same resume directly in the editor.
+Importing a resume from a PDF or pasted text remains deferred until it saves time over entering the same resume directly in the editor.
 
-## Phase 2 — Offline PWA & P2P Device Sync
+## Phase 2 — Offline PWA & One-Time Device Transfer
 
 Inspired by the proven local-first patterns in **Sulok** and **DayBook**:
 
@@ -23,7 +23,7 @@ Inspired by the proven local-first patterns in **Sulok** and **DayBook**:
 - Offer installation on request through the shared workspace footer. Use native prompts with illustrated desktop and mobile cards when supported and show manual Home Screen or Dock instructions on Apple devices. Hide install actions in installed windows.
 - Keep installation reachable when Android’s launcher confirmation is canceled. Show Chrome menu steps until Pahina opens from the home screen, the user confirms it, or Chrome offers a fresh native prompt.
 
-### 2.2 One-time device transfer (prototype)
+### 2.2 One-time device transfer (implemented)
 
 - Start from **Transfer** in the Library or **Send to another device** for an existing selection. Scan one QR or enter the short pairing code. PeerJS Cloud sets up a one-time WebRTC connection, and the receiver waits for review before writing to IndexedDB. Use JSON backup when the devices are offline.
 - Match resumes by ID and compare their content. If versions differ, offer **Keep this device’s version**, **Use incoming version**, and **Keep both versions**. Identical content is skipped.

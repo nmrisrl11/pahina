@@ -1,6 +1,6 @@
 # Pahina — Feature Implementation Plan
 
-> Phased v1.0 MVP implementation guide and execution checklist for AI agents and contributors.
+> Historical v1.0 implementation and release checklist. See the [technical architecture](architecture.md) for the current codebase and the [roadmap](roadmap.md) for follow-up work.
 > Follow phases in order. Complete each phase's exit criteria before starting the next.
 
 ---

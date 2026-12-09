@@ -164,7 +164,7 @@ Settings store the theme, active resume ID, preview zoom, sample banner dismissa
 
 ## 3. JSON Backup & Import Format
 
-Users can export either a **single resume** or their **entire Pahina workspace** as a human-readable `.json` file:
+The editor can export one resume, the Library can back up a selection, and **Export all** backs up every resume. Each option uses the same human-readable JSON envelope.
 
 ```json
 {
@@ -188,6 +188,10 @@ Users can export either a **single resume** or their **entire Pahina workspace**
 2. Also accept a bare single `ResumeDocument` JSON object (wrapping it into `[doc]`) for convenience.
 3. On ID collision during `"merge"` import, generate a fresh UUID and append `" (Imported)"` so existing local resumes are never silently overwritten.
 4. Surface clear, field-level validation error messages if an imported file is malformed.
+
+### Device Transfer Review
+
+One-time transfers use the same backup envelope with a limit of 60 resumes and no duplicate resume IDs. The receiving browser matches documents by ID and compares editable content, including hidden sections and layout. Identical content is skipped. A conflict lets the user keep the local version, use the incoming version, or retain both. The repository rechecks the local records before writing the approved changes and Library summaries in one transaction.
 
 ---
 

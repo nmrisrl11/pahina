@@ -4,5 +4,6 @@
 
 Your career, cleanly typeset.
 
-- [Resume builder](https://pahina-app.vercel.app/): Build a resume from the sample or a blank page. Preview and download it as PDF, Word, or plain text.
-- Resumes are stored in the current browser. Use a JSON backup to transfer or restore the workspace.
+- [Resume builder](https://pahina-app.vercel.app/): Start from a sample or blank resume. Preview its layout and download PDF, Word, plain text, or Markdown.
+- Save named snapshots, compare versions, and restore a snapshot as a separate Library copy.
+- Resumes are stored in the current browser. Send selected resumes to another device with a one-time QR or pairing code, or use a JSON backup to move or restore your work offline.

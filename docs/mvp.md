@@ -1,6 +1,6 @@
 # Pahina — v1.0 MVP Specification
 
-> Scope, user workflows, ATS Health Checker rules, keyboard shortcuts, and acceptance criteria for **Pahina v1.0**.
+> Baseline scope, workflows, and acceptance criteria for **Pahina v1.0**. See the [README](../README.md#features) for the current feature set.
 
 ---
 
@@ -85,7 +85,7 @@ A pure, deterministic checklist (zero AI/API calls) that runs live against the v
 - No accounts, cloud sync, or backend API
 - No AI bullet rewriter / LLM integration
 - No multi-column / infographic / photo-heavy templates (intentional: ATS safety first)
-- Offline editing and installation were added after v1. Peer-to-peer device sync is planned in the [post-MVP roadmap](roadmap.md#phase-2--offline-pwa--p2p-device-sync).
+- Offline editing, installation, and one-time device transfer were added after v1. See the [post-MVP roadmap](roadmap.md#phase-2--offline-pwa--one-time-device-transfer).
 - Library batch deletion, core section reordering, and a paginated paper preview are in the [post-MVP roadmap](roadmap.md#phase-4--quality-of-life--job-hunting-tools).
 
 ---

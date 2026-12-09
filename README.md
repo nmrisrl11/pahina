@@ -7,7 +7,7 @@
 
 **Your career, cleanly typeset.**
 
-Pahina is a local-first resume builder designed for applicant tracking systems (ATS). Write a resume in a structured editor, tailor copies for different roles, and export a clean PDF with selectable text and clickable links. Your resumes and preferences are stored in your browser’s IndexedDB, with JSON backups for moving or restoring your work.
+Pahina is a local-first resume builder designed for applicant tracking systems (ATS). Write a resume in a structured editor, tailor copies for different roles, and export a clean PDF with selectable text and clickable links. Your browser stores your resumes and preferences. Move your work with a one-time device transfer or a JSON backup.
 
 _Pahina_ (pa-HI-na) means “page” in Filipino. The name reflects the app’s focus on a single-column resume with readable typography and predictable paper dimensions.
 
@@ -24,6 +24,7 @@ _Pahina_ (pa-HI-na) means “page” in Filipino. The name reflects the app’s 
 | Local autosave and history | Save drafts in IndexedDB and undo or redo edits in the active resume.                                                                                                                     |
 | Resume snapshots           | Save named versions, compare content and page breaks, and restore any version as a new Library resume.                                                                                    |
 | Export and backup          | Download PDF, Word, plain text, or Markdown, or print from the Export menu. Save and restore JSON backups from the Backup menu.                                                           |
+| Device transfer            | Pair two devices with one QR scan or a short code, then review incoming resumes and any conflicts before importing.                                                                       |
 | Responsive workspace       | Edit beside the preview on desktop and switch between Edit and Preview on smaller screens. The workspace supports light, dark, and system themes.                                         |
 
 ## Use Pahina
@@ -58,7 +59,7 @@ A restored copy starts with an empty snapshot history. Deleting a resume removes
 
 ### Work offline
 
-On an online visit, wait for **Pahina is ready to use offline**. You can then reopen the Library, edit and preview resumes, and save changes without a connection. The same setup works in the browser and in an installed Pahina window. The editor can download plain text and Markdown or print offline. Direct PDF and Word load on first use and can reuse previously downloaded assets.
+On an online visit, wait for **Pahina is ready to use offline**. You can then reopen the Library, edit and preview resumes, and save changes without a connection. The same setup works in the browser and in an installed Pahina window. The editor supports plain text, Markdown, and browser print offline. JSON backup and import also work offline, including backups of selected resumes. Direct PDF, Word, and batch ZIP packaging load on first use and can reuse previously downloaded assets.
 
 Choose **Install Pahina** in the footer of the Library or editor. Browsers that offer installation open their own confirmation. Supported Chrome versions show illustrated install cards sized for desktop or mobile. The install action is hidden inside the installed app.
 
@@ -85,7 +86,7 @@ The production site uses cookieless Vercel Web Analytics to count public homepag
 
 **Backup → Import JSON** checks the file and shows how many resumes are ready before you make changes. If the file fails validation, the dialog explains how to choose a Pahina backup and offers technical details for schema errors. **Merge resumes** adds imported resumes alongside existing ones, including a copy when IDs match. **Replace workspace** replaces the stored resumes after confirmation. JSON backups contain the full resume data, including hidden content. Keep them somewhere you trust.
 
-Document exports are generated in the browser. The first use of an exporter can fetch its code or fonts from the app’s host. Resume content stays on the device.
+Document exports are generated in the browser. The first use of an exporter can fetch its code or fonts from the app’s host. If you choose to transfer resumes, the app sends them over the encrypted connection described in [Transfer resumes between devices](#transfer-resumes-between-devices).
 
 The matcher keeps the pasted job description in memory while you work on the active resume. It clears when you switch resumes, leave the editor, or reload the page.
 
@@ -151,6 +152,7 @@ In Vercel, check that the existing Pahina project uses Node.js 24.x and `main` a
 | UI and styling             | Tailwind CSS v4, shadcn/ui, Radix UI, Lucide, and self-hosted Fontsource variable fonts                                                              |
 | Editing and history        | Zustand and zundo                                                                                                                                    |
 | Persistence and validation | IndexedDB through Dexie v4, with Zod v4 schemas                                                                                                      |
+| Device transfer            | PeerJS Cloud signaling and an encrypted WebRTC data channel                                                                                          |
 | Reordering                 | dnd-kit pointer and keyboard sensors                                                                                                                 |
 | Document export            | Forme for direct PDF downloads, browser printing with `@page` and `@media print`, native Word documents with docx, and UTF-8 plain text and Markdown |
 | Development tools          | Vitest, fake-indexeddb, Oxlint, Oxfmt, Tailwind Lint, and Lefthook                                                                                   |
@@ -169,7 +171,7 @@ The editor updates a Zustand draft for immediate feedback and saves through repo
 | [Design system](docs/design-system.md)             | Colors, typography, layout presets, and ATS-safe print rules              |
 | [Brand foundation](docs/brand.md)                  | Name, slogan, voice, and visual assets                                    |
 | [Implementation plan](docs/implementation-plan.md) | Completed phases and remaining release work                               |
-| [Post-MVP roadmap](docs/roadmap.md)                | Offline installation, device sync, and future export options              |
+| [Post-MVP roadmap](docs/roadmap.md)                | Offline installation, one-time device transfer, and upcoming work         |
 | [Repository instructions](AGENTS.md)               | Project conventions for contributors and coding agents                    |
 
 The [Phase 6 release checklist](docs/implementation-plan.md#phase-6--performance-anti-fouc-seo-caching--release-polish) records the browser and hosting checks for the MVP.

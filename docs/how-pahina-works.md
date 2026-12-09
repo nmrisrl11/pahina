@@ -41,12 +41,16 @@ The document and its Library summary update in the same transaction. Database ve
 - The browser generates each export. Offline setup caches plain-text and Markdown exporters and the selected-resume backup workflow. Word and direct PDF assets load on demand. In the Library, **Export & send** reuses the exporters for the selected resumes. Multi-resume downloads collect successful files into one ZIP. Retrying recoverable failures reuses the files already prepared. **Backup selected (.json)** uses the same restorable format as the full Library backup.
 - Job descriptions for keyword matching stay in editor memory and clear when leaving or switching resumes.
 
+## How resumes move between devices
+
+Use **Transfer** in the Library to share selected resumes over WebRTC. PeerJS Cloud connects the two browsers, and the receiver validates the encrypted transfer before showing the selected resumes and any conflicts. The receiving Library changes only after the user approves the import. For an offline transfer, export **Backup selected (.json)** and import the file from the other browser’s **Backup** menu.
+
 ## How deployments and caching work
 
 GitHub Actions runs checks and builds a static Vite deployment. On `main`, it sends the prebuilt output to Vercel. The HTML entry points and service worker revalidate. JavaScript, stylesheets, screen fonts, WebAssembly, and PDF font subsets get immutable cache headers through content-hashed URLs. Public metadata, icons, and font notices have shorter lifetimes.
 
 An already open tab can ask for an older lazy-loaded file after a deployment. **Reload Pahina** flushes the draft before reloading. If saving fails, export the draft before reloading manually.
 
-Install Pahina from the Library or editor footer. On Android, the footer still gives you a way to try again if you cancel the final home-screen confirmation. The production service worker caches the Library, editor, and screen fonts after an online visit. Once setup finishes, the Library and editor can reopen offline. When a new build is ready, it waits for open Pahina tabs and installed windows to close. Vercel Analytics can count an eligible opening of the public homepage. Resume IDs, resume data, and editing events stay on the device.
+Install Pahina from the Library or editor footer. On Android, the footer gives you a way to try again if you cancel the final home-screen confirmation. The production service worker caches the Library, editor, and screen fonts after an online visit. Once setup finishes, the Library and editor can reopen offline. When a new build is ready, it waits for open Pahina tabs and installed windows to close. Vercel Analytics can count an eligible opening of the public homepage without collecting resume IDs, resume data, or editing events.
 
 For file-by-file details, see [Architecture](architecture.md), [Data schema](data-schema.md), and [Release verification](implementation-plan.md#release-candidate-verification).
