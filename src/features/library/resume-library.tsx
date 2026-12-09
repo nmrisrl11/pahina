@@ -65,6 +65,7 @@ const titleOrder = new Intl.Collator(undefined, { sensitivity: "base", numeric: 
 const searchId = "library-search";
 const selectionId = "library-selection";
 const deleteSelectedId = "library-delete-selected";
+const transferId = "library-transfer-resumes";
 const emptyResumes: readonly ResumeSummary[] = [];
 const emptySelection: ReadonlySet<string> = new Set();
 
@@ -452,16 +453,28 @@ export function ResumeLibrary() {
 					>
 						Library
 					</h1>
-					{resumes.length > 0 && (
+					<div className="flex flex-wrap items-center gap-2">
 						<Button
+							id={transferId}
 							type="button"
-							className="min-h-11 rounded-md px-3.5"
+							variant="outline"
+							className="min-h-11"
 							disabled={busy}
-							onClick={createBlank}
+							onClick={() => openDialog({ type: "transfer", triggerId: transferId })}
 						>
-							<PlusIcon data-icon="inline-start" /> New blank
+							Device transfer
 						</Button>
-					)}
+						{resumes.length > 0 && (
+							<Button
+								type="button"
+								className="min-h-11 rounded-md px-3.5"
+								disabled={busy}
+								onClick={createBlank}
+							>
+								<PlusIcon data-icon="inline-start" /> New blank
+							</Button>
+						)}
+					</div>
 				</div>
 				{!loading && resumes.length === 0 && (
 					<EmptyWorkspace
@@ -628,6 +641,14 @@ export function ResumeLibrary() {
 					onError={onError}
 					showNotice={showNotice}
 					setSelectionToolbar={setSelectionToolbar}
+					onSend={() =>
+						openDialog({
+							type: "transfer",
+							resumeIds: selected.map(({ id }) => id),
+							triggerId: downloadSelectedId,
+							fallbackId: "library-heading",
+						})
+					}
 					clearAction={
 						<Button
 							type="button"

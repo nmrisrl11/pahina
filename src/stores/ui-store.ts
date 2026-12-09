@@ -32,6 +32,7 @@ export type EditorFocusTarget = {
 };
 export type WorkspaceDialog =
 	| { type: "import" }
+	| { type: "transfer"; resumeIds?: readonly string[] }
 	| { type: "delete" | "rename"; resumeId: string; title: string }
 	| {
 			type: "delete-many";

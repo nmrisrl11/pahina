@@ -24,6 +24,7 @@ import { resumePath, type WorkspaceContext } from "@/features/workspace/workspac
 import type { WorkspaceSuccess } from "@/features/workspace/workspace-notices";
 import { downloadBlob } from "@/lib/exporters/download";
 import { AppFeatureLoadError, loadAppFeature } from "@/lib/load-app-feature";
+import { uiStore } from "@/stores/ui-store";
 
 const formats = [
 	{ id: "pdf", label: "PDF" },
@@ -58,6 +59,7 @@ export function LibrarySelectionBar({
 	onError,
 	showNotice,
 	setSelectionToolbar,
+	onSend,
 	clearAction,
 	children,
 }: Pick<WorkspaceContext, "onError" | "showNotice" | "setSelectionToolbar"> & {
@@ -65,6 +67,7 @@ export function LibrarySelectionBar({
 	count: string;
 	hiddenCount: string;
 	disabled: boolean;
+	onSend: () => void;
 	clearAction: ReactNode;
 	children: ReactNode;
 }) {
@@ -190,7 +193,9 @@ export function LibrarySelectionBar({
 								align="end"
 								side="top"
 								onCloseAutoFocus={(event) => {
-									if (active.current) event.preventDefault();
+									if (active.current || uiStore.getState().overlay?.type === "transfer") {
+										event.preventDefault();
+									}
 								}}
 							>
 								<DropdownMenuGroup>
@@ -205,6 +210,7 @@ export function LibrarySelectionBar({
 									<DropdownMenuItem onSelect={() => start("json")}>
 										Backup selected (.json)
 									</DropdownMenuItem>
+									<DropdownMenuItem onSelect={onSend}>Send to a device</DropdownMenuItem>
 								</DropdownMenuGroup>
 							</DropdownMenuContent>
 						</DropdownMenu>

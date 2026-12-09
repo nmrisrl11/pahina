@@ -88,6 +88,7 @@ export default function Workspace() {
 		return overlay?.type === "delete" ||
 			overlay?.type === "delete-many" ||
 			overlay?.type === "import" ||
+			overlay?.type === "transfer" ||
 			overlay?.type === "rename"
 			? overlay
 			: null;

@@ -77,6 +77,43 @@ for (const width of [390, 1440]) {
 	});
 }
 
+test("exports and imports a selected JSON backup on first use offline", async ({
+	context,
+	page,
+}) => {
+	await page.goto("/");
+	await expect(page.getByText("Pahina is ready to use offline.")).toBeVisible();
+	await context.setOffline(true);
+	await page.reload();
+	await page.getByRole("link", { name: "Library", exact: true }).click();
+	await page.getByRole("link", { name: /^Sample resume/u }).hover();
+	await page
+		.locator("label")
+		.filter({
+			has: page.getByRole("checkbox", { name: "Select Sample resume", exact: true }),
+		})
+		.click();
+	await page
+		.getByRole("group", { name: "Selected resumes" })
+		.getByRole("button", { name: "Download" })
+		.click();
+	await page.getByRole("menuitem", { name: "Backup selected (.json)" }).click();
+	const backupDialog = page.getByRole("dialog", { name: "Selected resume backup" });
+	const downloading = page.waitForEvent("download");
+	await backupDialog.getByRole("button", { name: "Save JSON backup" }).click();
+	const backup = await downloading;
+	await backupDialog.getByRole("button", { name: "Done" }).click();
+	await page.getByRole("button", { name: "Backup", exact: true }).click();
+	await page.getByRole("menuitem", { name: "Import JSON" }).click();
+	await page.locator('input[type="file"]').setInputFiles({
+		name: backup.suggestedFilename(),
+		mimeType: "application/json",
+		buffer: await readFile(await backup.path()),
+	});
+	await page.getByRole("button", { name: "Merge resumes" }).click();
+	await expect(page.getByRole("link", { name: /^Sample resume \(Imported\)/u })).toBeVisible();
+});
+
 test("downloads PDF on demand and reuses the downloaded renderer offline", async ({
 	context,
 	page,

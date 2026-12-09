@@ -21,6 +21,7 @@ import {
 } from "@/components/ui/dialog";
 import { Field, FieldDescription, FieldError, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
+import { ResumeTransferDialog } from "@/features/library/resume-transfer-dialog";
 import { DeleteDialog } from "@/features/workspace/delete-dialog";
 import { readJsonBackup } from "@/lib/exporters/json-exporter";
 import type { BackupParseResult } from "@/schemas/backup-schema";
@@ -377,6 +378,9 @@ export default function WorkspaceDialogs({
 	onDeletedMany: (count: number) => void;
 }) {
 	const props = { onClose, restoreFocus };
+	if (dialog.type === "transfer") {
+		return <ResumeTransferDialog {...props} resumeIds={dialog.resumeIds} onImported={onImported} />;
+	}
 	if (dialog.type === "delete") {
 		const name = dialog.title.trim() || "Untitled resume";
 		const shortName = truncateResumeTitle(name, deleteTitlePreviewLimit);

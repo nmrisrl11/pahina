@@ -4,6 +4,7 @@ import { join } from "node:path";
 import type { Plugin } from "vite";
 
 const offlineEntries = [
+	"/src/features/library/library-downloads.ts",
 	"/src/features/workspace/workspace-editor.tsx",
 	"/src/features/workspace/workspace-dialogs.tsx",
 	"/src/lib/exporters/text-exporter.ts",
