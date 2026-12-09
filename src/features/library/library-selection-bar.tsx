@@ -29,6 +29,7 @@ const formats = [
 	{ id: "pdf", label: "PDF" },
 	{ id: "docx", label: "Word (.docx)" },
 	{ id: "txt", label: "Plain text (.txt)" },
+	{ id: "md", label: "Markdown (.md)" },
 ] as const;
 
 export const downloadSelectedId = "library-download-selected";

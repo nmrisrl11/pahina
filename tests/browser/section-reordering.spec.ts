@@ -95,7 +95,8 @@ test("reorders core and optional sections, preserves editor state, and exports t
 	await page.mouse.up();
 	const expected = ["Summary", "Education", "Work Experience", "Projects", "Skills"];
 	await expect(headings).toHaveText(expected);
-	await page.getByRole("button", { name: "Undo", exact: true }).click();
+	await expect(projectGrip).not.toHaveAttribute("aria-pressed", "true");
+	await page.keyboard.press("Control+z");
 	await expect(headings).toHaveText([
 		"Summary",
 		"Education",
@@ -103,7 +104,7 @@ test("reorders core and optional sections, preserves editor state, and exports t
 		"Skills",
 		"Projects",
 	]);
-	await page.getByRole("button", { name: "Redo", exact: true }).click();
+	await page.keyboard.press("Control+y");
 	await expect(headings).toHaveText(expected);
 	await page.getByRole("button", { name: "Done reordering", exact: true }).click();
 	await expect(page.getByRole("textbox", { name: "Project name", exact: true })).toHaveValue(
@@ -123,6 +124,12 @@ test("reorders core and optional sections, preserves editor state, and exports t
 	const textFile = await downloadFrom(page, "Export", "Plain text (.txt)");
 	const text = await readFile(await textFile.path(), "utf8");
 	expect(text.split(/\r?\n/u).filter((line) => expected.includes(line))).toEqual(expected);
+	const markdownFile = await downloadFrom(page, "Export", "Markdown (.md)");
+	expect(markdownFile.suggestedFilename()).toMatch(/\.md$/u);
+	const markdown = await readFile(await markdownFile.path(), "utf8");
+	expect(markdown.split("\n").filter((line) => line.startsWith("## "))).toEqual(
+		expected.map((heading) => `## ${heading}`),
+	);
 
 	await page.evaluate(() => {
 		window.print = () => {

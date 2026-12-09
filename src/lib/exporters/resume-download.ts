@@ -4,6 +4,8 @@ const loaders = {
 	pdf: () => import("@/lib/exporters/pdf-exporter").then(({ pdfExporter }) => pdfExporter),
 	docx: () => import("@/lib/exporters/word-exporter").then(({ wordExporter }) => wordExporter),
 	txt: () => import("@/lib/exporters/text-exporter").then(({ textExporter }) => textExporter),
+	md: () =>
+		import("@/lib/exporters/markdown-exporter").then(({ markdownExporter }) => markdownExporter),
 };
 
 export type ResumeDownloadFormat = keyof typeof loaders;

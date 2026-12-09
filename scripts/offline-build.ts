@@ -7,6 +7,7 @@ const offlineEntries = [
 	"/src/features/workspace/workspace-editor.tsx",
 	"/src/features/workspace/workspace-dialogs.tsx",
 	"/src/lib/exporters/text-exporter.ts",
+	"/src/lib/exporters/markdown-exporter.ts",
 ];
 const installFiles = [
 	"/site.webmanifest",

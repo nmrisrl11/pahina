@@ -16,7 +16,7 @@ import type { ResumeDownloadFormat } from "@/lib/exporters/resume-download";
 import { editorStore } from "@/stores/editor-store";
 import { uiStore } from "@/stores/ui-store";
 
-const formatLabels = { pdf: "PDF", docx: "Word document", txt: "text file" };
+const formatLabels = { pdf: "PDF", docx: "Word document", txt: "text file", md: "Markdown file" };
 type DownloadStatus = { format: ResumeDownloadFormat; phase: "preparing" | "creating" };
 
 export function ExportMenu({
@@ -105,6 +105,10 @@ export function ExportMenu({
 						<DropdownMenuItem disabled={preparing} onSelect={() => void download("txt")}>
 							<FileTextIcon />
 							Plain text (.txt)
+						</DropdownMenuItem>
+						<DropdownMenuItem disabled={preparing} onSelect={() => void download("md")}>
+							<FileTextIcon />
+							Markdown (.md)
 						</DropdownMenuItem>
 					</DropdownMenuGroup>
 				</DropdownMenuContent>

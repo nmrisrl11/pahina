@@ -1,3 +1,4 @@
+import { readFile } from "node:fs/promises";
 import { expect, test, type Page } from "@playwright/test";
 
 test.use({ serviceWorkers: "allow" });
@@ -66,6 +67,12 @@ for (const width of [390, 1440]) {
 		expect(fontLoaded).toBe(true);
 		await reopened.reload();
 		await expect(name).toHaveValue("Mara Reyes");
+		await reopened.getByRole("button", { name: "Export", exact: true }).click();
+		const downloading = reopened.waitForEvent("download");
+		await reopened.getByRole("menuitem", { name: "Markdown (.md)", exact: true }).click();
+		const markdown = await downloading;
+		expect(markdown.suggestedFilename()).toBe("Mara Reyes - Resume.md");
+		expect(await readFile(await markdown.path(), "utf8")).toMatch(/^# Mara Reyes\n/u);
 		expect(startupPdfRequests).toEqual([]);
 	});
 }

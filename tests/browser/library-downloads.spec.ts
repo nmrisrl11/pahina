@@ -139,7 +139,7 @@ test("saves successful PDFs as a ZIP, retries one failure, and flags a resume th
 test.describe("batch downloads on touch", () => {
 	test.use({ hasTouch: true, isMobile: true, viewport: { width: 320, height: 740 } });
 
-	test("backs up only the selected resumes, imports them, and downloads Word and text", async ({
+	test("backs up selected resumes and downloads Word, plain text, and Markdown", async ({
 		page,
 		browser,
 		baseURL,
@@ -219,6 +219,18 @@ test.describe("batch downloads on touch", () => {
 			"Private draft text.",
 		);
 		await wordDialog.getByRole("button", { name: "Done", exact: true }).tap();
+
+		const markdownDialog = await chooseFormat(page, "Markdown (.md)");
+		await expect(markdownDialog.getByRole("status")).toHaveText("2 of 2 files ready");
+		const markdownZip = await JSZip.loadAsync((await readDownload(page, "Save ZIP")).bytes);
+		expect(Object.keys(markdownZip.files)).toEqual([
+			"Mara Reyes - Resume.md",
+			"Mara Reyes - Resume (2).md",
+		]);
+		expect(await markdownZip.file("Mara Reyes - Resume.md")!.async("string")).toBe(
+			"# Mara Reyes\n",
+		);
+		await markdownDialog.getByRole("button", { name: "Done", exact: true }).tap();
 
 		await page
 			.locator("label")

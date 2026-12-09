@@ -7,6 +7,7 @@ import {
 	readJsonBackup,
 	serializeJsonBackup,
 } from "@/lib/exporters/json-exporter";
+import { markdownExporter, serializeResumeMarkdown } from "@/lib/exporters/markdown-exporter";
 import { printExporter } from "@/lib/exporters/print-exporter";
 import { serializeResumeText } from "@/lib/exporters/text-exporter";
 import { createWordDocument } from "@/lib/exporters/word-exporter";
@@ -24,6 +25,7 @@ it("uses the candidate's name order and produces filesystem-safe backup and resu
 	expect(resumeExportFilename(resume, "pdf")).toBe("Mara Reyes Dela Cruz - Resume.pdf");
 	expect(resumeExportFilename(resume, "docx")).toBe("Mara Reyes Dela Cruz - Resume.docx");
 	expect(resumeExportFilename(resume, "txt")).toBe("Mara Reyes Dela Cruz - Resume.txt");
+	expect(resumeExportFilename(resume, "md")).toBe("Mara Reyes Dela Cruz - Resume.md");
 	expect(resumeExportFilename({ ...createBlankResume("CON"), title: "CON" }, "json")).toBe(
 		"_CON.json",
 	);
@@ -83,6 +85,81 @@ describe("plain-text exporter", () => {
 			expect(text).not.toContain(hidden);
 		}
 		expect(serializeResumeText(createBlankResume())).toBe("");
+	});
+});
+
+describe("Markdown exporter", () => {
+	it("writes the visible headings, bullets, and links in resume order", async () => {
+		const resume = createSampleResume("developer");
+		resume.basics.fullName = "Léa María Nguyễn";
+		resume.basics.email = "lea@example.com";
+		resume.basics.links = [
+			{
+				id: "visible",
+				label: "Case study [2026]",
+				url: "https://example.com/notes(v2)?a=1&b=2",
+				visible: true,
+			},
+			{ id: "hidden", label: "Hidden link", url: "https://example.com/hidden", visible: false },
+			{ id: "invalid", label: "Invalid link", url: "javascript:alert(1)", visible: true },
+		];
+		resume.summary = "1. Kept as text\r\n<aside>draft</aside>";
+		resume.experience[0].bullets[0].text =
+			"Built **accessible\r\nforms** [pilot].\r\n- Continued here.";
+		resume.experience[0].bullets[1].text = "Hidden bullet";
+		resume.experience[0].bullets[1].visible = false;
+		resume.experience[1].visible = false;
+		const [summary, experience, skills, education] = resume.sectionOrder;
+		resume.sectionOrder = [
+			education,
+			{ id: "projects", type: "projects", title: "Projects #1", visible: true },
+			{ ...summary, title: "Profile" },
+			experience,
+			{ ...skills, visible: false },
+		];
+		resume.projects = [
+			{
+				id: "project",
+				visible: true,
+				name: "Forms audit",
+				summary: "",
+				url: "https://example.com/audit",
+				urlLabel: "Project site",
+				highlights: [],
+			},
+		];
+
+		const markdown = serializeResumeMarkdown(resume);
+		expect(markdown).toMatch(/^# Léa María Nguyễn\n\n/u);
+		expect(markdown.split("\n").filter((line) => line.startsWith("## "))).toEqual([
+			"## Education",
+			"## Projects \\#1",
+			"## Profile",
+			"## Work Experience",
+		]);
+		expect(markdown).toContain("[lea@example.com](mailto:lea@example.com)");
+		expect(markdown).toContain(
+			"[Case study \\[2026\\]](https://example.com/notes\\(v2\\)?a=1\\&b=2)",
+		);
+		expect(markdown).toContain("### Forms audit\n\n[Project site](https://example.com/audit)");
+		expect(markdown).toContain("1\\. Kept as text  \n\\<aside\\>draft\\</aside\\>");
+		expect(markdown).toContain(
+			"- Built **accessible**  \n  **forms** \\[pilot\\].  \n  \\- Continued here.",
+		);
+		for (const omitted of [
+			"Hidden link",
+			"Invalid link",
+			"Hidden bullet",
+			"Junior Web Developer",
+			"## Skills",
+		]) {
+			expect(markdown).not.toContain(omitted);
+		}
+		expect(markdown).not.toContain("\r");
+		expect(serializeResumeMarkdown(createBlankResume())).toBe("");
+		const file = await markdownExporter.createBlob(resume);
+		expect(file.type).toBe("text/markdown;charset=utf-8");
+		expect(await file.text()).toBe(markdown);
 	});
 });
 
