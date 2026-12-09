@@ -3,8 +3,10 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createBlankResume, createSampleResume } from "@/data/sample-resume";
 import { db } from "@/db/db";
 import { resumeRepository } from "@/db/repositories/resume-repository";
+import { resumeSnapshotRepository } from "@/db/repositories/resume-snapshot-repository";
 import { settingsRepository } from "@/db/repositories/settings-repository";
 import { seedInitialResume } from "@/db/seed";
+import { countResumeTitleCharacters, resumeTitleLimit } from "@/schemas/resume-schema";
 import { defaultAppSettings } from "@/schemas/settings-schema";
 
 beforeEach(async () => {
@@ -15,6 +17,84 @@ beforeEach(async () => {
 afterEach(async () => {
 	vi.restoreAllMocks();
 	await db.delete();
+});
+
+describe("resume snapshots", () => {
+	it("validates new name lengths, preserves Unicode names on restore, and restores legacy short names", async () => {
+		const source = await resumeRepository.create(createBlankResume("A".repeat(resumeTitleLimit)));
+		await expect(resumeSnapshotRepository.create(" ab ", source)).rejects.toThrow(
+			"at least 3 characters",
+		);
+		await expect(resumeSnapshotRepository.create("a".repeat(81), source)).rejects.toThrow(
+			"80 characters or fewer",
+		);
+		const shortest = await resumeSnapshotRepository.create(" abc ", source);
+		expect(shortest.name).toBe("abc");
+
+		const name = "👩🏽‍💻".repeat(80);
+		const snapshot = await resumeSnapshotRepository.create(` ${name} `, source);
+		const restored = await resumeSnapshotRepository.restoreAsCopy(source.id, snapshot.id);
+		expect(snapshot.name).toBe(name);
+		expect(restored.title.endsWith(` (${name})`)).toBe(true);
+		expect(countResumeTitleCharacters(restored.title)).toBe(resumeTitleLimit);
+
+		await db.resumeSnapshots.update(shortest.id, { name: "Q" });
+		const legacy = await resumeSnapshotRepository.restoreAsCopy(source.id, shortest.id);
+		expect(legacy.title.endsWith(" (Q)")).toBe(true);
+	});
+
+	it("restores the original layout and hidden content as an independent Library copy", async () => {
+		const draft = createBlankResume("Frontend resume");
+		const source = await resumeRepository.create({
+			...draft,
+			summary: "Hidden original summary",
+			sectionOrder: draft.sectionOrder.map((section) =>
+				section.type === "summary" ? { ...section, visible: false } : section,
+			),
+			appearance: { ...draft.appearance, paperSize: "letter" },
+		});
+		const snapshot = await resumeSnapshotRepository.create("  Before tailoring  ", source);
+		await resumeRepository.save({ ...source, summary: "Tailored summary" }, source);
+		db.close();
+		await db.open();
+
+		expect(await resumeSnapshotRepository.list(source.id)).toEqual([snapshot]);
+		const copy = await resumeSnapshotRepository.restoreAsCopy(source.id, snapshot.id);
+		expect(copy).toMatchObject({
+			title: "Frontend resume (Before tailoring)",
+			summary: source.summary,
+			sectionOrder: source.sectionOrder,
+			appearance: source.appearance,
+		});
+		expect(copy.id).not.toBe(source.id);
+		expect(await resumeRepository.listSummaries()).toContainEqual(
+			expect.objectContaining({ id: copy.id, title: copy.title }),
+		);
+		expect(await resumeRepository.getById(source.id)).toMatchObject({
+			summary: "Tailored summary",
+		});
+		expect(await resumeSnapshotRepository.list(copy.id)).toEqual([]);
+	});
+
+	it("rejects stale revisions and removes history on source deletion or workspace replacement", async () => {
+		const first = await resumeRepository.create(createBlankResume("First"));
+		const second = await resumeRepository.create(createBlankResume("Second"));
+		const snapshot = await resumeSnapshotRepository.create("Version", first);
+		const secondSnapshot = await resumeSnapshotRepository.create("Version", second);
+		await resumeRepository.save({ ...first, summary: "New summary" }, first);
+
+		await expect(resumeSnapshotRepository.create("Stale", first)).rejects.toThrow(
+			"changed or removed",
+		);
+		await expect(resumeSnapshotRepository.restoreAsCopy(second.id, snapshot.id)).rejects.toThrow(
+			"no longer available",
+		);
+		await resumeRepository.remove(first.id);
+		expect(await resumeSnapshotRepository.list(first.id)).toEqual([]);
+		expect(await resumeSnapshotRepository.list(second.id)).toEqual([secondSnapshot]);
+		await resumeRepository.importMany([second], "replace");
+		expect(await resumeSnapshotRepository.list(second.id)).toEqual([]);
+	});
 });
 
 describe("resume repository", () => {

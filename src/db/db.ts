@@ -1,5 +1,6 @@
 import Dexie, { type Table } from "dexie";
 import type { ResumeDocument } from "@/schemas/resume-schema";
+import type { ResumeSnapshot } from "@/schemas/resume-snapshot-schema";
 import type { AppSettingsRecord } from "@/schemas/settings-schema";
 
 export type ResumeSummary = Pick<ResumeDocument, "id" | "title" | "updatedAt" | "isSample">;
@@ -11,6 +12,7 @@ export function toResumeSummary({ id, title, updatedAt, isSample }: ResumeDocume
 export class PahinaDatabase extends Dexie {
 	resumes!: Table<ResumeDocument, string>;
 	resumeSummaries!: Table<ResumeSummary, string>;
+	resumeSnapshots!: Table<ResumeSnapshot, string>;
 	settings!: Table<AppSettingsRecord, string>;
 
 	constructor(name = "PahinaDatabase") {
@@ -29,6 +31,7 @@ export class PahinaDatabase extends Dexie {
 				});
 				await transaction.table<ResumeSummary>("resumeSummaries").bulkAdd(summaries);
 			});
+		this.version(3).stores({ resumeSnapshots: "id, resumeId" });
 	}
 }
 

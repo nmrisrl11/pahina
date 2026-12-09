@@ -3,6 +3,7 @@ import { createStore } from "zustand/vanilla";
 import { temporal } from "zundo";
 import { createBlankResume } from "@/data/sample-resume";
 import { resumeRepository, ResumeUnavailableError } from "@/db/repositories/resume-repository";
+import { resumeSnapshotRepository } from "@/db/repositories/resume-snapshot-repository";
 import { settingsRepository } from "@/db/repositories/settings-repository";
 import { createSampleInEmptyWorkspace, seedInitialResume } from "@/db/seed";
 import {
@@ -47,6 +48,7 @@ interface EditorState {
 	createResume(title?: string): Promise<ResumeDocument>;
 	createSampleResume(): Promise<ResumeDocument | null>;
 	duplicateResume(id: string, title?: string): Promise<ResumeDocument>;
+	saveSnapshot(id: string, name: string): Promise<void>;
 	renameResume(id: string, title: string): Promise<void>;
 	deleteResume(id: string): Promise<void>;
 	deleteResumes(ids: readonly string[]): Promise<number>;
@@ -178,6 +180,11 @@ export function createEditorStore() {
 						if (!resume) throw new ResumeUnavailableError();
 						await activate(resume);
 						return resume;
+					}),
+				saveSnapshot: (id, name) =>
+					runWorkspace(async () => {
+						if (savedResume?.id !== id) throw new ResumeUnavailableError();
+						await resumeSnapshotRepository.create(name, savedResume);
 					}),
 				renameResume: (id, title) =>
 					runWorkspace(async () => {

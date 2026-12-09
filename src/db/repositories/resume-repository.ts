@@ -113,26 +113,34 @@ export const resumeRepository = {
 
 	async removeMany(ids: readonly string[]): Promise<number> {
 		if (ids.length === 0) return 0;
-		return db.transaction("rw", db.resumes, db.resumeSummaries, db.settings, async () => {
-			const existingIds = await db.resumes
-				.where("id")
-				.anyOf([...ids])
-				.primaryKeys();
-			if (existingIds.length === 0) return 0;
-			await db.resumes.bulkDelete(existingIds);
-			await db.resumeSummaries.bulkDelete(existingIds);
+		return db.transaction(
+			"rw",
+			db.resumes,
+			db.resumeSummaries,
+			db.resumeSnapshots,
+			db.settings,
+			async () => {
+				const existingIds = await db.resumes
+					.where("id")
+					.anyOf([...ids])
+					.primaryKeys();
+				if (existingIds.length === 0) return 0;
+				await db.resumes.bulkDelete(existingIds);
+				await db.resumeSummaries.bulkDelete(existingIds);
+				await db.resumeSnapshots.where("resumeId").anyOf(existingIds).delete();
 
-			const settings = await settingsRepository.get();
-			const removedLastActive =
-				settings.lastActiveResumeId !== null && existingIds.includes(settings.lastActiveResumeId);
-			if (!settings.hasInitializedWorkspace || removedLastActive) {
-				await settingsRepository.update({
-					hasInitializedWorkspace: true,
-					lastActiveResumeId: removedLastActive ? null : settings.lastActiveResumeId,
-				});
-			}
-			return existingIds.length;
-		});
+				const settings = await settingsRepository.get();
+				const removedLastActive =
+					settings.lastActiveResumeId !== null && existingIds.includes(settings.lastActiveResumeId);
+				if (!settings.hasInitializedWorkspace || removedLastActive) {
+					await settingsRepository.update({
+						hasInitializedWorkspace: true,
+						lastActiveResumeId: removedLastActive ? null : settings.lastActiveResumeId,
+					});
+				}
+				return existingIds.length;
+			},
+		);
 	},
 
 	async importMany(
@@ -142,19 +150,27 @@ export const resumeRepository = {
 		const resumes = resumeDocumentSchema.array().parse(inputs);
 
 		if (mode === "replace") {
-			return db.transaction("rw", db.resumes, db.resumeSummaries, db.settings, async () => {
-				await db.resumes.clear();
-				await db.resumeSummaries.clear();
-				await db.resumes.bulkAdd(resumes);
-				await db.resumeSummaries.bulkAdd(resumes.map(toResumeSummary));
+			return db.transaction(
+				"rw",
+				db.resumes,
+				db.resumeSummaries,
+				db.resumeSnapshots,
+				db.settings,
+				async () => {
+					await db.resumes.clear();
+					await db.resumeSummaries.clear();
+					await db.resumeSnapshots.clear();
+					await db.resumes.bulkAdd(resumes);
+					await db.resumeSummaries.bulkAdd(resumes.map(toResumeSummary));
 
-				const settings = await settingsRepository.get();
-				const lastActiveResumeId = resumes.some(({ id }) => id === settings.lastActiveResumeId)
-					? settings.lastActiveResumeId
-					: null;
-				await settingsRepository.update({ hasInitializedWorkspace: true, lastActiveResumeId });
-				return resumes;
-			});
+					const settings = await settingsRepository.get();
+					const lastActiveResumeId = resumes.some(({ id }) => id === settings.lastActiveResumeId)
+						? settings.lastActiveResumeId
+						: null;
+					await settingsRepository.update({ hasInitializedWorkspace: true, lastActiveResumeId });
+					return resumes;
+				},
+			);
 		}
 
 		if (resumes.length === 0) return resumes;

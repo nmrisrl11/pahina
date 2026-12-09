@@ -114,6 +114,10 @@ const resumeContentSchema = z.strictObject({
 export const resumeTitleLimit = 120;
 const titleSegmenter = new Intl.Segmenter();
 
+export function countResumeTitleCharacters(value: string): number {
+	return Array.from(titleSegmenter.segment(value)).length;
+}
+
 export function truncateResumeTitle(value: string, limit = resumeTitleLimit): string {
 	let length = 0;
 	for (const { index } of titleSegmenter.segment(value)) {
