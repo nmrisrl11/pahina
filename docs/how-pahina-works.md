@@ -40,10 +40,11 @@ The document and its Library summary update in the same transaction. Database ve
 - Direct PDF export starts a worker only on request. The worker loads the Forme WebAssembly binary and the font bytes needed for that document. The caller terminates the worker after completion, failure, or timeout.
 - The browser generates each export. Offline setup caches plain-text and Markdown exporters and the selected-resume backup workflow. Word and direct PDF assets load on demand. In the Library, **Export & send** reuses the exporters for the selected resumes. Multi-resume downloads collect successful files into one ZIP. Retrying recoverable failures reuses the files already prepared. **Backup selected (.json)** uses the same restorable format as the full Library backup.
 - Job descriptions for keyword matching stay in editor memory and clear when leaving or switching resumes.
+- Each resume can hold multiple named cover letters. The cover letter workspace previews and exports the selected letter with the resume’s header and layout. Direct PDF and the print action require a one-page letter. Word, plain text, and Markdown are available for longer letters.
 
 ## How resumes move between devices
 
-Use **Transfer** in the Library to share selected resumes over WebRTC. PeerJS Cloud connects the two browsers, and the receiver validates the encrypted transfer before showing the selected resumes and any conflicts. The receiving Library changes only after the user approves the import. For an offline transfer, export **Backup selected (.json)** and import the file from the other browser’s **Backup** menu.
+Use **Transfer** in the Library to share selected resumes and their cover letters over WebRTC. PeerJS Cloud connects the two browsers, and the receiver validates the encrypted transfer before showing the selected resumes and any conflicts. The receiving Library changes only after the user approves the import. Snapshot history stays on its original device. To send a saved version, restore it as a copy and send that resume. For an offline transfer, export **Backup selected (.json)** and import the file from the other browser’s **Backup** menu.
 
 ## How deployments and caching work
 

@@ -19,6 +19,7 @@ _Pahina_ (pa-HI-na) means “page” in Filipino. The name reflects the app’s 
 | Library                    | Search and sort saved resumes, rename or duplicate a resume, and select multiple resumes to delete together.                                                                              |
 | Tailoring controls         | Reorder sections, entries, and bullets with a mouse, touch, or keyboard. Hide sections, entries, and bullets you want to keep for another application.                                    |
 | Live paper preview         | Choose A4 or Letter, a typography preset, density, and margins. Review the result at Fit, 75%, or 100% zoom.                                                                              |
+| Cover letter               | Write and print a single-page companion that matches your active resume’s header and layout.                                                                                              |
 | ATS Health Checker         | Review missing contact information, invalid links, nonstandard headings, long summaries and bullets, and estimated page overflow. Findings can take you to the relevant field or preview. |
 | Job keyword matching       | Compare a pasted job description with the visible content in your resume. Review terms that appear and terms that are missing.                                                            |
 | Local autosave and history | Save drafts in IndexedDB and undo or redo edits in the active resume.                                                                                                                     |
@@ -39,6 +40,10 @@ On your first visit, Pahina opens an editable sample in the resume editor. It pi
 
 In the Library, select resumes and open **Export & send** in the selection toolbar to export PDF, Word, plain text, or Markdown. A single resume downloads as a file. Multiple selections produce one ZIP. You can save the files that finished and retry recoverable failures. Choose **Backup selected (.json)** in the same menu to save a restorable backup of the selected resumes, including hidden content and layout settings. **Clear** deselects the resumes.
 
+### Write a cover letter
+
+Open the resume title menu and choose **Cover letter**. Choose **New letter**, give it a job-specific name, and write your letter. Use **Saved letters** to switch between drafts for the same resume. Each letter uses the resume’s header, paper size, typography, density, and margins. The **Export** menu offers Word, plain text, and Markdown for any nonempty letter. **Download PDF** and **Print / save as PDF** are available when the letter fits on one page.
+
 ### Transfer resumes between devices
 
 1. In the Library’s top bar, open **Transfer → Send** and choose which resumes to send. If you already selected them in the Library, use **Export & send → Send to another device**.
@@ -47,7 +52,9 @@ In the Library, select resumes and open **Export & send** in the selection toolb
 
 Both devices need internet access. PeerJS Cloud connects the devices, and an encrypted WebRTC channel sends the full resumes, including hidden content. A TURN server can relay the encrypted traffic if a direct connection fails. Keep the pairing screen open for the recipient. The code expires after three minutes.
 
-For offline transfers, use **Backup selected (.json)** on the sender and **Backup → Import JSON** on the receiver.
+Each transferred resume includes its saved cover letters. Snapshot history stays on the sender. To send a saved version, restore it as a copy first, then select that copy for transfer.
+
+For offline transfers, use **Backup selected (.json)** on the sender and **Backup → Import JSON** on the receiver. The JSON backup also includes saved cover letters.
 
 ### Save a named version
 

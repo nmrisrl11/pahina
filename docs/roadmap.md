@@ -6,8 +6,10 @@
 
 ## Recommended next work
 
-1. **Installed-app verification.** Finish the Android and iPhone device pass, including canceling installation, reopening offline, and recovering an open draft across an update.
-2. **Device transfer verification.** Test one-scan pairing, typed codes, and conflict choices on physical devices on the same and separate networks. Include a connection failure and the offline JSON backup path.
+- **Cover letter release smoke test.** On production, check named drafts, all export formats, and transfer between two browsers on the updated version.
+- **Physical Android verification.** Complete installation, retry after canceling the launcher confirmation if offered, and relaunch offline with a saved edit.
+
+The production smoke pass covered iPhone installation and offline reopening, draft recovery after a simulated update, and device transfer by QR on Wi-Fi and short code on cellular. It also covered conflict review, offline JSON backup, named snapshots, Markdown export, and PDF page breaks on A4 and Letter. The imported resume’s Narrow and Standard PDFs passed text order, link destination, and role spacing checks.
 
 Importing a resume from a PDF or pasted text remains deferred until it saves time over entering the same resume directly in the editor.
 
@@ -41,7 +43,7 @@ Inspired by the proven local-first patterns in **Sulok** and **DayBook**:
 
 - **Markdown Export (implemented):** Download visible content with headings, bullets, and links alongside plain text in the editor and in Library downloads.
 - **Job description keyword matcher (implemented in v1):** Compare a pasted job description with visible resume content from **ATS Check**. The comparison runs locally in the browser.
-- **Cover Letter Sheet:** Companion single-page cover letter sharing the exact same header, typography preset, and ink tokens as the active resume.
+- **Cover Letter Sheet (implemented):** Save multiple named letters per resume. Each letter shares its resume’s header, typography preset, ink tokens, and paper layout. Download PDF or print a one-page letter. Use Word, plain text, or Markdown for longer drafts.
 - **Snapshot History (implemented):** Save and delete named versions locally, compare section and bullet changes, and restore a version as a separate Library copy. Compare paper layouts with synchronized desktop previews or a Before/After switch on phones.
 
 ### Library multi-select and batch deletion (implemented)

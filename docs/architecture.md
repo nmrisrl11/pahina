@@ -128,13 +128,14 @@ Zustand `editor-store` (wrapped with `zundo` temporal middleware)
 - `useDraftLifecycle` flushes pending writes on document hide and `pagehide`. It adds a `beforeunload` guard while a draft is unsaved and removes the listener after saving. It also cleans up its store subscription and lifecycle listeners on unmount.
 - The Library filters and sorts a lightweight IndexedDB summary table. The resume switcher reads the same table. Its records update atomically with their corresponding documents. Search input updates immediately and result filtering runs at a lower React priority. Library search and sort live in the UI store for the current page session.
 - The job keyword matcher uses the visible document structure shared by the preview and exporters. Pasted job text lives in the editor component for the active resume, outside IndexedDB and backup data.
+- Named cover letters are part of the resume draft, so edits use the same autosave, history, and repository validation as the resume. The cover letter workspace reads the active resume’s header and appearance. JSON backups and device transfer carry the letters. Snapshot history lives in its own Dexie table. A snapshot’s saved letters travel when you restore that snapshot as a resume copy and send the copy.
 - One-time device transfer uses PeerJS Cloud signaling and an encrypted WebRTC data channel. The sender offers a QR with a random session secret or an eight-character pairing code with a matching verification number and sender approval. The session expires and closes after one delivery. The receiver validates the JSON backup envelope in memory before showing conflicts. The repository checks the reviewed local records again and writes the approved changes and Library summaries in one IndexedDB transaction. JSON backup remains available offline.
 
 ---
 
 ## 4. Modular PDF Exporter Boundary
 
-Both PDF workflows use the interface in `src/lib/exporters/types.ts`.
+The resume’s PDF workflows use the interface in `src/lib/exporters/types.ts`.
 
 ```ts
 interface ExportOptions {
@@ -153,6 +154,7 @@ export interface ResumeExporter {
 - **Font preparation (`scripts/prepare-pdf-fonts.mjs`)** converts Noto Sans SC subsets to TrueType and stores the PDF fonts as gzip assets. Vite hashes the generated subset URLs. The worker fetches only the fonts needed for a given resume and decompresses them locally.
 - **Library batch downloads** read a snapshot of the selected documents from IndexedDB and call the same file generators as the editor. PDFs measure a temporary, inert resume sheet and reuse one worker and its base fonts for a run. Multiple documents are streamed into a local ZIP with collision-safe filenames. The ZIP code loads on demand, and the job releases its results on close. Failed files can be retried without regenerating successful ones. Selected backups use the same JSON schema as workspace backups.
 - **Markdown downloads** use the same visible document structure as plain text and Word. The serializer writes UTF-8 Markdown with headings, lists, and validated links. The editor’s Markdown exporter is cached during offline setup.
+- **Cover letter exports** use the same header and paper settings for the selected letter. The Forme worker verifies that a direct letter PDF fits on one page. Browser print uses the workspace’s document sheet. Word, plain text, and Markdown remain available for longer drafts.
 
 ---
 

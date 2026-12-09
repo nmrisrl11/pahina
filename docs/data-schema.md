@@ -82,6 +82,8 @@ export interface ProjectItem {
 	url?: string;
 	urlLabel?: string;
 	summary: string;
+	coverLetter?: string; // Legacy single-letter draft
+	coverLetters?: { id: string; title: string; text: string }[];
 	highlights: BulletItem[];
 	visible: boolean;
 }
@@ -130,6 +132,8 @@ export interface ResumeDocument {
 
 Workspace titles require 1–120 characters after trimming whitespace. The limit counts user-perceived characters, including combined accents and emoji. Existing documents and JSON backups preserve longer titles. Resume content fields have no character cap.
 
+The optional `coverLetters` collection belongs to the resume and carries through duplication, snapshots, JSON backups, and device transfer. A legacy `coverLetter` string appears as a single named letter and moves into the collection on the first letter edit. Older app versions may reject backups and transfers that include the collection. The separate snapshot history table stays on the sender during transfer.
+
 Section IDs are unique, and each section type can appear once except custom sections. Header & Contact is stored separately and always appears first. The `sectionOrder` array stores the order of all other sections, including hidden ones. New resumes use Summary, Work Experience, Skills, and Education in that order. Added or restored sections are appended. Existing backups retain their section order and titles. Older app versions may reject backups containing a custom section order.
 
 ---
@@ -140,11 +144,12 @@ Section IDs are unique, and each section type can appear once except custom sect
 | ----------------- | ---------------------------------------------- | --------------------------------------- |
 | `resumes`         | Full resume documents                          | `id`, `title`, `updatedAt`, `createdAt` |
 | `resumeSummaries` | IDs, titles, edit timestamps, and sample flags | `id`, `updatedAt`                       |
+| `resumeSnapshots` | Named versions of complete resume records      | `id`, `resumeId`                        |
 | `settings`        | Workspace preferences and initialization state | `id`                                    |
 
 Database version 2 creates and backfills `resumeSummaries` from version 1 records. The upgrade preserves the original documents and settings. Resume creation, edits, deletes, sample seeding, and imports maintain both tables in the same transaction. JSON backups serialize the original documents.
 
-Version 3 adds `resumeSnapshots`, keyed by `id` and indexed by `resumeId`. Each record contains a name, its save time, the source resume ID, and the complete saved document, including hidden content and appearance. New names must contain 3–80 characters after trimming. Previously saved shorter names remain readable and restorable. Deleting a single snapshot removes its record. Restoring creates a new resume and Library summary. Deleting source resumes or replacing the workspace removes their snapshots in the same transaction. Restore a snapshot as a copy to include that version in a JSON backup.
+Version 3 adds `resumeSnapshots`. Each record contains a name, its save time, the source resume ID, and the complete saved document, including hidden content, cover letters, and appearance. New names must contain 3–80 characters after trimming. Previously saved shorter names remain readable and restorable. Deleting a single snapshot removes its record. Restoring creates a new resume and Library summary. Deleting source resumes or replacing the workspace removes their snapshots in the same transaction. Restore a snapshot as a copy to include that version in a JSON backup.
 
 Settings store the theme, active resume ID, preview zoom, sample banner dismissal, and workspace initialization state. The boolean `isSample` lives on each resume record.
 
