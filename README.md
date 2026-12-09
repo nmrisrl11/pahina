@@ -22,6 +22,7 @@ _Pahina_ (pa-HI-na) means “page” in Filipino. The name reflects the app’s 
 | ATS Health Checker         | Review missing contact information, invalid links, nonstandard headings, long summaries and bullets, and estimated page overflow. Findings can take you to the relevant field or preview. |
 | Job keyword matching       | Compare a pasted job description with the visible content in your resume. Review terms that appear and terms that are missing.                                                            |
 | Local autosave and history | Save drafts in IndexedDB and undo or redo edits in the active resume.                                                                                                                     |
+| Resume snapshots           | Save named versions, compare content and page breaks, and restore any version as a new Library resume.                                                                                    |
 | Export and backup          | Download PDF, Word, or plain text, or print from the Export menu. Save and restore JSON backups from the Backup menu.                                                                     |
 | Responsive workspace       | Edit beside the preview on desktop and switch between Edit and Preview on smaller screens. The workspace supports light, dark, and system themes.                                         |
 
@@ -36,6 +37,12 @@ On your first visit, Pahina opens an editable sample in the resume editor. It pi
 5. Use **Backup → Export JSON** in the editor for the active resume or **Backup → Export all** for every resume in the workspace.
 
 In the Library, select resumes and open **Download** in the selection toolbar to export PDF, Word, or plain text. A single resume downloads as a file. Multiple selections produce one ZIP. You can save the files that finished and retry recoverable failures. Choose **Backup selected (.json)** in the same menu to save a restorable backup of the selected resumes, including hidden content and layout settings. **Clear** deselects the resumes.
+
+Open the resume title menu and choose **Snapshots**. Enter a name of 3–80 characters and choose **Save snapshot**. Select a saved version to preview it with its original layout. Use **Compare** to review it against the current draft, **Restore as copy** to add an independent resume to the Library, or **Delete** to remove that version from the history.
+
+In comparison, the desktop previews scroll together and share a zoom control for inspecting paper layouts and page breaks. On narrow screens, switch between **Before** and **After**. Expand **Content changes** to review section and bullet edits.
+
+A restored copy starts with an empty snapshot history. Deleting a resume removes the snapshots saved from it, and replacing the workspace clears all snapshot history. Copies already restored from those snapshots stay in the Library. To include a saved version in a JSON backup, restore it as a copy first.
 
 ### Work offline
 

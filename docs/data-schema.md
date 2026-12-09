@@ -144,6 +144,8 @@ Section IDs are unique, and each section type can appear once except custom sect
 
 Database version 2 creates and backfills `resumeSummaries` from version 1 records. The upgrade preserves the original documents and settings. Resume creation, edits, deletes, sample seeding, and imports maintain both tables in the same transaction. JSON backups serialize the original documents.
 
+Version 3 adds `resumeSnapshots`, keyed by `id` and indexed by `resumeId`. Each record contains a name, its save time, the source resume ID, and the complete saved document, including hidden content and appearance. New names must contain 3–80 characters after trimming. Previously saved shorter names remain readable and restorable. Deleting a single snapshot removes its record. Restoring creates a new resume and Library summary. Deleting source resumes or replacing the workspace removes their snapshots in the same transaction. Restore a snapshot as a copy to include that version in a JSON backup.
+
 Settings store the theme, active resume ID, preview zoom, sample banner dismissal, and workspace initialization state. The boolean `isSample` lives on each resume record.
 
 ### Repository Contract (`src/db/repositories/resume-repository.ts`)
