@@ -73,7 +73,7 @@ async function useLocalSignaling(...contexts: BrowserContext[]) {
 }
 
 async function openReceiver(page: Page) {
-	await page.getByRole("button", { name: "Device transfer", exact: true }).click();
+	await page.getByRole("button", { name: "Transfer", exact: true }).click();
 	await page
 		.getByRole("dialog", { name: "Device transfer" })
 		.getByRole("button", { name: "Receive", exact: true })
@@ -111,9 +111,9 @@ test("scans one pairing QR for a batch and reviews conflicts before importing", 
 		}
 		await sender
 			.getByRole("group", { name: "Selected resumes" })
-			.getByRole("button", { name: "Download" })
+			.getByRole("button", { name: "Export & send" })
 			.click();
-		await sender.getByRole("menuitem", { name: "Send to a device" }).click();
+		await sender.getByRole("menuitem", { name: "Send to another device" }).click();
 		const send = sender.getByRole("dialog", { name: "Send resumes" });
 		const qr = send.getByRole("img", { name: "Resume pairing QR code" });
 		await expect(qr).toBeVisible({ timeout: 15_000 });
@@ -180,7 +180,7 @@ test("connects with a short code and waits for sender approval", async ({
 		const included = { ...createSampleResume("developer"), title: "Send this resume" };
 		const omitted = createBlankResume("Leave this resume");
 		await loadLibrary(sender, [included, omitted]);
-		await sender.getByRole("button", { name: "Device transfer", exact: true }).click();
+		await sender.getByRole("button", { name: "Transfer", exact: true }).click();
 		await sender
 			.getByRole("dialog", { name: "Device transfer" })
 			.getByRole("button", { name: "Send", exact: true })
@@ -239,9 +239,7 @@ test("connects with a short code and waits for sender approval", async ({
 		await expect(review).toBeFocused({ timeout: 20_000 });
 		await expect(send.getByRole("heading", { name: "Resumes delivered" })).toBeFocused();
 		await send.getByRole("button", { name: "Done", exact: true }).click();
-		await expect(
-			sender.getByRole("button", { name: "Device transfer", exact: true }),
-		).toBeFocused();
+		await expect(sender.getByRole("button", { name: "Transfer", exact: true })).toBeFocused();
 		await expect(receive.getByText(included.title, { exact: true })).toBeVisible();
 		await expect(receive.getByText(omitted.title, { exact: true })).toHaveCount(0);
 		await receive.getByRole("button", { name: "Import resumes" }).click();

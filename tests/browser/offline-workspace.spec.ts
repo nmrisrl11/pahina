@@ -95,9 +95,18 @@ test("exports and imports a selected JSON backup on first use offline", async ({
 		.click();
 	await page
 		.getByRole("group", { name: "Selected resumes" })
-		.getByRole("button", { name: "Download" })
+		.getByRole("button", { name: "Export & send" })
 		.click();
-	await page.getByRole("menuitem", { name: "Backup selected (.json)" }).click();
+	const backupItem = page.getByRole("menuitem", { name: "Backup selected (.json)" });
+	await expect(backupItem).toBeVisible();
+	expect(
+		await backupItem.evaluate((item) => {
+			const text = document.createRange();
+			text.selectNodeContents(item);
+			return text.getClientRects().length;
+		}),
+	).toBe(1);
+	await backupItem.click();
 	const backupDialog = page.getByRole("dialog", { name: "Selected resume backup" });
 	const downloading = page.waitForEvent("download");
 	await backupDialog.getByRole("button", { name: "Save JSON backup" }).click();

@@ -426,14 +426,26 @@ export function ResumeLibrary() {
 			<header className="workspace-toolbar border-b bg-surface" data-print-hide="true">
 				<div className="workspace-toolbar-inner mx-auto flex w-full max-w-4xl flex-wrap items-center justify-between gap-2">
 					<WorkspaceBrand />
-					<div className="flex items-center gap-1">
+					<div className="flex items-center sm:gap-1 [&>button]:px-1 min-[360px]:[&>button]:px-2">
+						<Button
+							id={transferId}
+							type="button"
+							variant="ghost"
+							size="sm"
+							className="pointer-coarse:min-h-11"
+							disabled={busy}
+							onClick={() => openDialog({ type: "transfer", triggerId: transferId })}
+						>
+							Transfer
+						</Button>
 						<BackupMenu
+							textOnly
 							disabled={busy}
 							onError={onError}
 							openDialog={openDialog}
 							showNotice={showNotice}
 						/>
-						<ThemeMenu onError={onError} />
+						<ThemeMenu onError={onError} textOnly />
 					</div>
 				</div>
 			</header>
@@ -453,28 +465,16 @@ export function ResumeLibrary() {
 					>
 						Library
 					</h1>
-					<div className="flex flex-wrap items-center gap-2">
+					{resumes.length > 0 && (
 						<Button
-							id={transferId}
 							type="button"
-							variant="outline"
-							className="min-h-11"
+							className="min-h-11 rounded-md px-3.5"
 							disabled={busy}
-							onClick={() => openDialog({ type: "transfer", triggerId: transferId })}
+							onClick={createBlank}
 						>
-							Device transfer
+							<PlusIcon data-icon="inline-start" /> New blank
 						</Button>
-						{resumes.length > 0 && (
-							<Button
-								type="button"
-								className="min-h-11 rounded-md px-3.5"
-								disabled={busy}
-								onClick={createBlank}
-							>
-								<PlusIcon data-icon="inline-start" /> New blank
-							</Button>
-						)}
-					</div>
+					)}
 				</div>
 				{!loading && resumes.length === 0 && (
 					<EmptyWorkspace

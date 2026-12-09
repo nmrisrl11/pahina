@@ -15,7 +15,7 @@ test("keeps the notice and all selection actions reachable at narrow and wide si
 	await page.getByText("Select all", { exact: true }).click();
 	await page
 		.getByRole("group", { name: "Selected resumes" })
-		.getByRole("button", { name: "Download" })
+		.getByRole("button", { name: "Export & send" })
 		.click();
 	await page.getByRole("menuitem", { name: "Backup selected (.json)" }).click();
 	const result = page.getByRole("dialog", { name: "Selected resume backup" });
@@ -42,7 +42,7 @@ test("keeps the notice and all selection actions reachable at narrow and wide si
 	await selection.click();
 	await expect(toolbar).toBeVisible();
 	await expect.poll(async () => (await toast.boundingBox())!.y).toBeCloseTo(restingY, 0);
-	await toolbar.getByRole("button", { name: "Download", exact: true }).focus();
+	await toolbar.getByRole("button", { name: "Export & send", exact: true }).focus();
 	await close.focus();
 
 	for (const viewport of [
@@ -64,7 +64,7 @@ test("keeps the notice and all selection actions reachable at narrow and wide si
 				return viewport.width < 640 ? verticalGap : Math.max(horizontalGap, verticalGap);
 			})
 			.toBeGreaterThanOrEqual(8);
-		await expect(toolbar.getByRole("button", { name: "Download", exact: true })).toBeEnabled();
+		await expect(toolbar.getByRole("button", { name: "Export & send", exact: true })).toBeEnabled();
 		const box = (await toast.boundingBox())!;
 		const endGap = viewport.width - box.x - box.width;
 		if (viewport.width >= 640) expect(endGap).toBeCloseTo(20, 0);
@@ -72,7 +72,7 @@ test("keeps the notice and all selection actions reachable at narrow and wide si
 	}
 	await close.press("Enter");
 	await expect(toast).toHaveCount(0);
-	await expect(toolbar.getByRole("button", { name: "Download", exact: true })).toBeFocused();
+	await expect(toolbar.getByRole("button", { name: "Export & send", exact: true })).toBeFocused();
 });
 
 test("uses the remaining success time after hovering or focusing and times the next notice separately", async ({

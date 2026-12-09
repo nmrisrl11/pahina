@@ -446,6 +446,22 @@ for (const width of [320, 820, 1440]) {
 		await expect(page.locator("[data-resume-sheet]")).toBeVisible();
 		await page.emulateMedia({ media: "screen" });
 		await page.getByRole("link", { name: "Library", exact: true }).click();
+		const topBar = page.getByRole("banner");
+		const transfer = topBar.getByRole("button", { name: "Transfer", exact: true });
+		const backup = topBar.getByRole("button", { name: "Backup", exact: true });
+		const theme = topBar.getByRole("button", { name: /^Theme:/u });
+		const newResume = page
+			.getByRole("main")
+			.getByRole("button", { name: "New blank", exact: true });
+		await expect(transfer).toBeInViewport();
+		await expect(backup).toHaveText("Backup");
+		await expect(theme).toHaveText("Theme");
+		await expect(newResume).toBeInViewport();
+		const transferBounds = (await transfer.boundingBox())!;
+		const brandBounds = (await topBar.getByText("Pahina", { exact: true }).boundingBox())!;
+		expect(transferBounds.y).toBeLessThan(brandBounds.y + brandBounds.height);
+		expect(transferBounds.y + transferBounds.height).toBeGreaterThan(brandBounds.y);
+		expect(transferBounds.y).toBeLessThan((await newResume.boundingBox())!.y);
 		await page.getByRole("searchbox", { name: "Search resumes" }).fill("zz😀".repeat(300));
 		await expect(page.getByRole("heading", { name: "No matching resumes" })).toBeInViewport();
 		await expect(page.getByRole("button", { name: "Clear search" })).toBeInViewport();

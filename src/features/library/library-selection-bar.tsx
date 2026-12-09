@@ -1,4 +1,4 @@
-import { ChevronDownIcon, DownloadIcon } from "lucide-react";
+import { ChevronDownIcon } from "lucide-react";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Link } from "react-router";
 import { Button } from "@/components/ui/button";
@@ -185,13 +185,14 @@ export function LibrarySelectionBar({
 									className="max-sm:flex-1 pointer-coarse:min-h-11"
 									disabled={disabled}
 								>
-									<DownloadIcon data-icon="inline-start" /> Download
+									Export &amp; send
 									<ChevronDownIcon data-icon="inline-end" className="size-3.5" />
 								</Button>
 							</DropdownMenuTrigger>
 							<DropdownMenuContent
 								align="end"
 								side="top"
+								className="w-max min-w-[min(13rem,var(--radix-dropdown-menu-content-available-width))]"
 								onCloseAutoFocus={(event) => {
 									if (active.current || uiStore.getState().overlay?.type === "transfer") {
 										event.preventDefault();
@@ -204,13 +205,13 @@ export function LibrarySelectionBar({
 											{label}
 										</DropdownMenuItem>
 									))}
-								</DropdownMenuGroup>
-								<DropdownMenuSeparator />
-								<DropdownMenuGroup>
 									<DropdownMenuItem onSelect={() => start("json")}>
 										Backup selected (.json)
 									</DropdownMenuItem>
-									<DropdownMenuItem onSelect={onSend}>Send to a device</DropdownMenuItem>
+								</DropdownMenuGroup>
+								<DropdownMenuSeparator />
+								<DropdownMenuGroup>
+									<DropdownMenuItem onSelect={onSend}>Send to another device</DropdownMenuItem>
 								</DropdownMenuGroup>
 							</DropdownMenuContent>
 						</DropdownMenu>

@@ -132,7 +132,7 @@ export function SendResumeTransfer({
 		<div className="grid justify-items-center gap-3 text-center">
 			<p className="text-muted-foreground">
 				On the other device, open{" "}
-				<strong className="font-medium text-foreground">Device transfer → Receive</strong>.
+				<strong className="font-medium text-foreground">Transfer → Receive</strong>.
 			</p>
 			{qrImage && (
 				<img

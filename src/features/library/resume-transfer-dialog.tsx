@@ -1,5 +1,5 @@
 import { useLiveQuery } from "dexie-react-hooks";
-import { ArrowLeftIcon } from "lucide-react";
+import { ArrowDownLeftIcon, ArrowLeftIcon, ArrowUpRightIcon, ChevronRightIcon } from "lucide-react";
 import { useLayoutEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import {
@@ -19,7 +19,7 @@ import { transferResumeLimit } from "@/schemas/resume-transfer-schema";
 const transferViews = {
 	choose: {
 		title: "Device transfer",
-		description: "Connect both devices to the internet. Use a JSON backup when offline.",
+		description: "Send or receive copies between devices.",
 	},
 	select: { title: "Select resumes to send", description: "Choose resumes from your Library." },
 	send: {
@@ -31,6 +31,21 @@ const transferViews = {
 		description: undefined,
 	},
 };
+
+const transferDirections = [
+	{
+		view: "select",
+		label: "Send",
+		description: "Choose resumes from this Library.",
+		icon: ArrowUpRightIcon,
+	},
+	{
+		view: "receive",
+		label: "Receive",
+		description: "Scan a QR code or enter a pairing code.",
+		icon: ArrowDownLeftIcon,
+	},
+] as const;
 
 function SelectResumes({
 	selected,
@@ -144,14 +159,35 @@ export function ResumeTransferDialog({
 					{description && <DialogDescription>{description}</DialogDescription>}
 				</DialogHeader>
 				{view === "choose" && (
-					<div className="grid grid-cols-2 gap-2">
-						<Button variant="outline" className="min-h-11" onClick={() => setView("select")}>
-							Send
-						</Button>
-						<Button variant="outline" className="min-h-11" onClick={() => setView("receive")}>
-							Receive
-						</Button>
-					</div>
+					<>
+						<div className="divide-y rounded-md border">
+							{transferDirections.map(({ view, label, description, icon: Icon }) => (
+								<Button
+									key={view}
+									variant="ghost"
+									className="relative min-h-14 w-full justify-start gap-3 rounded-none px-3 py-2.5 text-start first:rounded-t-md last:rounded-b-md focus-visible:z-10 focus-visible:outline-offset-0"
+									aria-labelledby={`transfer-${view}-label`}
+									aria-describedby={`transfer-${view}-description`}
+									onClick={() => setView(view)}
+								>
+									<Icon aria-hidden="true" className="text-muted-foreground" />
+									<span className="grid min-w-0 flex-1 gap-0.5">
+										<span id={`transfer-${view}-label`}>{label}</span>
+										<span
+											id={`transfer-${view}-description`}
+											className="text-xs font-normal text-muted-foreground"
+										>
+											{description}
+										</span>
+									</span>
+									<ChevronRightIcon aria-hidden="true" className="size-3.5 text-muted-foreground" />
+								</Button>
+							))}
+						</div>
+						<p className="text-xs text-muted-foreground">
+							Both devices need internet. Use a JSON backup when offline.
+						</p>
+					</>
 				)}
 				{view === "select" && (
 					<SelectResumes

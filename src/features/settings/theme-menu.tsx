@@ -17,7 +17,13 @@ const themes = {
 	system: { label: "System", icon: LaptopIcon },
 };
 
-export function ThemeMenu({ onError }: { onError: (error: unknown) => void }) {
+export function ThemeMenu({
+	onError,
+	textOnly = false,
+}: {
+	onError: (error: unknown) => void;
+	textOnly?: boolean;
+}) {
 	const theme = useStore(uiStore, (state) => state.theme);
 	const open = useStore(uiStore, (state) => state.overlay?.type === "theme");
 	const Icon = themes[theme].icon;
@@ -28,8 +34,12 @@ export function ThemeMenu({ onError }: { onError: (error: unknown) => void }) {
 			onOpenChange={(next) => uiStore.getState().setOverlay(next ? { type: "theme" } : null)}
 		>
 			<DropdownMenuTrigger asChild>
-				<Button variant="ghost" size="icon" aria-label={`Theme: ${themes[theme].label}`}>
-					<Icon />
+				<Button
+					variant="ghost"
+					size={textOnly ? "sm" : "icon"}
+					aria-label={`Theme: ${themes[theme].label}`}
+				>
+					{textOnly ? "Theme" : <Icon />}
 				</Button>
 			</DropdownMenuTrigger>
 			<DropdownMenuContent align="end">

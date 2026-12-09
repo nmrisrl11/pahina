@@ -35,7 +35,7 @@ async function openLibrary(page: Page) {
 async function chooseFormat(page: Page, name: string) {
 	await page
 		.getByRole("group", { name: "Selected resumes" })
-		.getByRole("button", { name: "Download" })
+		.getByRole("button", { name: "Export & send" })
 		.click();
 	await page.getByRole("menuitem", { name, exact: true }).click();
 	return page.getByRole("dialog", { name: /Download resumes|Selected resume backup/u });
@@ -124,7 +124,7 @@ test("saves successful PDFs as a ZIP, retries one failure, and flags a resume th
 	expect(await archive.file("Mara Reyes - Resume (2).pdf")!.async("nodebuffer")).toEqual(secondPdf);
 	expect(workerLoads).toBe(3);
 	await dialog.getByRole("button", { name: "Done", exact: true }).click();
-	await expect(page.getByRole("button", { name: "Download", exact: true })).toBeFocused();
+	await expect(page.getByRole("button", { name: "Export & send", exact: true })).toBeFocused();
 	await expect(page.getByText("3 selected", { exact: true }).first()).toBeVisible();
 	await expect(page.locator("[data-resume-sheet]")).toHaveCount(0);
 	for (const title of [first.title, second.title]) {
@@ -165,7 +165,9 @@ test.describe("batch downloads on touch", () => {
 			await expect(toolbar).toBeInViewport({ ratio: 1 });
 			expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
 			const clear = (await toolbar.getByRole("button", { name: "Clear" }).boundingBox())!;
-			const download = (await toolbar.getByRole("button", { name: "Download" }).boundingBox())!;
+			const download = (await toolbar
+				.getByRole("button", { name: "Export & send" })
+				.boundingBox())!;
 			const remove = (await toolbar
 				.getByRole("button", { name: "Delete selected resumes" })
 				.boundingBox())!;
