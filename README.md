@@ -23,7 +23,7 @@ _Pahina_ (pa-HI-na) means “page” in Filipino. The name reflects the app’s 
 | Job keyword matching       | Compare a pasted job description with the visible content in your resume. Review terms that appear and terms that are missing.                                                            |
 | Local autosave and history | Save drafts in IndexedDB and undo or redo edits in the active resume.                                                                                                                     |
 | Resume snapshots           | Save named versions, compare content and page breaks, and restore any version as a new Library resume.                                                                                    |
-| Export and backup          | Download PDF, Word, or plain text, or print from the Export menu. Save and restore JSON backups from the Backup menu.                                                                     |
+| Export and backup          | Download PDF, Word, plain text, or Markdown, or print from the Export menu. Save and restore JSON backups from the Backup menu.                                                           |
 | Responsive workspace       | Edit beside the preview on desktop and switch between Edit and Preview on smaller screens. The workspace supports light, dark, and system themes.                                         |
 
 ## Use Pahina
@@ -33,10 +33,10 @@ On your first visit, Pahina opens an editable sample in the resume editor. It pi
 1. Open [Pahina](https://pahina-app.vercel.app/) and try editing the sample. Use **Library** in the editor to return to `/`. On later homepage visits, use **Search resumes** to find a title or switch from **Last edited** to **Title A–Z**. Start a **New blank** resume or use a row menu to rename, duplicate, or delete a resume. To delete several, check individual rows or use the selection checkbox above the list, then review the selection before confirming **Delete**.
 2. Fill in your sections. Use a section’s **Rename section** action to change its heading. Use the eye controls to hide details you want to keep for another application. Open **Reorder sections** to move sections with a grip or the up and down buttons. **Header & Contact** stays first.
 3. Open **Layout** to adjust paper size, typography, density, and margins. Preview shows separate sheets when page breaks fall between content blocks. Check **ATS** for feedback before exporting. Choose **Match job keywords** within ATS to compare a job description with your resume.
-4. Open **Export → Download PDF** to save a PDF directly. Both PDF options use the preview’s page starts when its breaks fall between document blocks. Use **Print / save as PDF** for a break inside a long block, a download that can’t match the preview, or unsupported text. Choose **Word (.docx)** or **Plain text (.txt)** to edit a copy outside Pahina.
+4. Open **Export → Download PDF** to save a PDF directly. Both PDF options use the preview’s page starts when its breaks fall between document blocks. Use **Print / save as PDF** for a break inside a long block, a download that can’t match the preview, or unsupported text. Choose **Word (.docx)**, **Plain text (.txt)**, or **Markdown (.md)** to edit a copy outside Pahina. Markdown keeps visible section order, headings, bullets, and links.
 5. Use **Backup → Export JSON** in the editor for the active resume or **Backup → Export all** for every resume in the workspace.
 
-In the Library, select resumes and open **Download** in the selection toolbar to export PDF, Word, or plain text. A single resume downloads as a file. Multiple selections produce one ZIP. You can save the files that finished and retry recoverable failures. Choose **Backup selected (.json)** in the same menu to save a restorable backup of the selected resumes, including hidden content and layout settings. **Clear** deselects the resumes.
+In the Library, select resumes and open **Download** in the selection toolbar to export PDF, Word, plain text, or Markdown. A single resume downloads as a file. Multiple selections produce one ZIP. You can save the files that finished and retry recoverable failures. Choose **Backup selected (.json)** in the same menu to save a restorable backup of the selected resumes, including hidden content and layout settings. **Clear** deselects the resumes.
 
 Open the resume title menu and choose **Snapshots**. Enter a name of 3–80 characters and choose **Save snapshot**. Select a saved version to preview it with its original layout. Use **Compare** to review it against the current draft, **Restore as copy** to add an independent resume to the Library, or **Delete** to remove that version from the history.
 
@@ -46,7 +46,7 @@ A restored copy starts with an empty snapshot history. Deleting a resume removes
 
 ### Work offline
 
-On an online visit, wait for **Pahina is ready to use offline**. You can then reopen the Library, edit and preview resumes, and save changes without a connection. The same setup works in the browser and in an installed Pahina window. Plain-text download and browser print are available offline. Direct PDF and Word load on first use and can reuse previously downloaded assets.
+On an online visit, wait for **Pahina is ready to use offline**. You can then reopen the Library, edit and preview resumes, and save changes without a connection. The same setup works in the browser and in an installed Pahina window. The editor can download plain text and Markdown or print offline. Direct PDF and Word load on first use and can reuse previously downloaded assets.
 
 Choose **Install Pahina** in the footer of the Library or editor. Browsers that offer installation open their own confirmation. Supported Chrome versions show illustrated install cards sized for desktop or mobile. The install action is hidden inside the installed app.
 
@@ -133,16 +133,16 @@ In Vercel, check that the existing Pahina project uses Node.js 24.x and `main` a
 
 ## Tech stack
 
-| Layer                      | Technology                                                                                                                              |
-| -------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
-| Application and build      | React 19, TypeScript, Vite 8                                                                                                            |
-| UI and styling             | Tailwind CSS v4, shadcn/ui, Radix UI, Lucide, and self-hosted Fontsource variable fonts                                                 |
-| Editing and history        | Zustand and zundo                                                                                                                       |
-| Persistence and validation | IndexedDB through Dexie v4, with Zod v4 schemas                                                                                         |
-| Reordering                 | dnd-kit pointer and keyboard sensors                                                                                                    |
-| Document export            | Forme for direct PDF downloads, browser printing with `@page` and `@media print`, native Word documents with docx, and UTF-8 plain text |
-| Development tools          | Vitest, fake-indexeddb, Oxlint, Oxfmt, Tailwind Lint, and Lefthook                                                                      |
-| Hosting and checks         | Vercel static deployments and GitHub Actions on Node.js 24                                                                              |
+| Layer                      | Technology                                                                                                                                           |
+| -------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Application and build      | React 19, TypeScript, Vite 8                                                                                                                         |
+| UI and styling             | Tailwind CSS v4, shadcn/ui, Radix UI, Lucide, and self-hosted Fontsource variable fonts                                                              |
+| Editing and history        | Zustand and zundo                                                                                                                                    |
+| Persistence and validation | IndexedDB through Dexie v4, with Zod v4 schemas                                                                                                      |
+| Reordering                 | dnd-kit pointer and keyboard sensors                                                                                                                 |
+| Document export            | Forme for direct PDF downloads, browser printing with `@page` and `@media print`, native Word documents with docx, and UTF-8 plain text and Markdown |
+| Development tools          | Vitest, fake-indexeddb, Oxlint, Oxfmt, Tailwind Lint, and Lefthook                                                                                   |
+| Hosting and checks         | Vercel static deployments and GitHub Actions on Node.js 24                                                                                           |
 
 The editor updates a Zustand draft for immediate feedback and saves through repository modules to IndexedDB. The preview and document exports use the same visible resume content in single-column reading order. PDF and Word carry real text, headings, lists, and links.
 

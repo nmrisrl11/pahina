@@ -7,8 +7,7 @@
 ## Recommended next work
 
 1. **Installed-app verification.** Finish the Android and iPhone device pass, including canceling installation, reopening offline, and recovering an open draft across an update.
-2. **Markdown export.** Reuse the visible section order, headings, lists, and links. Make it available alongside plain text.
-3. **Device transfer prototype.** Test sending selected resumes once via QR code or a short code. Review conflicts before importing, then decide whether ongoing sync is worth building.
+2. **Device transfer prototype.** Test sending selected resumes once via QR code or a short code. Review conflicts before importing, then decide whether ongoing sync is worth building.
 
 Keep resume import deferred until it saves time over entering the same resume directly in the editor.
 
@@ -40,7 +39,7 @@ Inspired by the proven local-first patterns in **Sulok** and **DayBook**:
 
 ## Phase 4 — Quality-of-Life & Job-Hunting Tools
 
-- **Markdown Export:** Export visible content with headings, bullets, and links for editing in Markdown tools. Word and plain-text downloads are available in the Export menu.
+- **Markdown Export (implemented):** Download visible content with headings, bullets, and links alongside plain text in the editor and in Library downloads.
 - **Job description keyword matcher (implemented in v1):** Compare a pasted job description with visible resume content from **ATS Check**. The comparison runs locally in the browser.
 - **Cover Letter Sheet:** Companion single-page cover letter sharing the exact same header, typography preset, and ink tokens as the active resume.
 - **Snapshot History (implemented):** Save and delete named versions locally, compare section and bullet changes, and restore a version as a separate Library copy. Compare paper layouts with synchronized desktop previews or a Before/After switch on phones.
