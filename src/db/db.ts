@@ -9,7 +9,7 @@ export function toResumeSummary({ id, title, updatedAt, isSample }: ResumeDocume
 	return { id, title, updatedAt, isSample };
 }
 
-export class PahinaDatabase extends Dexie {
+class PahinaDatabase extends Dexie {
 	resumes!: Table<ResumeDocument, string>;
 	resumeSummaries!: Table<ResumeSummary, string>;
 	resumeSnapshots!: Table<ResumeSnapshot, string>;

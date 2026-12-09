@@ -93,8 +93,6 @@ async function createBlob(resume: ResumeContent) {
 }
 
 export const markdownExporter: ResumeFileExporter = {
-	id: "markdown",
-	label: "Markdown (.md)",
 	createBlob,
 	async export(resume, { filename }) {
 		downloadBlob(await createBlob(resume), filename);

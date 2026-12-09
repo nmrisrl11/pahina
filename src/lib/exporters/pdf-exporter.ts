@@ -81,8 +81,6 @@ async function createBlob(resume: ResumeDocument, options?: ResumeFileOptions) {
 }
 
 export const pdfExporter: ResumeFileExporter = {
-	id: "pdf-download",
-	label: "Download PDF",
 	createBlob,
 	openSession,
 	async export(resume, { filename, pageBreaks }) {

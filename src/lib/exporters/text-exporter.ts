@@ -10,8 +10,6 @@ async function createBlob(resume: ResumeContent) {
 }
 
 export const textExporter: ResumeFileExporter = {
-	id: "text",
-	label: "Plain text (.txt)",
 	createBlob,
 	async export(resume, { filename }) {
 		downloadBlob(await createBlob(resume), filename);

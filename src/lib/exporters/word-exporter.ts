@@ -166,8 +166,6 @@ function createBlob(resume: ResumeContent) {
 }
 
 export const wordExporter: ResumeFileExporter = {
-	id: "word",
-	label: "Word (.docx)",
 	createBlob,
 	async export(resume, { filename }) {
 		downloadBlob(await createBlob(resume), filename);

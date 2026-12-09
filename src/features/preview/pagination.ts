@@ -3,7 +3,7 @@ import type { AtsPageEstimate } from "@/lib/ats-checker";
 type BlockKind = "heading" | "entry" | "flow";
 type Position = { top: number; bottom: number };
 export type PaginationBlock = Position & { kind: BlockKind };
-export type PageBreak = { offset: number; beforeBlock: number | null };
+type PageBreak = { offset: number; beforeBlock: number | null };
 export type PreviewPagination = AtsPageEstimate & {
 	breaks: PageBreak[];
 	marginTop: number;

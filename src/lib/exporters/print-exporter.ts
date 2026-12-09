@@ -4,8 +4,6 @@ import { resumeExportFilename, sanitizeExportStem } from "@/lib/filename";
 let finishPreviousPrint: (() => void) | undefined;
 
 export const printExporter: ResumeExporter = {
-	id: "browser-print",
-	label: "Export PDF",
 	async export(resume, { filename, pageBreaks }) {
 		finishPreviousPrint?.();
 

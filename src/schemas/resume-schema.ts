@@ -91,7 +91,7 @@ const sectionConfigSchema = z.strictObject({
 	title: z.string(),
 });
 
-export const resumeAppearanceSchema = z.strictObject({
+const resumeAppearanceSchema = z.strictObject({
 	paperSize: z.enum(["a4", "letter"]),
 	preset: z.enum(["modern-sans", "editorial-serif", "classic-clean"]),
 	density: z.enum(["compact", "balanced", "airy"]),
@@ -169,7 +169,7 @@ export const resumeDocumentSchema = resumeContentSchema
 		}
 	});
 
-export type SectionType = z.infer<typeof sectionTypeSchema>;
+type SectionType = z.infer<typeof sectionTypeSchema>;
 export type ResumeContactLink = z.infer<typeof contactLinkSchema>;
 export type ResumeBasics = z.infer<typeof basicsSchema>;
 export type BulletItem = z.infer<typeof bulletSchema>;
@@ -181,8 +181,5 @@ export type CustomEntryItem = z.infer<typeof customEntrySchema>;
 export type ResumeSectionConfig = z.infer<typeof sectionConfigSchema>;
 export type ResumeAppearance = z.infer<typeof resumeAppearanceSchema>;
 export type PaperSize = ResumeAppearance["paperSize"];
-export type SheetPreset = ResumeAppearance["preset"];
-export type SheetDensity = ResumeAppearance["density"];
-export type SheetMargin = ResumeAppearance["margin"];
 export type ResumeContent = z.infer<typeof resumeContentSchema>;
 export type ResumeDocument = z.infer<typeof resumeDocumentSchema>;

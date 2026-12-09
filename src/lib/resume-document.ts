@@ -13,7 +13,7 @@ import {
 	type SkillGroupItem,
 } from "@/schemas/resume-schema";
 
-export type ContactDetail = { key: string; text: string; href?: string };
+type ContactDetail = { key: string; text: string; href?: string };
 export type DocumentLink = { text: string; href: string };
 export type DocumentEntry = {
 	id: string;
@@ -23,7 +23,7 @@ export type DocumentEntry = {
 	body?: string;
 	bullets?: BulletItem[];
 };
-export type DocumentSkills = { id: string; category: string; items: string };
+type DocumentSkills = { id: string; category: string; items: string };
 type DocumentSection = { id: string; title: string } & (
 	| { kind: "summary"; text: string }
 	| { kind: "skills"; groups: DocumentSkills[] }
