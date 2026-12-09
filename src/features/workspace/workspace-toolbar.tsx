@@ -7,6 +7,7 @@ import {
 	Clock3Icon,
 	CopyIcon,
 	FileTextIcon,
+	HistoryIcon,
 	PencilIcon,
 	PlusIcon,
 	Redo2Icon,
@@ -35,6 +36,7 @@ import { LibraryLink } from "@/features/library/library-link";
 import { LayoutControls } from "@/features/settings/layout-controls";
 import { ThemeMenu } from "@/features/settings/theme-menu";
 import { ExportMenu } from "@/features/workspace/export-menu";
+import { ResumeSnapshots } from "@/features/workspace/resume-snapshots";
 import { BackupMenu } from "@/features/workspace/workspace-controls";
 import type { WorkspaceContext } from "@/features/workspace/workspace-navigation";
 import { displayResumeTitle } from "@/lib/resume-text";
@@ -131,7 +133,7 @@ function ResumeSwitcher({
 				className="max-h-[min(24rem,var(--radix-dropdown-menu-content-available-height))] w-64"
 				onCloseAutoFocus={(event) => {
 					const type = uiStore.getState().overlay?.type;
-					if (renaming.current || type === "delete") event.preventDefault();
+					if (renaming.current || type === "delete" || type === "snapshots") event.preventDefault();
 					if (renaming.current) document.getElementById("resume-title")?.focus();
 					renaming.current = false;
 				}}
@@ -172,6 +174,12 @@ function ResumeSwitcher({
 							>
 								<PencilIcon />
 								Rename
+							</DropdownMenuItem>
+							<DropdownMenuItem
+								onSelect={() => uiStore.getState().setOverlay({ type: "snapshots" })}
+							>
+								<HistoryIcon />
+								Snapshots
 							</DropdownMenuItem>
 							<DropdownMenuItem
 								variant="destructive"
@@ -275,6 +283,7 @@ export const WorkspaceToolbar = memo(function WorkspaceToolbar({
 		canPrint: boolean;
 	}) {
 	const busy = useStore(editorStore, (state) => state.isTransitioning);
+	const resumeId = useStore(editorStore, (state) => state.metadata?.id);
 	return (
 		<header className="workspace-toolbar border-b bg-surface" data-print-hide="true">
 			<div className="workspace-toolbar-inner grid gap-x-4 gap-y-2 lg:flex lg:flex-wrap lg:items-center lg:justify-between">
@@ -315,6 +324,9 @@ export const WorkspaceToolbar = memo(function WorkspaceToolbar({
 					/>
 				</div>
 			</div>
+			{canPrint && resumeId && (
+				<ResumeSnapshots key={resumeId} resumeId={resumeId} showNotice={showNotice} />
+			)}
 		</header>
 	);
 });

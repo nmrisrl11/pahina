@@ -8,7 +8,9 @@ import { editorStore } from "@/stores/editor-store";
 let printPending = false;
 
 async function readPageBreaks(editor: ReturnType<typeof editorStore.getState>) {
-	const sheet = document.querySelector<HTMLElement>('[data-resume-sheet="true"]');
+	const sheet = document.querySelector<HTMLElement>(
+		'#resume-preview-scroll [data-resume-sheet="true"]',
+	);
 	if (!sheet) throw new Error("Open the resume before exporting it.");
 	await loadResumeFonts(sheet, sheet.textContent ?? "");
 	const current = editorStore.getState();

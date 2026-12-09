@@ -42,7 +42,17 @@ export type WorkspaceDialog =
 	  };
 
 type WorkspaceOverlay =
-	| { type: "resume-switcher" | "layout" | "backup" | "export" | "ats" | "job-keywords" | "theme" }
+	| {
+			type:
+				| "resume-switcher"
+				| "layout"
+				| "backup"
+				| "export"
+				| "ats"
+				| "job-keywords"
+				| "theme"
+				| "snapshots";
+	  }
 	| WorkspaceDialog;
 
 export type ResumeTitleEdit = { resumeId: string; triggerId: string };

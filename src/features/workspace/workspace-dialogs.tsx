@@ -1,5 +1,5 @@
 import { CheckIcon, CircleAlertIcon, FileJsonIcon, FileTextIcon } from "lucide-react";
-import { useRef, useState, type FormEvent, type ReactNode } from "react";
+import { useRef, useState, type FormEvent } from "react";
 import {
 	AlertDialog,
 	AlertDialogAction,
@@ -21,6 +21,7 @@ import {
 } from "@/components/ui/dialog";
 import { Field, FieldDescription, FieldError, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
+import { DeleteDialog } from "@/features/workspace/delete-dialog";
 import { readJsonBackup } from "@/lib/exporters/json-exporter";
 import type { BackupParseResult } from "@/schemas/backup-schema";
 import { resumeTitleLimit, resumeTitleSchema, truncateResumeTitle } from "@/schemas/resume-schema";
@@ -38,67 +39,6 @@ interface DialogProps {
 
 function errorMessage(error: unknown): string {
 	return error instanceof Error ? error.message : "The operation failed. Try again.";
-}
-
-function DeleteDialog({
-	label,
-	description,
-	review,
-	onClose,
-	onConfirm,
-	restoreFocus,
-}: DialogProps & {
-	label: string;
-	description: ReactNode;
-	review?: ReactNode;
-	onConfirm: () => Promise<void>;
-}) {
-	const [busy, setBusy] = useState(false);
-	const [error, setError] = useState<MaybeError>();
-
-	async function remove() {
-		setBusy(true);
-		setError(undefined);
-		try {
-			await onConfirm();
-			onClose();
-		} catch (cause) {
-			setError(errorMessage(cause));
-		} finally {
-			setBusy(false);
-		}
-	}
-
-	return (
-		<AlertDialog
-			open
-			onOpenChange={(open) => {
-				if (!open && !busy) onClose();
-			}}
-		>
-			<AlertDialogContent onCloseAutoFocus={restoreFocus}>
-				<AlertDialogHeader>
-					<AlertDialogTitle>{label}?</AlertDialogTitle>
-					<AlertDialogDescription className="wrap-anywhere">{description}</AlertDialogDescription>
-				</AlertDialogHeader>
-				{review}
-				<FieldError>{error}</FieldError>
-				<AlertDialogFooter>
-					<AlertDialogCancel disabled={busy}>Cancel</AlertDialogCancel>
-					<AlertDialogAction
-						variant="destructive"
-						disabled={busy}
-						onClick={(event) => {
-							event.preventDefault();
-							void remove();
-						}}
-					>
-						{busy ? "Deleting…" : label}
-					</AlertDialogAction>
-				</AlertDialogFooter>
-			</AlertDialogContent>
-		</AlertDialog>
-	);
 }
 
 function RenameDialog({
@@ -400,7 +340,7 @@ function ImportDialog({
 						<AlertDialogHeader>
 							<AlertDialogTitle>Replace all local resumes?</AlertDialogTitle>
 							<AlertDialogDescription>
-								The backup will replace the resumes currently stored in this browser.
+								The backup will replace the resumes and remove their snapshots from this browser.
 							</AlertDialogDescription>
 						</AlertDialogHeader>
 						<AlertDialogFooter>
@@ -451,7 +391,8 @@ export default function WorkspaceDialogs({
 							{shortName}
 							{shortName !== name && "…"}
 						</bdi>
-						” will be deleted from this browser.
+						” and its snapshots will be deleted from this browser. Any resumes already restored as
+						copies will stay in your Library.
 					</>
 				}
 				onConfirm={async () => {
@@ -469,7 +410,7 @@ export default function WorkspaceDialogs({
 			<DeleteDialog
 				{...props}
 				label={`Delete ${resumes}`}
-				description={`${resumes} will be permanently deleted from this browser.`}
+				description={`${resumes} and any snapshots will be permanently deleted from this browser.`}
 				review={
 					<div className="min-w-0 border-y">
 						<ul aria-label="Resumes to delete" className="divide-y">

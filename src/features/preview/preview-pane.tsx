@@ -1,10 +1,22 @@
-import { memo, type CSSProperties, useLayoutEffect, useRef, useState } from "react";
+import {
+	memo,
+	type CSSProperties,
+	type Ref,
+	type UIEventHandler,
+	useCallback,
+	useId,
+	useLayoutEffect,
+	useRef,
+	useState,
+} from "react";
 import { useStore } from "zustand";
 import { useShallow } from "zustand/react/shallow";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { measurePagination, type PreviewPagination } from "@/features/preview/pagination";
 import { paperDimensions } from "@/features/preview/paper-size";
 import { ResumeSheet, type ResumeSheetContent } from "@/features/preview/resume-sheet";
+import type { AtsPageEstimate } from "@/lib/ats-checker";
+import { cn } from "@/lib/utils";
 import { editorStore } from "@/stores/editor-store";
 import { uiStore } from "@/stores/ui-store";
 
@@ -20,16 +32,63 @@ type PreviewPaneProps = {
 	onError: (error: unknown) => void;
 };
 
+export type PreviewZoom = ReturnType<typeof uiStore.getState>["previewZoom"];
 const pageGap = 28;
 
-const PreviewDocument = memo(function PreviewDocument({
+export function PreviewZoomControl({
+	zoom,
+	onZoomChange,
+}: {
+	zoom: PreviewZoom;
+	onZoomChange: (zoom: PreviewZoom) => void;
+}) {
+	return (
+		<ToggleGroup
+			type="single"
+			size="sm"
+			variant="segment"
+			spacing={1}
+			className="max-w-full flex-wrap **:pointer-coarse:h-9"
+			aria-label="Preview zoom"
+			value={String(zoom)}
+			onValueChange={(value) => {
+				if (value === "fit" || value === "75" || value === "100") {
+					onZoomChange(value === "fit" ? "fit" : value === "75" ? 75 : 100);
+				}
+			}}
+		>
+			<ToggleGroupItem value="fit">Fit</ToggleGroupItem>
+			<ToggleGroupItem value="75">75%</ToggleGroupItem>
+			<ToggleGroupItem value="100">100%</ToggleGroupItem>
+		</ToggleGroup>
+	);
+}
+
+export const PreviewDocument = memo(function PreviewDocument({
 	resume,
-	onError,
-}: PreviewPaneProps & { resume: ResumeSheetContent }) {
-	const zoom = useStore(uiStore, (state) => state.previewZoom);
-	const mode = useStore(uiStore, (state) => state.mode);
+	zoom,
+	onZoomChange,
+	mode,
+	onPageEstimate,
+	embedded = false,
+	comparison,
+	scrollRef,
+	onScroll,
+}: {
+	resume: ResumeSheetContent;
+	zoom: PreviewZoom;
+	onZoomChange?: (zoom: PreviewZoom) => void;
+	mode?: "edit" | "preview";
+	onPageEstimate?: (estimate: AtsPageEstimate | null) => void;
+	embedded?: boolean;
+	comparison?: { label: string; fitWidth: number };
+	scrollRef?: Ref<HTMLDivElement>;
+	onScroll?: UIEventHandler<HTMLDivElement>;
+}) {
 	const { paperSize } = resume.appearance;
 	const paper = paperDimensions[paperSize];
+	const headingId = useId();
+	const fitWidth = comparison?.fitWidth ?? paper.width;
 	const viewportRef = useRef<HTMLDivElement>(null);
 	const sheetRef = useRef<HTMLElement>(null);
 	const scheduleRef = useRef<((remeasure: boolean, contentChanged?: boolean) => void) | null>(null);
@@ -77,7 +136,7 @@ const PreviewDocument = memo(function PreviewDocument({
 			if (width === 0 || sheetHeight === 0) {
 				if (invalidate) {
 					setPagination(null);
-					uiStore.getState().setPageEstimate(null);
+					onPageEstimate?.(null);
 				}
 				invalidate = false;
 				return;
@@ -107,9 +166,7 @@ const PreviewDocument = memo(function PreviewDocument({
 					? previous
 					: next,
 			);
-			uiStore
-				.getState()
-				.setPageEstimate({ pageCount: next.pageCount, lastPageLineCount: next.lastPageLineCount });
+			onPageEstimate?.({ pageCount: next.pageCount, lastPageLineCount: next.lastPageLineCount });
 		};
 		const schedule = (remeasure: boolean, contentChanged = false) => {
 			pagesChanged ||= remeasure;
@@ -136,9 +193,9 @@ const PreviewDocument = memo(function PreviewDocument({
 			for (const block of shiftedBlocks) block.style.removeProperty("--resume-page-position");
 			scheduleRef.current = null;
 			measureRef.current = null;
-			uiStore.getState().setPageEstimate(null);
+			onPageEstimate?.(null);
 		};
-	}, []);
+	}, [onPageEstimate]);
 
 	useLayoutEffect(() => {
 		measureRef.current?.();
@@ -149,7 +206,7 @@ const PreviewDocument = memo(function PreviewDocument({
 	}, [resume]);
 
 	const scale =
-		zoom === "fit" ? Math.min(1, (dimensions.width || paper.width) / paper.width) : zoom / 100;
+		zoom === "fit" ? Math.min(1, (dimensions.width || fitWidth) / fitWidth) : zoom / 100;
 	const paged = pagination && pagination.breaks.every(({ beforeBlock }) => beforeBlock !== null);
 	const pageHeight = (pagination?.paperHeight ?? paper.height) * scale;
 	const height = paged
@@ -159,16 +216,19 @@ const PreviewDocument = memo(function PreviewDocument({
 	return (
 		<section
 			className="flex min-h-0 min-w-0 flex-1 flex-col"
-			aria-labelledby="preview-heading"
+			aria-labelledby={headingId}
 			data-resume-print-flow="true"
 		>
 			<header
-				className="flex flex-wrap items-center justify-between gap-3 border-b bg-surface px-4 py-2.5 sm:px-6"
+				className={cn(
+					"flex flex-wrap items-center justify-between gap-3 border-b bg-surface px-4 py-2.5",
+					!comparison && "sm:px-6",
+				)}
 				data-print-hide="true"
 			>
 				<div className="flex min-w-0 flex-wrap items-baseline gap-x-2 gap-y-1">
-					<h2 id="preview-heading" className="text-sm font-medium">
-						Preview
+					<h2 id={headingId} className="text-sm font-medium">
+						{comparison?.label ?? "Preview"}
 					</h2>
 					<span className="font-mono text-xs text-muted-foreground">
 						{paperSize === "letter" ? "Letter" : "A4"}
@@ -176,46 +236,36 @@ const PreviewDocument = memo(function PreviewDocument({
 					{pagination && (
 						<span
 							className="font-mono text-xs text-muted-foreground"
-							title={paged ? undefined : "Estimated page count"}
+							title={paged ? undefined : "Long content may split differently in print."}
 							role="status"
 						>
-							· {pagination.pageCount} {pagination.pageCount === 1 ? "page" : "pages"}
+							· {comparison && !paged ? "About " : ""}
+							{pagination.pageCount} {pagination.pageCount === 1 ? "page" : "pages"}
 						</span>
 					)}
-					{pagination && !paged && (
+					{pagination && !paged && !comparison && (
 						<span className="text-xs text-muted-foreground">
 							Long content may split differently in print.
 						</span>
 					)}
 				</div>
-				<ToggleGroup
-					type="single"
-					size="sm"
-					variant="segment"
-					spacing={1}
-					className="max-w-full flex-wrap **:pointer-coarse:h-9"
-					aria-label="Preview zoom"
-					value={String(zoom)}
-					onValueChange={(value) => {
-						if (value === "fit" || value === "75" || value === "100") {
-							void uiStore
-								.getState()
-								.setPreviewZoom(value === "fit" ? "fit" : value === "75" ? 75 : 100)
-								.catch(onError);
-						}
-					}}
-				>
-					<ToggleGroupItem value="fit">Fit</ToggleGroupItem>
-					<ToggleGroupItem value="75">75%</ToggleGroupItem>
-					<ToggleGroupItem value="100">100%</ToggleGroupItem>
-				</ToggleGroup>
+				{onZoomChange && <PreviewZoomControl zoom={zoom} onZoomChange={onZoomChange} />}
 			</header>
 			<div
-				id="resume-preview-scroll"
-				className="resume-preview-scroll subtle-scrollbar min-h-0 min-w-0 flex-1 overflow-auto overscroll-contain py-7 ps-4 pe-7 sm:py-9 sm:ps-7 sm:pe-16"
+				id={embedded ? undefined : "resume-preview-scroll"}
+				ref={scrollRef}
+				onScroll={onScroll}
+				className={cn(
+					"resume-preview-scroll subtle-scrollbar min-h-0 min-w-0 flex-1 overflow-auto overscroll-contain",
+					comparison ? "px-3 py-6 sm:px-4" : "py-7 ps-4 pe-7 sm:py-9 sm:ps-7 sm:pe-16",
+				)}
 				data-resume-print-flow="true"
 				role="region"
-				aria-label="Scrollable resume preview"
+				aria-label={
+					comparison
+						? `Scrollable ${comparison.label.toLowerCase()} preview`
+						: "Scrollable resume preview"
+				}
 				tabIndex={0}
 			>
 				<div ref={viewportRef} data-resume-print-flow="true">
@@ -279,5 +329,28 @@ const PreviewDocument = memo(function PreviewDocument({
 
 export function PreviewPane(props: PreviewPaneProps) {
 	const resume = useStore(editorStore, useShallow(selectSheet));
-	return resume && <PreviewDocument {...props} resume={resume} />;
+	const zoom = useStore(uiStore, (state) => state.previewZoom);
+	const mode = useStore(uiStore, (state) => state.mode);
+	const setPageEstimate = useStore(uiStore, (state) => state.setPageEstimate);
+	const { onError } = props;
+	const onZoomChange = useCallback(
+		(value: PreviewZoom) => void uiStore.getState().setPreviewZoom(value).catch(onError),
+		[onError],
+	);
+	return (
+		resume && (
+			<PreviewDocument
+				resume={resume}
+				zoom={zoom}
+				mode={mode}
+				onZoomChange={onZoomChange}
+				onPageEstimate={setPageEstimate}
+			/>
+		)
+	);
+}
+
+export function SnapshotPreview({ resume }: { resume: ResumeSheetContent }) {
+	const [zoom, setZoom] = useState<PreviewZoom>("fit");
+	return <PreviewDocument resume={resume} zoom={zoom} onZoomChange={setZoom} embedded />;
 }

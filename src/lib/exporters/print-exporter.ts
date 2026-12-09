@@ -11,7 +11,9 @@ export const printExporter: ResumeExporter = {
 
 		const targets: Element[] = [];
 		if (pageBreaks?.length && pageBreaks.every((index) => index !== null)) {
-			const blocks = document.querySelectorAll('[data-resume-sheet="true"] [data-resume-block]');
+			const blocks = document.querySelectorAll(
+				'#resume-preview-scroll [data-resume-sheet="true"] [data-resume-block]',
+			);
 			for (const index of pageBreaks) {
 				const block = blocks[index];
 				if (!block) continue;
