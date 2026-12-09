@@ -9,9 +9,9 @@ import {
 } from "@/lib/exporters/json-exporter";
 import { markdownExporter, serializeResumeMarkdown } from "@/lib/exporters/markdown-exporter";
 import { printExporter } from "@/lib/exporters/print-exporter";
-import { serializeResumeText } from "@/lib/exporters/text-exporter";
 import { createWordDocument } from "@/lib/exporters/word-exporter";
 import { resumeExportFilename, workspaceBackupFilename } from "@/lib/filename";
+import { serializeResumeText } from "@/lib/resume-plain-text";
 
 afterEach(() => {
 	vi.useRealTimers();
