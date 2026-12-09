@@ -22,6 +22,7 @@ export type PdfRequest = {
 	content: ReturnType<typeof buildResumeDocument>;
 	appearance: ResumeAppearance;
 	pageBreaks?: readonly number[];
+	coverLetter?: string;
 };
 
 export type PdfWorkerResult = { pdf: ArrayBuffer | null; pageMismatch?: boolean };
@@ -88,7 +89,7 @@ function entryView(
 }
 
 export function createPdfDocument(
-	{ content, appearance, pageBreaks }: PdfRequest,
+	{ content, appearance, pageBreaks, coverLetter }: PdfRequest,
 	fonts: FontRegistration[],
 	fallbackFamilies: string[],
 ) {
@@ -161,6 +162,17 @@ export function createPdfDocument(
 			</View>,
 		);
 		blockIndex++;
+	}
+
+	if (coverLetter) {
+		page.push(
+			<Text
+				key="cover-letter"
+				style={{ color: "#3f3f46", marginTop: page.length ? sectionGap : 0 }}
+			>
+				{coverLetter}
+			</Text>,
+		);
 	}
 
 	for (const section of sections) {
@@ -249,7 +261,7 @@ export function createPdfDocument(
 
 	return (
 		<Document
-			title={name || "Resume"}
+			title={coverLetter ? [name, "Cover Letter"].filter(Boolean).join(" - ") : name || "Resume"}
 			creator="Pahina"
 			fonts={fonts}
 			tagged

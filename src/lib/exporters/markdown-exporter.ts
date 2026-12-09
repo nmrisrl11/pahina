@@ -1,6 +1,6 @@
 import { downloadBlob } from "@/lib/exporters/download";
 import type { ResumeFileExporter } from "@/lib/exporters/types";
-import { buildResumeDocument, type DocumentLink } from "@/lib/resume-document";
+import { buildResumeDocument, documentHeader, type DocumentLink } from "@/lib/resume-document";
 import { splitInlineBold } from "@/lib/resume-text";
 import type { ResumeContent } from "@/schemas/resume-schema";
 
@@ -52,14 +52,26 @@ function paragraphs(text: string, format = escapeInline) {
 		.join("\n\n");
 }
 
-export function serializeResumeMarkdown(resume: ResumeContent) {
-	const { name, headline, contact, sections } = buildResumeDocument(resume);
-	const header = [
+function markdownHeader({ name, headline, contact }: ReturnType<typeof documentHeader>) {
+	return [
 		name && `# ${inline(name)}`,
 		headline && inline(headline),
 		contact.map(({ text, href }) => (href ? link({ text, href }) : inline(text))).join("  \n"),
 	];
-	const blocks = sections.map((section) => {
+}
+
+export function serializeCoverLetterMarkdown(resume: ResumeContent, text: string) {
+	return (
+		[...markdownHeader(documentHeader(resume.basics)), paragraphs(text)]
+			.filter(Boolean)
+			.join("\n\n") + "\n"
+	);
+}
+
+export function serializeResumeMarkdown(resume: ResumeContent) {
+	const content = buildResumeDocument(resume);
+	const header = markdownHeader(content);
+	const blocks = content.sections.map((section) => {
 		const heading = `## ${inline(section.title)}`;
 		if (section.kind === "summary") return `${heading}\n\n${paragraphs(section.text)}`;
 		if (section.kind === "skills") {

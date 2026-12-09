@@ -10,7 +10,12 @@ import {
 } from "docx";
 import { downloadBlob } from "@/lib/exporters/download";
 import type { ResumeFileExporter } from "@/lib/exporters/types";
-import { buildResumeDocument, type DocumentEntry, type DocumentLink } from "@/lib/resume-document";
+import {
+	buildResumeDocument,
+	documentHeader,
+	type DocumentEntry,
+	type DocumentLink,
+} from "@/lib/resume-document";
 import { splitInlineBold } from "@/lib/resume-text";
 import type { ResumeContent } from "@/schemas/resume-schema";
 
@@ -77,8 +82,11 @@ function entryParagraphs(
 	);
 }
 
-export function createWordDocument(resume: ResumeContent) {
-	const content = buildResumeDocument(resume);
+export function createWordDocument(resume: ResumeContent, coverLetter?: string) {
+	const content =
+		coverLetter === undefined
+			? buildResumeDocument(resume)
+			: { ...documentHeader(resume.basics), sections: [] };
 	const appearance = resume.appearance;
 	const settings = density[appearance.density];
 	const headingFont = appearance.preset === "editorial-serif" ? "Georgia" : "Arial";
@@ -96,6 +104,19 @@ export function createWordDocument(resume: ResumeContent) {
 			...(href ? [hyperlink({ text, href })] : runs(text)),
 		]);
 		paragraphs.push(new Paragraph({ children, keepLines: true }));
+	}
+	if (coverLetter) {
+		const hasHeader = paragraphs.length > 0;
+		for (const [index, paragraph] of coverLetter
+			.replace(/\r\n?/gu, "\n")
+			.split(/\n(?:[^\S\n]*\n)+/u)
+			.entries()) {
+			paragraphs.push(
+				copy(paragraph, {
+					spacing: { before: index || hasHeader ? settings.sectionGap : 0 },
+				}),
+			);
+		}
 	}
 	for (const section of content.sections) {
 		paragraphs.push(copy(section.title, { heading: HeadingLevel.HEADING_1 }));
@@ -122,7 +143,10 @@ export function createWordDocument(resume: ResumeContent) {
 		}
 	}
 	return new Document({
-		title: content.name || "Resume",
+		title:
+			coverLetter === undefined
+				? content.name || "Resume"
+				: [content.name, "Cover Letter"].filter(Boolean).join(" - "),
 		styles: {
 			default: {
 				document: {
@@ -163,6 +187,10 @@ export function createWordDocument(resume: ResumeContent) {
 
 function createBlob(resume: ResumeContent) {
 	return Packer.toBlob(createWordDocument(resume));
+}
+
+export function createCoverLetterWordBlob(resume: ResumeContent, text: string) {
+	return Packer.toBlob(createWordDocument(resume, text));
 }
 
 export const wordExporter: ResumeFileExporter = {

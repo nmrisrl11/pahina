@@ -31,7 +31,7 @@ function loadFont(url: string, family: string, fontWeight: number): Promise<Font
 self.onmessage = async ({ data }: MessageEvent<PdfRequest>) => {
 	try {
 		const includesSerif = data.appearance.preset === "editorial-serif";
-		const codePoints = getCjkCodePoints(JSON.stringify(data.content));
+		const codePoints = getCjkCodePoints(JSON.stringify(data.content) + (data.coverLetter ?? ""));
 		const [baseFonts, fallback] = await Promise.all([
 			Promise.all([
 				loadFont(sansRegular, "Liberation Sans", 400),

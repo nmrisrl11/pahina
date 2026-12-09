@@ -16,8 +16,74 @@ import type { ResumeDownloadFormat } from "@/lib/exporters/resume-download";
 import { editorStore } from "@/stores/editor-store";
 import { uiStore } from "@/stores/ui-store";
 
-const formatLabels = { pdf: "PDF", docx: "Word document", txt: "text file", md: "Markdown file" };
+export const formatLabels = {
+	pdf: "PDF",
+	docx: "Word document",
+	txt: "text file",
+	md: "Markdown file",
+};
 type DownloadStatus = { format: ResumeDownloadFormat; phase: "preparing" | "creating" };
+
+export function ExportMenuTrigger({ disabled, busy }: { disabled: boolean; busy: boolean }) {
+	return (
+		<DropdownMenuTrigger asChild>
+			<Button
+				size="sm"
+				disabled={disabled}
+				className="disabled:bg-muted disabled:text-muted-foreground disabled:opacity-100"
+				aria-busy={busy}
+			>
+				<DownloadIcon data-icon="inline-start" className="min-[360px]:max-sm:hidden" />
+				<span className="sr-only min-[360px]:not-sr-only">Export</span>
+				<ChevronDownIcon data-icon="inline-end" className="max-[359px]:hidden" />
+			</Button>
+		</DropdownMenuTrigger>
+	);
+}
+
+export function ExportMenuItems({
+	canPrint,
+	canDownloadPdf,
+	canDownloadEditable,
+	print,
+	download,
+}: {
+	canPrint: boolean;
+	canDownloadPdf: boolean;
+	canDownloadEditable: boolean;
+	print: () => void;
+	download: (format: ResumeDownloadFormat) => void;
+}) {
+	return (
+		<DropdownMenuContent align="end" className="w-52">
+			<DropdownMenuGroup>
+				<DropdownMenuItem disabled={!canDownloadPdf} onSelect={() => download("pdf")}>
+					<DownloadIcon />
+					Download PDF
+				</DropdownMenuItem>
+				<DropdownMenuItem disabled={!canPrint} onSelect={print}>
+					<PrinterIcon />
+					Print / save as PDF
+				</DropdownMenuItem>
+			</DropdownMenuGroup>
+			<DropdownMenuSeparator />
+			<DropdownMenuGroup>
+				<DropdownMenuItem disabled={!canDownloadEditable} onSelect={() => download("docx")}>
+					<FileTextIcon />
+					Word (.docx)
+				</DropdownMenuItem>
+				<DropdownMenuItem disabled={!canDownloadEditable} onSelect={() => download("txt")}>
+					<FileTextIcon />
+					Plain text (.txt)
+				</DropdownMenuItem>
+				<DropdownMenuItem disabled={!canDownloadEditable} onSelect={() => download("md")}>
+					<FileTextIcon />
+					Markdown (.md)
+				</DropdownMenuItem>
+			</DropdownMenuGroup>
+		</DropdownMenuContent>
+	);
+}
 
 export function ExportMenu({
 	disabled,
@@ -73,45 +139,14 @@ export function ExportMenu({
 					if (next || overlay?.type === "export") setOverlay(next ? { type: "export" } : null);
 				}}
 			>
-				<DropdownMenuTrigger asChild>
-					<Button
-						size="sm"
-						disabled={disabled || !hasResume}
-						className="disabled:bg-muted disabled:text-muted-foreground disabled:opacity-100"
-						aria-busy={preparing}
-					>
-						<DownloadIcon data-icon="inline-start" className="min-[360px]:max-sm:hidden" />
-						<span className="sr-only min-[360px]:not-sr-only">Export</span>
-						<ChevronDownIcon data-icon="inline-end" className="max-[359px]:hidden" />
-					</Button>
-				</DropdownMenuTrigger>
-				<DropdownMenuContent align="end" className="w-52">
-					<DropdownMenuGroup>
-						<DropdownMenuItem disabled={preparing} onSelect={() => void download("pdf")}>
-							<DownloadIcon />
-							Download PDF
-						</DropdownMenuItem>
-						<DropdownMenuItem disabled={!canPrint} onSelect={print}>
-							<PrinterIcon />
-							Print / save as PDF
-						</DropdownMenuItem>
-					</DropdownMenuGroup>
-					<DropdownMenuSeparator />
-					<DropdownMenuGroup>
-						<DropdownMenuItem disabled={preparing} onSelect={() => void download("docx")}>
-							<FileTextIcon />
-							Word (.docx)
-						</DropdownMenuItem>
-						<DropdownMenuItem disabled={preparing} onSelect={() => void download("txt")}>
-							<FileTextIcon />
-							Plain text (.txt)
-						</DropdownMenuItem>
-						<DropdownMenuItem disabled={preparing} onSelect={() => void download("md")}>
-							<FileTextIcon />
-							Markdown (.md)
-						</DropdownMenuItem>
-					</DropdownMenuGroup>
-				</DropdownMenuContent>
+				<ExportMenuTrigger disabled={disabled || !hasResume} busy={preparing} />
+				<ExportMenuItems
+					canPrint={canPrint}
+					canDownloadPdf={!preparing}
+					canDownloadEditable={!preparing}
+					print={print}
+					download={(format) => void download(format)}
+				/>
 			</DropdownMenu>
 			<div
 				role="status"

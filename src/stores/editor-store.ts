@@ -6,6 +6,7 @@ import { resumeRepository, ResumeUnavailableError } from "@/db/repositories/resu
 import { resumeSnapshotRepository } from "@/db/repositories/resume-snapshot-repository";
 import { settingsRepository } from "@/db/repositories/settings-repository";
 import { createSampleInEmptyWorkspace, seedInitialResume } from "@/db/seed";
+import { readCoverLetters } from "@/lib/cover-letters";
 import {
 	coreSectionTitles,
 	isCoreSectionType,
@@ -14,6 +15,7 @@ import {
 } from "@/schemas/resume-schema";
 import type {
 	BulletItem,
+	CoverLetter,
 	CustomEntryItem,
 	ResumeAppearance,
 	ResumeBasics,
@@ -63,6 +65,9 @@ interface EditorState {
 	rename(title: string): void;
 	updateBasics(changes: Partial<Omit<ResumeBasics, "links">>, typingKey?: string): void;
 	setSummary(summary: string): void;
+	createCoverLetter(): string;
+	updateCoverLetter(id: string, field: "title" | "text", value: string): void;
+	removeCoverLetter(id: string): void;
 	setAppearance(changes: Partial<ResumeAppearance>): void;
 	editLinks(edit: ItemEdit<ResumeContactLink>, typingKey?: string): void;
 	editItems<Key extends ResumeList>(
@@ -234,6 +239,28 @@ export function createEditorStore() {
 						group,
 					),
 				setSummary: (summary) => changeDraft((draft) => patch(draft, { summary }), "summary"),
+				createCoverLetter: () => {
+					const id = crypto.randomUUID();
+					changeCoverLetters((letters) => {
+						const names = new Set(letters.map(({ title }) => title.trim()));
+						let number = 1;
+						while (names.has(`Letter ${number}`)) number++;
+						return [...letters, { id, title: `Letter ${number}`, text: "" }];
+					});
+					return id;
+				},
+				updateCoverLetter: (id, field, value) =>
+					changeCoverLetters(
+						(letters) =>
+							letters.map((letter) =>
+								letter.id === id && letter[field] !== value
+									? { ...letter, [field]: value }
+									: letter,
+							),
+						`cover-letter-${id}-${field}`,
+					),
+				removeCoverLetter: (id) =>
+					changeCoverLetters((letters) => letters.filter((letter) => letter.id !== id)),
 				setAppearance: (changes) =>
 					changeDraft((draft) => patch(draft, { appearance: patch(draft.appearance, changes) })),
 				editLinks: (edit, group) =>
@@ -344,6 +371,16 @@ export function createEditorStore() {
 			},
 		),
 	);
+
+	function changeCoverLetters(update: (letters: CoverLetter[]) => CoverLetter[], group?: string) {
+		changeDraft((draft) => {
+			const letters = readCoverLetters(draft);
+			const coverLetters = update(letters);
+			return shallow(letters, coverLetters)
+				? draft
+				: { ...draft, coverLetter: undefined, coverLetters };
+		}, group);
+	}
 
 	function changeDraft(update: (draft: ResumeContent) => ResumeContent, group?: string) {
 		const { draft, isTransitioning } = store.getState();

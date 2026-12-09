@@ -13,6 +13,7 @@ import {
 } from "@/features/preview/preview-pane";
 import { useWideWorkspace } from "@/hooks/use-wide-workspace";
 import { compareResumeSections } from "@/lib/resume-snapshot-comparison";
+import { describeCoverLetters } from "@/lib/cover-letters";
 import type { ResumeContent } from "@/schemas/resume-schema";
 import { editorStore } from "@/stores/editor-store";
 
@@ -134,7 +135,10 @@ function SnapshotChanges({
 	current: ResumeContent;
 }) {
 	const sections = useMemo(() => compareResumeSections(previous, current), [previous, current]);
-	if (!sections.length) {
+	const olderLetters = useMemo(() => describeCoverLetters(previous), [previous]);
+	const latestLetters = useMemo(() => describeCoverLetters(current), [current]);
+	const lettersChanged = olderLetters !== latestLetters;
+	if (!sections.length && !lettersChanged) {
 		return <p className="px-3 py-2 text-muted-foreground">No section or bullet changes.</p>;
 	}
 
@@ -146,6 +150,21 @@ function SnapshotChanges({
 			className="subtle-scrollbar max-h-[24dvh] overflow-auto overscroll-contain focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring"
 		>
 			<ul className="divide-y">
+				{lettersChanged && (
+					<li className="grid gap-1.5 p-3 sm:p-4">
+						<h3 className="font-medium">Cover letters</h3>
+						<dl className="grid grid-cols-[auto_minmax(0,1fr)] items-baseline gap-x-3 gap-y-1">
+							<dt className="text-xs text-muted-foreground">Snapshot</dt>
+							<dd dir="auto" className="wrap-anywhere whitespace-pre-wrap">
+								{olderLetters || "No cover letters"}
+							</dd>
+							<dt className="text-xs text-muted-foreground">Current</dt>
+							<dd dir="auto" className="wrap-anywhere whitespace-pre-wrap">
+								{latestLetters || "No cover letters"}
+							</dd>
+						</dl>
+					</li>
+				)}
 				{sections.map(
 					({
 						key,

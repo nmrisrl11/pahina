@@ -98,10 +98,24 @@ const resumeAppearanceSchema = z.strictObject({
 	margin: z.enum(["narrow", "standard", "wide"]),
 });
 
+export const coverLetterTitleLimit = 120;
+const coverLetterSchema = z.strictObject({
+	id: z.uuid(),
+	title: z.string().max(coverLetterTitleLimit),
+	text: z.string(),
+});
+
 const resumeContentSchema = z.strictObject({
 	title: z.string().min(1),
 	basics: basicsSchema,
 	summary: z.string(),
+	coverLetter: z.string().optional(),
+	coverLetters: z
+		.array(coverLetterSchema)
+		.refine((letters) => new Set(letters.map(({ id }) => id)).size === letters.length, {
+			message: "Cover letter IDs must be unique.",
+		})
+		.optional(),
 	experience: z.array(experienceSchema),
 	skills: z.array(skillGroupSchema),
 	education: z.array(educationSchema),
@@ -182,4 +196,5 @@ export type ResumeSectionConfig = z.infer<typeof sectionConfigSchema>;
 export type ResumeAppearance = z.infer<typeof resumeAppearanceSchema>;
 export type PaperSize = ResumeAppearance["paperSize"];
 export type ResumeContent = z.infer<typeof resumeContentSchema>;
+export type CoverLetter = z.infer<typeof coverLetterSchema>;
 export type ResumeDocument = z.infer<typeof resumeDocumentSchema>;

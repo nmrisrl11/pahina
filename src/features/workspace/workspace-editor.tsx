@@ -1,10 +1,11 @@
 import { InfoIcon, XIcon } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
-import { useNavigate, useOutletContext, useParams } from "react-router";
+import { useLocation, useNavigate, useOutletContext, useParams } from "react-router";
 import { useStore } from "zustand";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { useEditorFocus } from "@/features/editor/editor-controls";
+import { CoverLetterWorkspace } from "@/features/editor/cover-letter";
 import { printActiveResume } from "@/features/workspace/workspace-commands";
 import { resumePath, type WorkspaceContext } from "@/features/workspace/workspace-navigation";
 import { WorkspacePanes } from "@/features/workspace/workspace-panes";
@@ -50,6 +51,8 @@ export function Component() {
 		useOutletContext<WorkspaceContext>();
 	const activeId = useStore(editorStore, (state) => state.metadata?.id);
 	const canPrint = activeId === id;
+	const { search } = useLocation();
+	const coverLetter = new URLSearchParams(search).get("document") === "cover-letter";
 	const navigate = useNavigate();
 	const focusEditor = useEditorFocus();
 	const openResume = useCallback(
@@ -58,16 +61,31 @@ export function Component() {
 		},
 		[navigate],
 	);
+	const openCoverLetter = useCallback(() => {
+		void navigate({ search: "?document=cover-letter" });
+	}, [navigate]);
 	const print = useCallback(() => {
 		void printActiveResume().catch(onError);
 	}, [onError]);
-	useKeyboardShortcuts({ print, ready: canPrint, canPrint });
+	useKeyboardShortcuts({ print, ready: canPrint && !coverLetter, canPrint });
 
 	useEffect(() => {
-		if (!canPrint) return;
+		if (!canPrint || coverLetter) return;
 		uiStore.getState().setMode("edit");
 		if (!isInitialLocation) focusEditor("resume-heading");
-	}, [canPrint, id, isInitialLocation, focusEditor]);
+	}, [canPrint, coverLetter, id, isInitialLocation, focusEditor]);
+
+	if (coverLetter && canPrint && activeId) {
+		return (
+			<CoverLetterWorkspace
+				key={activeId}
+				resumeId={activeId}
+				focusOnOpen={!isInitialLocation}
+				showNotice={showNotice}
+				onError={onError}
+			/>
+		);
+	}
 
 	return (
 		<>
@@ -76,6 +94,7 @@ export function Component() {
 				openDialog={openDialog}
 				showNotice={showNotice}
 				onOpenResume={openResume}
+				onOpenCoverLetter={openCoverLetter}
 				print={print}
 				canPrint={canPrint}
 			/>

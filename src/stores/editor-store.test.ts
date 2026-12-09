@@ -25,6 +25,30 @@ async function initializedEditor() {
 }
 
 describe("editor store", () => {
+	it("preserves a legacy cover letter when a new letter is added", async () => {
+		const editor = await initializedEditor();
+		const original = await resumeRepository.create({
+			...createBlankResume("Legacy resume"),
+			coverLetter: "Existing application",
+		});
+		await editor.getState().openResume(original.id);
+		const id = editor.getState().createCoverLetter();
+		editor.getState().updateCoverLetter(id, "text", "Second application");
+		await editor.getState().flush();
+		const saved = await resumeRepository.getById(original.id);
+		expect(saved?.coverLetter).toBeUndefined();
+		expect(saved?.coverLetters).toEqual([
+			expect.objectContaining({ text: "Existing application" }),
+			expect.objectContaining({ id, text: "Second application" }),
+		]);
+		editor.getState().removeCoverLetter(id);
+		editor.getState().undo();
+		await editor.getState().flush();
+		expect((await resumeRepository.getById(original.id))?.coverLetters).toEqual(
+			saved?.coverLetters,
+		);
+	});
+
 	it("seeds the library without loading an editor draft", async () => {
 		const editor = createEditorStore();
 		await editor.getState().initialize({ restoreActive: false });

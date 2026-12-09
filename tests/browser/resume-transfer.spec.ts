@@ -93,6 +93,10 @@ test("scans one pairing QR for a batch and reviews conflicts before importing", 
 			...createSampleResume("developer"),
 			title: "Shared resume",
 			summary: "Incoming summary",
+			coverLetters: [
+				{ id: randomUUID(), title: "Editorial role", text: "Letter for the editorial job." },
+				{ id: randomUUID(), title: "Research role", text: "Letter for the research job." },
+			],
 		};
 		const newResume = {
 			...createBlankResume("New resume"),
@@ -100,8 +104,20 @@ test("scans one pairing QR for a batch and reviews conflicts before importing", 
 		};
 		const omitted = createBlankResume("Unselected resume");
 		await loadLibrary(sender, [incoming, newResume, omitted]);
-		for (const title of [incoming.title, newResume.title]) {
-			await sender.getByRole("link", { name: new RegExp(`^${title} `, "u") }).hover();
+		await sender.getByRole("link", { name: /^Shared resume /u }).click();
+		await sender.getByRole("button", { name: /^Resume switcher/ }).click();
+		await sender.getByRole("menuitem", { name: "Snapshots", exact: true }).click();
+		const snapshots = sender.getByRole("dialog");
+		await snapshots.getByRole("textbox", { name: "Snapshot name" }).fill("Application history");
+		await snapshots.getByRole("button", { name: "Save snapshot" }).click();
+		await snapshots.getByRole("button", { name: /^Application history/u }).click();
+		await snapshots.getByRole("button", { name: "Restore as copy" }).click();
+		await sender.getByRole("link", { name: "Library", exact: true }).click();
+		for (const title of [incoming.title, newResume.title, "Shared resume (Application history)"]) {
+			await sender
+				.getByRole("link")
+				.filter({ has: sender.getByText(title, { exact: true }) })
+				.hover();
 			await sender
 				.locator("label")
 				.filter({
@@ -121,7 +137,7 @@ test("scans one pairing QR for a batch and reviews conflicts before importing", 
 		const src = (await qr.getAttribute("src"))!;
 
 		const receiver = await otherDevice.newPage();
-		await loadLibrary(receiver, [{ ...incoming, summary: "Local summary" }]);
+		await loadLibrary(receiver, [{ ...incoming, summary: "Local summary", coverLetters: [] }]);
 		const receive = await openReceiver(receiver);
 		await receiver.evaluate(async (dataUrl) => {
 			const image = new Image();
@@ -152,6 +168,9 @@ test("scans one pairing QR for a batch and reviews conflicts before importing", 
 		await receive.getByText("Compare versions", { exact: true }).click();
 		await expect(receive.getByText("Local summary", { exact: false })).toBeVisible();
 		await expect(receive.getByText("Incoming summary", { exact: false })).toBeVisible();
+		await expect(receive.getByLabel("Incoming cover letters")).toContainText(
+			"Letter for the research job.",
+		);
 		await receive
 			.getByRole("combobox", { name: "Choose a version for Shared resume" })
 			.selectOption("keep-both");
@@ -163,6 +182,23 @@ test("scans one pairing QR for a batch and reviews conflicts before importing", 
 		await expect(receiver.getByRole("link", { name: /^Shared resume (?!\()/u })).toBeVisible();
 		await expect(receiver.getByRole("link", { name: /^New resume /u })).toBeVisible();
 		await expect(receiver.getByRole("link", { name: /^Unselected resume/u })).toHaveCount(0);
+		await expect(
+			receiver.getByRole("link", { name: /^Shared resume \(Application history\)/u }),
+		).toBeVisible();
+		await receiver.getByRole("link", { name: /^Shared resume \(Received\)/u }).click();
+		const switcher = receiver.getByRole("button", { name: /^Resume switcher/ });
+		await switcher.click();
+		await receiver.getByRole("menuitem", { name: "Snapshots", exact: true }).click();
+		await expect(receiver.getByText("No snapshots yet.")).toBeVisible();
+		await receiver.keyboard.press("Escape");
+		await switcher.click();
+		await receiver.getByRole("menuitem", { name: "Cover letter", exact: true }).click();
+		const letterField = receiver.getByRole("textbox", { name: "Letter text" });
+		await expect(letterField).toHaveValue("Letter for the editorial job.");
+		await receiver
+			.getByRole("combobox", { name: "Saved letters" })
+			.selectOption({ label: "Research role" });
+		await expect(letterField).toHaveValue("Letter for the research job.");
 	} finally {
 		await otherDevice.close();
 	}

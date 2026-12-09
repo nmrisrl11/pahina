@@ -46,6 +46,7 @@ import { uiStore } from "@/stores/ui-store";
 
 type ToolbarActions = Pick<WorkspaceContext, "onError" | "openDialog"> & {
 	onOpenResume: (id: string) => void;
+	onOpenCoverLetter: () => void;
 };
 const switcherResumeLimit = 60;
 
@@ -96,6 +97,7 @@ function ResumeSwitcher({
 	onError,
 	openDialog,
 	onOpenResume,
+	onOpenCoverLetter,
 }: ToolbarActions & { disabled: boolean }) {
 	const id = useStore(editorStore, (state) => state.metadata?.id);
 	const title = useStore(
@@ -174,6 +176,10 @@ function ResumeSwitcher({
 							>
 								<PencilIcon />
 								Rename
+							</DropdownMenuItem>
+							<DropdownMenuItem onSelect={onOpenCoverLetter}>
+								<FileTextIcon />
+								Cover letter
 							</DropdownMenuItem>
 							<DropdownMenuItem
 								onSelect={() => uiStore.getState().setOverlay({ type: "snapshots" })}
@@ -275,6 +281,7 @@ export const WorkspaceToolbar = memo(function WorkspaceToolbar({
 	openDialog,
 	showNotice,
 	onOpenResume,
+	onOpenCoverLetter,
 	print,
 	canPrint,
 }: ToolbarActions &
@@ -299,6 +306,7 @@ export const WorkspaceToolbar = memo(function WorkspaceToolbar({
 						onError={onError}
 						openDialog={openDialog}
 						onOpenResume={onOpenResume}
+						onOpenCoverLetter={onOpenCoverLetter}
 					/>
 					<SaveStatus />
 				</div>

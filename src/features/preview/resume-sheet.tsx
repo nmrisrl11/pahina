@@ -1,9 +1,9 @@
 import { memo, type Ref } from "react";
+import { DocumentSheet } from "@/features/preview/document-sheet";
 import {
 	SheetCustom,
 	SheetEducation,
 	SheetExperience,
-	SheetHeader,
 	SheetProjects,
 	SheetSkills,
 	SheetSummary,
@@ -11,7 +11,7 @@ import {
 import { documentSectionTitle } from "@/lib/resume-document";
 import type { ResumeContent, ResumeSectionConfig } from "@/schemas/resume-schema";
 
-export type ResumeSheetContent = Omit<ResumeContent, "title">;
+export type ResumeSheetContent = Omit<ResumeContent, "title" | "coverLetter" | "coverLetters">;
 
 function renderSection(section: ResumeSectionConfig, resume: ResumeSheetContent) {
 	if (!section.visible) return null;
@@ -43,20 +43,14 @@ export const ResumeSheet = memo(function ResumeSheet({
 	resume: ResumeSheetContent;
 	ref?: Ref<HTMLElement>;
 }) {
-	const { paperSize, margin, density, preset } = resume.appearance;
 	return (
-		<article
+		<DocumentSheet
 			ref={ref}
-			className="resume-sheet"
-			data-resume-sheet="true"
-			data-paper-size={paperSize}
-			data-sheet-margin={margin}
-			data-sheet-density={density}
-			data-sheet-preset={preset}
-			aria-label="Resume sheet"
+			basics={resume.basics}
+			appearance={resume.appearance}
+			label="Resume sheet"
 		>
-			<SheetHeader basics={resume.basics} />
 			{resume.sectionOrder.map((section) => renderSection(section, resume))}
-		</article>
+		</DocumentSheet>
 	);
 });

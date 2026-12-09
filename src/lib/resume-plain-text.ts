@@ -1,4 +1,4 @@
-import { buildResumeDocument } from "@/lib/resume-document";
+import { buildResumeDocument, documentHeader } from "@/lib/resume-document";
 import { stripInlineBold } from "@/lib/resume-text";
 import type { ResumeContent } from "@/schemas/resume-schema";
 
@@ -6,16 +6,25 @@ function linkText(text: string, href: string) {
 	return href === `mailto:${text}` || href === text ? text : `${text} (${href})`;
 }
 
-export function serializeResumeText(resume: ResumeContent) {
-	const { name, headline, contact, sections } = buildResumeDocument(resume);
-	const header = [
-		name,
-		headline,
-		...contact.map(({ text, href }) => (href ? linkText(text, href) : text)),
-	]
+function textHeader({ name, headline, contact }: ReturnType<typeof documentHeader>) {
+	return [name, headline, ...contact.map(({ text, href }) => (href ? linkText(text, href) : text))]
 		.filter(Boolean)
 		.join("\n");
-	const blocks = sections.map((section) => {
+}
+
+export function serializeCoverLetterText(resume: ResumeContent, text: string) {
+	return (
+		[textHeader(documentHeader(resume.basics)), text.trim()]
+			.filter(Boolean)
+			.join("\n\n")
+			.replace(/\r\n?/gu, "\n") + "\n"
+	);
+}
+
+export function serializeResumeText(resume: ResumeContent) {
+	const content = buildResumeDocument(resume);
+	const header = textHeader(content);
+	const blocks = content.sections.map((section) => {
 		if (section.kind === "summary") return `${section.title}\n${section.text}`;
 		if (section.kind === "skills") {
 			const groups = section.groups.map(({ category, items }) =>

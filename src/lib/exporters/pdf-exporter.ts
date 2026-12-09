@@ -5,7 +5,7 @@ import {
 	type ResumeFileExporter,
 	type ResumeFileOptions,
 } from "@/lib/exporters/types";
-import { buildResumeDocument } from "@/lib/resume-document";
+import { buildResumeDocument, documentHeader } from "@/lib/resume-document";
 import type { ResumeDocument } from "@/schemas/resume-schema";
 
 const errorMessage =
@@ -45,30 +45,57 @@ function openSession() {
 		worker?.terminate();
 		worker = undefined;
 	};
+	async function createRequestBlob(request: PdfRequest, signal?: AbortSignal) {
+		signal?.throwIfAborted();
+		worker ??= new Worker(new URL("./pdf.worker.ts", import.meta.url), { type: "module" });
+		try {
+			return new Blob([await renderPdf(worker, request, signal)], { type: "application/pdf" });
+		} catch (error) {
+			if (!(error instanceof PdfPageBreakError)) close();
+			throw error;
+		}
+	}
 	return {
 		close,
+		createRequestBlob,
 		async createBlob(resume: ResumeDocument, { pageBreaks, signal }: ResumeFileOptions = {}) {
 			signal?.throwIfAborted();
 			const anchoredBreaks = pageBreaks?.filter((block) => block !== null);
 			if (anchoredBreaks?.length !== pageBreaks?.length) throw new PdfPageBreakError();
-			worker ??= new Worker(new URL("./pdf.worker.ts", import.meta.url), { type: "module" });
-			try {
-				const pdf = await renderPdf(
-					worker,
-					{
-						content: buildResumeDocument(resume),
-						appearance: resume.appearance,
-						pageBreaks: anchoredBreaks,
-					},
-					signal,
-				);
-				return new Blob([pdf], { type: "application/pdf" });
-			} catch (error) {
-				if (!(error instanceof PdfPageBreakError)) close();
-				throw error;
-			}
+			return createRequestBlob(
+				{
+					content: buildResumeDocument(resume),
+					appearance: resume.appearance,
+					pageBreaks: anchoredBreaks,
+				},
+				signal,
+			);
 		},
 	};
+}
+
+export async function downloadCoverLetterPdf(
+	resume: ResumeDocument,
+	text: string,
+	filename: string,
+	signal: AbortSignal,
+) {
+	const session = openSession();
+	try {
+		const pdf = await session.createRequestBlob(
+			{
+				content: { ...documentHeader(resume.basics), sections: [] },
+				appearance: resume.appearance,
+				pageBreaks: [],
+				coverLetter: text,
+			},
+			signal,
+		);
+		signal.throwIfAborted();
+		downloadBlob(pdf, filename);
+	} finally {
+		session.close();
+	}
 }
 
 async function createBlob(resume: ResumeDocument, options?: ResumeFileOptions) {

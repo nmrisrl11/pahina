@@ -12,6 +12,7 @@ import {
 } from "@/db/repositories/resume-transfer-repository";
 import { TransferQrScanner } from "@/features/library/transfer-qr-scanner";
 import { TransferVerification } from "@/features/library/transfer-verification";
+import { describeCoverLetters } from "@/lib/cover-letters";
 import { serializeResumeText } from "@/lib/resume-plain-text";
 import { displayResumeTitle } from "@/lib/resume-text";
 import {
@@ -31,7 +32,15 @@ const decisions = new Map<string, TransferDecision>([
 	["keep-both", "keep-both"],
 ]);
 
-function VersionDetails({ label, resume }: { label: string; resume: ResumeDocument }) {
+function VersionDetails({
+	label,
+	resume,
+	showCoverLetter,
+}: {
+	label: string;
+	resume: ResumeDocument;
+	showCoverLetter: boolean;
+}) {
 	const date = new Date(resume.updatedAt);
 	return (
 		<div className="min-w-0 rounded-md border bg-surface p-2.5">
@@ -50,6 +59,18 @@ function VersionDetails({ label, resume }: { label: string; resume: ResumeDocume
 			>
 				{serializeResumeText(resume) || "Empty resume"}
 			</pre>
+			{showCoverLetter && (
+				<pre
+					dir="auto"
+					tabIndex={0}
+					aria-label={`${label} cover letters`}
+					className="mt-2 max-h-36 overflow-auto rounded-sm bg-surface-subtle p-2 font-mono text-xs wrap-anywhere whitespace-pre-wrap focus-visible:outline-2 focus-visible:outline-ring"
+				>
+					<strong>Cover letters</strong>
+					{"\n"}
+					{describeCoverLetters(resume) || "No cover letters"}
+				</pre>
+			)}
 		</div>
 	);
 }
@@ -94,8 +115,20 @@ function ReviewTransfer({
 										Compare versions
 									</summary>
 									<div className="mt-2 grid gap-2 sm:grid-cols-2">
-										<VersionDetails label="This device" resume={local} />
-										<VersionDetails label="Incoming" resume={incoming} />
+										<VersionDetails
+											label="This device"
+											resume={local}
+											showCoverLetter={
+												describeCoverLetters(local) !== describeCoverLetters(incoming)
+											}
+										/>
+										<VersionDetails
+											label="Incoming"
+											resume={incoming}
+											showCoverLetter={
+												describeCoverLetters(local) !== describeCoverLetters(incoming)
+											}
+										/>
 									</div>
 								</details>
 								<div className="flex flex-wrap items-center gap-2">

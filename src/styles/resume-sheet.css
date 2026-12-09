@@ -24,6 +24,15 @@
 	--resume-height: 11in;
 }
 
+.resume-sheet .cover-letter-copy {
+	color: var(--sheet-ink-secondary);
+	white-space: pre-wrap;
+}
+
+.resume-sheet > .resume-header + .cover-letter-copy {
+	margin-block-start: var(--resume-section-gap);
+}
+
 .resume-sheet[data-sheet-margin="narrow"] {
 	--resume-margin-y: 12mm;
 	--resume-margin-x: 14mm;

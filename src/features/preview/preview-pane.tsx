@@ -24,7 +24,7 @@ function selectSheet({
 	draft,
 }: ReturnType<typeof editorStore.getState>): ResumeSheetContent | null {
 	if (!draft) return null;
-	const { title: _title, ...sheet } = draft;
+	const { title: _title, coverLetter: _coverLetter, coverLetters: _coverLetters, ...sheet } = draft;
 	return sheet;
 }
 
