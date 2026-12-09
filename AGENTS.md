@@ -25,7 +25,7 @@ Read the relevant doc before scaffolding or implementing any feature:
 ## Core Architectural Rules
 
 1. **100% Local-First & Privacy-First:**
-   - Zero backend servers, zero user accounts, zero cloud databases, and zero PII telemetry.
+   - No Pahina backend servers, user accounts, cloud databases, or PII telemetry. One-time device transfer uses PeerJS Cloud to connect devices and an encrypted WebRTC data channel to send resumes.
    - All user resumes live strictly in the browser's IndexedDB (`Dexie`) with explicit JSON export/import backups.
    - First-time visitors receive a realistic **sample resume** (clearly labeled as sample data) so the app is immediately usable as a public indie product.
 

@@ -7,7 +7,7 @@
 ## Recommended next work
 
 1. **Installed-app verification.** Finish the Android and iPhone device pass, including canceling installation, reopening offline, and recovering an open draft across an update.
-2. **Device transfer prototype.** Test sending selected resumes once via QR code or a short code. Review conflicts before importing, then decide whether ongoing sync is worth building.
+2. **Device transfer verification.** Test one-scan pairing, typed codes, and conflict choices on physical devices on the same and separate networks. Include a connection failure and the offline JSON backup path.
 
 Keep resume import deferred until it saves time over entering the same resume directly in the editor.
 
@@ -23,10 +23,10 @@ Inspired by the proven local-first patterns in **Sulok** and **DayBook**:
 - Offer installation on request through the shared workspace footer. Use native prompts with illustrated desktop and mobile cards when supported and show manual Home Screen or Dock instructions on Apple devices. Hide install actions in installed windows.
 - Keep installation reachable when Android’s launcher confirmation is canceled. Show Chrome menu steps until Pahina opens from the home screen, the user confirms it, or Chrome offers a fresh native prompt.
 
-### 2.2 Peer-to-Peer Device Sync (`PeerJS` / WebRTC)
+### 2.2 One-time device transfer (prototype)
 
-- Allow syncing resumes directly between desktop and phone/laptop via a short ephemeral room code / QR code (no cloud server storing personal PII).
-- Reuse the conflict-safe merge strategy: compare `updatedAt` per resume ID and offer side-by-side "Keep Local / Keep Incoming / Duplicate Both" on conflict.
+- Start from **Transfer** in the Library or **Send to another device** for an existing selection. Scan one QR or enter the short pairing code. PeerJS Cloud sets up a one-time WebRTC connection, and the receiver waits for review before writing to IndexedDB. Use JSON backup when the devices are offline.
+- Match resumes by ID and compare their content. If versions differ, offer **Keep this device’s version**, **Use incoming version**, and **Keep both versions**. Identical content is skipped.
 
 ---
 
@@ -51,9 +51,9 @@ Inspired by the proven local-first patterns in **Sulok** and **DayBook**:
 
 ### Library batch downloads and selected backups (implemented)
 
-- Select resumes in the Library and choose **Download**. PDF, Word, and plain-text batches produce one ZIP when several resumes are selected. Save successful files and retry recoverable failures. Resumes that need the browser-print fallback can be opened individually.
+- Select resumes in the Library and choose **Export & send**. PDF, Word, plain-text, and Markdown batches produce one ZIP when several resumes are selected. Save successful files and retry recoverable failures. Resumes that need the browser-print fallback can be opened individually.
 - **Backup selected (.json)** saves complete selected resumes, including hidden content and layout settings, using the existing importable backup format.
-- The selection toolbar groups **Clear** with the count and makes **Download** the primary action. It uses one row on wider screens and separates selection controls from file actions on phones.
+- The selection toolbar groups **Clear** with the count and makes **Export & send** the primary action. It uses one row on wider screens and separates selection controls from file actions on phones.
 
 ### Resume section reordering (implemented)
 

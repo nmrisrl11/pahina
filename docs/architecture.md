@@ -122,6 +122,7 @@ Zustand `editor-store` (wrapped with `zundo` temporal middleware)
 - `useDraftLifecycle` flushes pending writes on document hide and `pagehide`. It adds a `beforeunload` guard while a draft is unsaved and removes the listener after saving. It also cleans up its store subscription and lifecycle listeners on unmount.
 - The Library filters and sorts a lightweight IndexedDB summary table. The resume switcher reads the same table. Its records update atomically with their corresponding documents. Search input updates immediately and result filtering runs at a lower React priority. Library search and sort live in the UI store for the current page session.
 - The job keyword matcher uses the visible document structure shared by the preview and exporters. Pasted job text lives in the editor component for the active resume, outside IndexedDB and backup data.
+- One-time device transfer uses PeerJS Cloud signaling and an encrypted WebRTC data channel. The sender offers a QR with a random session secret or an eight-character pairing code with a matching verification number and sender approval. The session expires and closes after one delivery. The receiver validates the JSON backup envelope in memory before showing conflicts. The repository checks the reviewed local records again and writes the approved changes and Library summaries in one IndexedDB transaction. JSON backup remains available offline.
 
 ---
 

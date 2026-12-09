@@ -36,7 +36,19 @@ On your first visit, Pahina opens an editable sample in the resume editor. It pi
 4. Open **Export → Download PDF** to save a PDF directly. Both PDF options use the preview’s page starts when its breaks fall between document blocks. Use **Print / save as PDF** for a break inside a long block, a download that can’t match the preview, or unsupported text. Choose **Word (.docx)**, **Plain text (.txt)**, or **Markdown (.md)** to edit a copy outside Pahina. Markdown keeps visible section order, headings, bullets, and links.
 5. Use **Backup → Export JSON** in the editor for the active resume or **Backup → Export all** for every resume in the workspace.
 
-In the Library, select resumes and open **Download** in the selection toolbar to export PDF, Word, plain text, or Markdown. A single resume downloads as a file. Multiple selections produce one ZIP. You can save the files that finished and retry recoverable failures. Choose **Backup selected (.json)** in the same menu to save a restorable backup of the selected resumes, including hidden content and layout settings. **Clear** deselects the resumes.
+In the Library, select resumes and open **Export & send** in the selection toolbar to export PDF, Word, plain text, or Markdown. A single resume downloads as a file. Multiple selections produce one ZIP. You can save the files that finished and retry recoverable failures. Choose **Backup selected (.json)** in the same menu to save a restorable backup of the selected resumes, including hidden content and layout settings. **Clear** deselects the resumes.
+
+### Transfer resumes between devices
+
+1. In the Library’s top bar, open **Transfer → Send** and choose which resumes to send. If you already selected them in the Library, use **Export & send → Send to another device**.
+2. On the other device, open **Transfer → Receive** and scan the QR code once. You can also enter the eight-character pairing code, check that the verification number matches on both screens, and approve on the sender.
+3. Review the incoming resumes. When a resume with the same ID has different content, compare the two versions and choose which to keep. **Import resumes** saves the reviewed selection.
+
+Both devices need internet access. PeerJS Cloud connects the devices, and an encrypted WebRTC channel sends the full resumes, including hidden content. A TURN server can relay the encrypted traffic if a direct connection fails. Keep the pairing screen open for the recipient. The code expires after three minutes.
+
+For offline transfers, use **Backup selected (.json)** on the sender and **Backup → Import JSON** on the receiver.
+
+### Save a named version
 
 Open the resume title menu and choose **Snapshots**. Enter a name of 3–80 characters and choose **Save snapshot**. Select a saved version to preview it with its original layout. Use **Compare** to review it against the current draft, **Restore as copy** to add an independent resume to the Library, or **Delete** to remove that version from the history.
 
