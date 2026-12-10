@@ -3,7 +3,8 @@ import { expect, test, type Page } from "@playwright/test";
 
 test.use({ serviceWorkers: "allow" });
 
-const pdfPath = /\/(?:pdf-exporter-|pdf\.worker-|forme_bg-|liberation-|noto-sans-sc-)/u;
+const pdfPath =
+	/\/(?:pdf-exporter-|pdf\.worker-|forme(?:\.wasm-|_bg-)|brotli_dec_wasm_bg-|liberation-|noto-sans-sc-)/u;
 
 async function cachedPaths(page: Page) {
 	return page.evaluate(async () => {
@@ -178,7 +179,9 @@ test("downloads PDF on demand and reuses the downloaded renderer offline", async
 	await openPdf();
 	expect((await download).suggestedFilename()).toMatch(/\.pdf$/u);
 	await expect
-		.poll(async () => (await cachedPaths(page)).some((path) => /forme_bg-.*\.wasm$/u.test(path)))
+		.poll(async () =>
+			(await cachedPaths(page)).some((path) => /forme\.wasm-.*\.brotli$/u.test(path)),
+		)
 		.toBe(true);
 
 	await context.setOffline(true);

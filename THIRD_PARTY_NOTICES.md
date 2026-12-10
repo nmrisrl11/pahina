@@ -12,7 +12,11 @@
 
 The [skills lockfile](skills-lock.json) records the exact sources and revisions. Dependencies and fonts are distributed with their own license files.
 
-## PDF export fonts
+## PDF export
+
+- The PDF worker uses [brotli-dec-wasm](https://github.com/ustclug-dev/brotli-dec-wasm) to decompress the renderer. Its [MIT license](public/licenses/brotli-dec-wasm.txt) ships with the app.
+
+### Fonts
 
 - Liberation Sans and Liberation Serif are distributed under the [SIL Open Font License 1.1](src/lib/exporters/fonts/OFL.txt), with their [original author list](src/lib/exporters/fonts/AUTHORS).
 - Pahina builds TrueType subsets from [Fontsource Noto Sans SC](https://fontsource.org/fonts/noto-sans-sc) and includes its SIL Open Font License in the generated font directory.

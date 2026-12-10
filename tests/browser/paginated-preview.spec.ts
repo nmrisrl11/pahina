@@ -224,3 +224,16 @@ test("keeps a continuous, printable preview when an entry has to split", async (
 	).toBeVisible();
 	await printPdf(page, testInfo.outputPath("oversized-print.pdf"));
 });
+
+test("uses the original PDF renderer when the compressed download is unavailable", async ({
+	page,
+}) => {
+	await page.route("**/assets/forme.wasm-*.brotli", (route) => route.fulfill({ status: 404 }));
+	await page.goto("/");
+	const original = page.waitForResponse(/\/assets\/forme_bg-.*\.wasm$/u);
+	const download = page.waitForEvent("download");
+	await page.getByRole("button", { name: "Export", exact: true }).click();
+	await page.getByRole("menuitem", { name: "Download PDF", exact: true }).click();
+	expect((await original).ok()).toBe(true);
+	expect((await download).suggestedFilename()).toMatch(/\.pdf$/u);
+});

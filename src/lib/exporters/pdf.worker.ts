@@ -3,6 +3,8 @@
 import wasmUrl from "@formepdf/core/pkg-web/forme_bg.wasm?url";
 import { init, renderDocumentWithLayout } from "@formepdf/core/worker";
 import type { FontRegistration } from "@formepdf/react";
+import initBrotli, { decompress } from "brotli-dec-wasm/web";
+import brotliDecoderUrl from "brotli-dec-wasm/web/bg.wasm?url";
 import sansBold from "@/lib/exporters/fonts/liberation-sans-bold.ttf.gzip?url";
 import sansRegular from "@/lib/exporters/fonts/liberation-sans-regular.ttf.gzip?url";
 import serifBold from "@/lib/exporters/fonts/liberation-serif-bold.ttf.gzip?url";
@@ -15,7 +17,27 @@ import {
 	type PdfWorkerResult,
 } from "@/lib/exporters/pdf-document";
 
+import compressedRendererUrl from "@/lib/exporters/renderer/forme.wasm.brotli?url";
+
 declare const self: DedicatedWorkerGlobalScope;
+
+let renderer: Promise<void> | undefined;
+
+async function loadRendererBytes() {
+	const [response] = await Promise.all([
+		fetch(compressedRendererUrl),
+		initBrotli({ module_or_path: new URL(brotliDecoderUrl, self.location.href) }),
+	]);
+	if (!response.ok) throw new Error("The compressed PDF renderer download failed.");
+	return decompress(new Uint8Array(await response.arrayBuffer()));
+}
+
+function initializeRenderer() {
+	// Retain the original URL as a fallback if the compressed assets cannot be loaded.
+	return (renderer ??= loadRendererBytes()
+		.catch(() => new URL(wasmUrl, self.location.href))
+		.then((module) => init(module)));
+}
 
 const baseFonts = new Map<string, Promise<FontRegistration>>();
 
@@ -41,7 +63,7 @@ self.onmessage = async ({ data }: MessageEvent<PdfRequest>) => {
 			codePoints.size
 				? import("./pdf-cjk-fonts").then(({ loadCjkFonts }) => loadCjkFonts(codePoints))
 				: [],
-			init(new URL(wasmUrl, self.location.href)),
+			initializeRenderer(),
 		]);
 		const rendered = await renderDocumentWithLayout(
 			createPdfDocument(
