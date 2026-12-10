@@ -30,6 +30,7 @@ function selectSheet({
 
 type PreviewPaneProps = {
 	onError: (error: unknown) => void;
+	visible: boolean;
 };
 
 export type PreviewZoom = ReturnType<typeof uiStore.getState>["previewZoom"];
@@ -68,7 +69,7 @@ export const PreviewDocument = memo(function PreviewDocument({
 	resume,
 	zoom,
 	onZoomChange,
-	mode,
+	visible = true,
 	onPageEstimate,
 	embedded = false,
 	comparison,
@@ -78,7 +79,7 @@ export const PreviewDocument = memo(function PreviewDocument({
 	resume: ResumeSheetContent;
 	zoom: PreviewZoom;
 	onZoomChange?: (zoom: PreviewZoom) => void;
-	mode?: "edit" | "preview";
+	visible?: boolean;
 	onPageEstimate?: (estimate: AtsPageEstimate | null) => void;
 	embedded?: boolean;
 	comparison?: { label: string; fitWidth: number };
@@ -198,8 +199,8 @@ export const PreviewDocument = memo(function PreviewDocument({
 	}, [onPageEstimate]);
 
 	useLayoutEffect(() => {
-		measureRef.current?.();
-	}, [mode]);
+		if (visible) measureRef.current?.();
+	}, [visible]);
 
 	useLayoutEffect(() => {
 		scheduleRef.current?.(true, true);
@@ -330,9 +331,8 @@ export const PreviewDocument = memo(function PreviewDocument({
 export function PreviewPane(props: PreviewPaneProps) {
 	const resume = useStore(editorStore, useShallow(selectSheet));
 	const zoom = useStore(uiStore, (state) => state.previewZoom);
-	const mode = useStore(uiStore, (state) => state.mode);
 	const setPageEstimate = useStore(uiStore, (state) => state.setPageEstimate);
-	const { onError } = props;
+	const { onError, visible } = props;
 	const onZoomChange = useCallback(
 		(value: PreviewZoom) => void uiStore.getState().setPreviewZoom(value).catch(onError),
 		[onError],
@@ -342,7 +342,7 @@ export function PreviewPane(props: PreviewPaneProps) {
 			<PreviewDocument
 				resume={resume}
 				zoom={zoom}
-				mode={mode}
+				visible={visible}
 				onZoomChange={onZoomChange}
 				onPageEstimate={setPageEstimate}
 			/>

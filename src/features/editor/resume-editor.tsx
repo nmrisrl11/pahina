@@ -9,7 +9,7 @@ import {
 	ExperienceSection,
 	SkillsSection,
 } from "@/features/editor/core-sections";
-import { editorId } from "@/features/editor/editor-controls";
+import { editorId, OpenEditorPanels } from "@/features/editor/editor-controls";
 import { EditorDragContext } from "@/features/editor/editor-sortable";
 import { AddOptionalSection, OptionalPanel } from "@/features/editor/optional-sections";
 import { ResumeTitle } from "@/features/editor/resume-title";
@@ -156,10 +156,12 @@ export function ResumeEditor() {
 				<div className={reordering ? "hidden" : "flex min-w-0 flex-col gap-3"}>
 					<EditorDragContext>
 						<Accordion type="multiple" value={panels} onValueChange={setOpen} className="border-t">
-							<ContactSection />
-							{orderedPanels.map((section) => (
-								<ResumeSectionPanel key={sectionPanelId(section)} section={section} />
-							))}
+							<OpenEditorPanels value={panels}>
+								<ContactSection />
+								{orderedPanels.map((section) => (
+									<ResumeSectionPanel key={sectionPanelId(section)} section={section} />
+								))}
+							</OpenEditorPanels>
 						</Accordion>
 					</EditorDragContext>
 					<AddOptionalSection sections={optional} openPanel={openPanel} />

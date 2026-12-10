@@ -313,6 +313,39 @@ test("renames a core section from its collapsed panel and persists undo and redo
 test.describe("first visit on mobile", () => {
 	test.use({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
 
+	test("links the editor panels to their keyboard-operated triggers", async ({ page }) => {
+		await page.goto("/");
+		const contact = page.getByRole("button", { name: "Header & Contact", exact: true });
+		const contactPanel = page.getByRole("region", { name: "Header & Contact", exact: true });
+		await expect(contactPanel.getByRole("textbox", { name: "Full name" })).toBeVisible();
+		await expect(contact).toHaveAttribute(
+			"aria-controls",
+			(await contactPanel.getAttribute("id"))!,
+		);
+		await contact.press("Space");
+		await expect(contact).toHaveAttribute("aria-expanded", "false");
+		await expect(contactPanel).toBeHidden();
+
+		const summary = page.getByRole("button", { name: "Summary", exact: true });
+		await contact.press("ArrowDown");
+		await expect(summary).toBeFocused();
+		await summary.press("Enter");
+		await expect(summary).toHaveAttribute("aria-expanded", "true");
+		await expect(page.getByRole("region", { name: "Summary", exact: true })).toBeVisible();
+	});
+
+	test("switches between labelled workspace panels with arrow keys", async ({ page }) => {
+		await page.goto("/");
+		await expect(page.getByRole("tabpanel", { name: "Edit", exact: true })).toBeVisible();
+		await page.getByRole("tab", { name: "Edit", exact: true }).press("ArrowRight");
+		const preview = page.getByRole("tab", { name: "Preview", exact: true });
+		const panel = page.getByRole("tabpanel", { name: "Preview", exact: true });
+		await expect(preview).toBeFocused();
+		await expect(panel).toBeVisible();
+		await expect(preview).toHaveAttribute("aria-controls", (await panel.getAttribute("id"))!);
+		await expect(page.getByRole("tabpanel", { name: "Edit", exact: true })).toBeHidden();
+	});
+
 	test("fits the resume switcher to its title and keeps it usable at 200% text size", async ({
 		page,
 	}) => {

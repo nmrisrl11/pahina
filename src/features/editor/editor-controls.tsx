@@ -1,6 +1,8 @@
 import { EyeIcon, EyeOffIcon } from "lucide-react";
 import {
+	createContext,
 	memo,
+	use,
 	useCallback,
 	useEffect,
 	useRef,
@@ -8,7 +10,7 @@ import {
 	type ComponentProps,
 	type ReactNode,
 } from "react";
-import { AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
+import { AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { Button } from "@/components/ui/button";
 import { Field, FieldDescription, FieldError, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
@@ -17,6 +19,8 @@ import { Textarea } from "@/components/ui/textarea";
 export function editorId(...parts: string[]): string {
 	return `editor-${encodeURIComponent(JSON.stringify(parts))}`;
 }
+
+export const OpenEditorPanels = createContext<readonly string[]>([]);
 
 export function useEditorFocus() {
 	const frame = useRef(0);
@@ -141,6 +145,10 @@ export function EditorPanel({
 	actions?: ReactNode;
 	confirmation?: ReactNode;
 }) {
+	const open = use(OpenEditorPanels).includes(sectionId);
+	const triggerId = editorId("trigger", sectionId);
+	const contentId = editorId("content", sectionId);
+
 	return (
 		<AccordionItem
 			id={editorId("section", sectionId)}
@@ -148,13 +156,26 @@ export function EditorPanel({
 			className="min-w-0 border-b"
 		>
 			<div className="flex min-w-0 flex-wrap items-center justify-end gap-x-1 [&>h3]:min-w-[min(100%,6rem)] [&>h3]:flex-1">
-				<AccordionTrigger className="min-w-0 gap-2 px-1.5 py-3.5">
+				<AccordionTrigger
+					id={triggerId}
+					aria-controls={contentId}
+					className="min-w-0 gap-2 px-1.5 py-3.5"
+				>
 					<span className="min-w-0 wrap-anywhere">{title}</span>
 				</AccordionTrigger>
 				{actions}
 			</div>
 			{confirmation}
-			<AccordionContent className="px-1.5 pt-1 pb-5">{children}</AccordionContent>
+			{/* These panels don't animate, so opening one doesn't require a synchronous size measurement. */}
+			<div
+				id={contentId}
+				role="region"
+				aria-labelledby={triggerId}
+				hidden={!open}
+				className="px-1.5 pt-1 pb-5 text-sm [&_a]:underline [&_a]:underline-offset-3 [&_a]:hover:text-foreground"
+			>
+				{open && children}
+			</div>
 		</AccordionItem>
 	);
 }
