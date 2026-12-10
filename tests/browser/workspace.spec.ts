@@ -39,6 +39,22 @@ test.describe("homepage HTML without JavaScript", () => {
 	});
 });
 
+test("keeps the body aligned while the startup intro is mounted", async ({ page }) => {
+	const app = holdRequest();
+	await page.route(/\/assets\/app-[^/]+\.js$/u, async (route) => {
+		await app.ready;
+		await route.continue();
+	});
+	try {
+		await page.goto("/", { waitUntil: "commit" });
+		await expect(page.locator(".startup-intro")).toHaveCSS("padding-top", "48px");
+		expect(await page.locator("body").evaluate((body) => body.getBoundingClientRect().top)).toBe(0);
+	} finally {
+		app.release();
+	}
+	await expect(page.getByRole("heading", { name: "Sample resume", exact: true })).toBeVisible();
+});
+
 test("keeps homepage product copy visible when opening the sample and Library", async ({
 	page,
 }) => {
