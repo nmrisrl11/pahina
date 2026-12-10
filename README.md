@@ -70,7 +70,7 @@ A restored copy starts with an empty snapshot history. Deleting a resume also re
 
 ### Work offline
 
-On an online visit, wait for **Pahina is ready to use offline**. You can then reopen the Library, edit and preview resumes, and save changes without a connection. The same setup works in the browser and in an installed Pahina window. The editor supports plain text, Markdown, and browser print offline. JSON backup and import also work offline, including backups of selected resumes. Direct PDF, Word, and batch ZIP packaging load on first use and can reuse previously downloaded assets.
+On an online visit, wait for **Pahina is ready to use offline**. You can then reopen the Library, edit and preview resumes, and save changes without a connection. The same setup works in the browser and in an installed Pahina window. The editor supports plain text, Markdown, and browser print offline. JSON backup and import also work offline, including backups of selected resumes. Direct PDF, Word, and batch ZIP packaging load on first use and can reuse previously downloaded assets. The PDF download normally uses a compressed copy of the renderer and can fall back to the original.
 
 Choose **Install Pahina** in the footer of the Library or editor. Browsers that offer installation open their own confirmation. Supported Chrome versions show illustrated install cards sized for desktop or mobile. The install action is hidden inside the installed app.
 
