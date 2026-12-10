@@ -30,15 +30,19 @@ _Pahina_ (pa-HI-na) means “page” in Filipino. The name reflects the app’s 
 
 ## Use Pahina
 
-On your first visit, Pahina opens an editable sample in the resume editor. It picks at random from five fictional resumes across different fields and career stages. Your workspace keeps that sample and any edits between visits. When the workspace is empty, choose **New blank** or **Try a sample**.
+On your first visit, Pahina opens an editable sample in the resume editor. It picks at random from five fictional resumes across different fields and career stages. Your workspace keeps that sample and any edits between visits. Use **New resume** in the Library to start another resume.
 
-1. Open [Pahina](https://pahina-app.vercel.app/) and try editing the sample. Use **Library** in the editor to return to `/`. On later homepage visits, use **Search resumes** to find a title or switch from **Last edited** to **Title A–Z**. Start a **New blank** resume or use a row menu to rename, duplicate, or delete a resume. To delete several, check individual rows or use the selection checkbox above the list, then review the selection before confirming **Delete**.
+1. Open [Pahina](https://pahina-app.vercel.app/) and try editing the sample. Use **Library** in the editor to return to `/`. On later homepage visits, use **Search resumes** to find a title or switch from **Last edited** to **Title A–Z**. Choose **New resume** to start another resume, or use a row menu to rename, duplicate, or delete one. To delete several, check individual rows or use the selection checkbox above the list, then review the selection before confirming **Delete**.
 2. Fill in your sections. Use a section’s **Rename section** action to change its heading. Use the eye controls to hide details you want to keep for another application. Open **Reorder sections** to move sections with a grip or the up and down buttons. **Header & Contact** stays first.
-3. Open **Layout** to adjust paper size, typography, density, and margins. Preview shows separate sheets when page breaks fall between content blocks. Check **ATS** for feedback before exporting. Choose **Match job keywords** within ATS to compare a job description with your resume.
+3. Open **Layout → Page style** to switch between **Original** and **Classic**. Classic centers the name and contact header and uses darker rules beneath section headings. Layout also controls paper size, typography, density, and margins. Preview shows separate sheets when page breaks fall between content blocks. Check **ATS** for feedback before exporting. Choose **Match job keywords** within ATS to compare a job description with your resume.
 4. Open **Export → Download PDF** to save a PDF directly. Both PDF options use the preview’s page starts when its breaks fall between document blocks. Use **Print / save as PDF** for a break inside a long block, a download that can’t match the preview, or unsupported text. Choose **Word (.docx)**, **Plain text (.txt)**, or **Markdown (.md)** to edit a copy outside Pahina. Markdown keeps visible section order, headings, bullets, and links.
 5. Use **Backup → Export JSON** in the editor for the active resume or **Backup → Export all** for every resume in the workspace.
 
 In the Library, select resumes and open **Export & send** in the selection toolbar to export PDF, Word, plain text, or Markdown. A single resume downloads as a file. Multiple selections produce one ZIP. You can save the files that finished and retry recoverable failures. Choose **Backup selected (.json)** in the same menu to save a restorable backup of the selected resumes, including hidden content and layout settings. **Clear** deselects the resumes.
+
+### Start from a template
+
+In the Library, open **New resume** and select **Original** for a blank resume, **Early Career** for an Education-first starter, or **Try a sample** for a completed fictional example. Early Career uses the Classic page style and includes editable sample contact details. Use **Layout → Page style** to change the look while keeping your section order and content.
 
 ### Write a cover letter
 

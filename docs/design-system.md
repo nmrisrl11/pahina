@@ -19,7 +19,7 @@ Pahina uses a strict neutral monochrome scale inspired by print paper and ink.
 | `--muted-foreground`   | `#52525B` | Secondary labels, helper text (WCAG AA `>= 7.0:1` on white) |
 | `--border`             | `#E4E4E7` | Hairline dividers                                           |
 | `--input`              | `#D2D2D2` | Quiet form field border on the surface color                |
-| `--primary`            | `#18181B` | Primary actions (`Export`, `New blank`)                     |
+| `--primary`            | `#18181B` | Primary actions (`Export`, `New resume`)                    |
 | `--primary-foreground` | `#FAFAFA` | Text on primary actions                                     |
 
 ### Dark Mode
@@ -83,6 +83,7 @@ All presets use clean, ATS-safe, high-legibility font pairings:
 
 ### Sheet Layout Controls
 
+- **Page style:** Original uses a left-aligned header and light section rules. Classic centers the name, headline, and contact details and uses darker rules beneath the section headings. Both styles keep the existing typography, density, margins, and linear section order.
 - **Paper Size:** `A4` (`210mm × 297mm`) | `Letter` (`8.5in × 11in`)
 - **Density:** `Compact` (`9.25pt`, `1.42` line-height) | `Balanced` (`9.75pt`, `1.5` line-height — default) | `Airy` (`10.25pt`, `1.56` line-height)
 - **Margins:** `Narrow` (`12mm 14mm`) | `Standard` (`15mm 16mm` — default) | `Wide` (`18mm 20mm`)

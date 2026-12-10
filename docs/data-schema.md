@@ -107,6 +107,7 @@ export interface ResumeSectionConfig {
 export interface ResumeAppearance {
 	paperSize: PaperSize;
 	preset: SheetPreset;
+	template?: "classic"; // Omit for Original
 	density: SheetDensity;
 	margin: SheetMargin;
 }
@@ -133,6 +134,8 @@ export interface ResumeDocument {
 Workspace titles require 1–120 characters after trimming whitespace. The limit counts user-perceived characters, including combined accents and emoji. Existing documents and JSON backups preserve longer titles. Resume content fields have no character cap.
 
 The optional `coverLetters` collection belongs to the resume and carries through duplication, snapshots, JSON backups, and device transfer. A legacy `coverLetter` string appears as a single named letter and moves into the collection on the first letter edit. Older app versions may reject backups and transfers that include the collection. The separate snapshot history table stays on the sender during transfer.
+
+The optional `appearance.template` setting is stored with the resume. Existing records without it use Original. Backups and transfers containing Classic require a version that supports the template.
 
 Section IDs are unique, and each section type can appear once except custom sections. Header & Contact is stored separately and always appears first. The `sectionOrder` array stores the order of all other sections, including hidden ones. New resumes use Summary, Work Experience, Skills, and Education in that order. Added or restored sections are appended. Existing backups retain their section order and titles. Older app versions may reject backups containing a custom section order.
 
@@ -203,6 +206,7 @@ One-time transfers use the same backup envelope with a limit of 60 resumes and n
 ## 4. First-Run Sample Seeding (`src/db/seed.ts`)
 
 - On first boot, initialize the workspace in a single transaction. If there are no resumes, randomly choose a fictional profile from `src/data/sample-profiles.ts`, save it as a sample resume (`isSample: true`), and select it. Record initialization independently of banner dismissal so deleting the last resume leaves the workspace empty after reload.
-- **Try a sample** lets the user draw from the same profiles after deleting the last resume. The transaction checks that the workspace is still empty before saving and selecting the new sample.
+- **Try a sample** in the Library’s **New resume** picker draws from the same profiles. It adds and selects a new copy in one transaction, including when the Library already contains resumes.
+- **Early Career** creates a resume with the Classic page style, Education first, and empty Work Experience, Leadership, Skills, and Interests sections. It fills Header & Contact with fictional details from a small pool of profiles. The editor labels those details as samples.
 - Display a dismissible banner while the sample is open. _“This resume started as a sample. Edit it or start a new one.”_
 - As soon as the user edits the sample or creates a new resume, they own it locally with zero friction.

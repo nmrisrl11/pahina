@@ -6,10 +6,10 @@
 
 ## Recommended next work
 
-- **Cover letter release smoke test.** On production, check named drafts, all export formats, and transfer between two browsers on the updated version.
+- **Resume starter release smoke test.** After deployment, create each resume type from the Library and verify Classic A4 and Letter output.
 - **Physical Android verification.** Complete installation, retry after canceling the launcher confirmation if offered, and relaunch offline with a saved edit.
 
-The production smoke pass covered iPhone installation and offline reopening, draft recovery after a simulated update, and device transfer by QR on Wi-Fi and short code on cellular. It also covered conflict review, offline JSON backup, named snapshots, Markdown export, and PDF page breaks on A4 and Letter. The imported resume’s Narrow and Standard PDFs passed text order, link destination, and role spacing checks.
+Production checks covered cover letter exports and transfer, iPhone installation and offline reopening, draft recovery after a simulated update, and device transfer by QR on Wi-Fi and short code on cellular. Earlier checks also covered conflict review, offline JSON backup, named snapshots, Markdown export, and PDF page breaks on A4 and Letter.
 
 Importing a resume from a PDF or pasted text remains deferred until it saves time over entering the same resume directly in the editor.
 
@@ -45,6 +45,8 @@ Inspired by the proven local-first patterns in **Sulok** and **DayBook**:
 - **Job description keyword matcher (implemented in v1):** Compare a pasted job description with visible resume content from **ATS Check**. The comparison runs locally in the browser.
 - **Cover Letter Sheet (implemented):** Save multiple named letters per resume. Each letter shares its resume’s header, typography preset, ink tokens, and paper layout. Download PDF or print a one-page letter. Use Word, plain text, or Markdown for longer drafts.
 - **Snapshot History (implemented):** Save and delete named versions locally, compare section and bullet changes, and restore a version as a separate Library copy. Compare paper layouts with synchronized desktop previews or a Before/After switch on phones.
+- **Classic Page Style (implemented):** Choose Classic in **Layout → Page style** for a centered header and darker section rules. The style uses the same single-column content order on A4 and Letter and is reflected in preview, PDF, browser print, and Word.
+- **Resume Starters (implemented):** The Library’s **New resume** picker offers a blank Original resume, a Harvard-inspired Early Career starter with Education first and the Classic page style, and a completed fictional sample.
 
 ### Library multi-select and batch deletion (implemented)
 
