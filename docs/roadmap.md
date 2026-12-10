@@ -4,9 +4,9 @@
 
 ---
 
-## Recommended next work
+## Roadmap status
 
-- **Physical Android verification.** Complete installation, retry after canceling the launcher confirmation if offered, and relaunch offline with a saved edit.
+- **Physical Android verification (complete).** The maintainer verified installation, retry after canceling the launcher confirmation, and offline reopening from the home screen with a saved edit intact.
 
 Production checks covered all three resume starters, Classic exports on A4 and Letter, cover letter exports and transfer, iPhone installation and offline reopening, draft recovery after a simulated update, and device transfer by QR on Wi-Fi and short code on cellular. Earlier checks also covered conflict review, offline JSON backup, named snapshots, Markdown export, and PDF page breaks on A4 and Letter.
 
