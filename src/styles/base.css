@@ -4,7 +4,14 @@
 	}
 
 	body {
-		@apply bg-background font-sans text-foreground;
+		@apply bg-background text-foreground;
+		font-family: ui-sans-serif, system-ui, sans-serif;
+	}
+
+	@media (min-width: 48rem) {
+		body {
+			font-family: var(--font-sans);
+		}
 	}
 }
 

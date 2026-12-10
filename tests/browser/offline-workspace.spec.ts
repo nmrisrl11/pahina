@@ -134,6 +134,21 @@ test("exports and imports a selected JSON backup on first use offline", async ({
 	await expect(page.getByRole("button", { name: /^Saved offline /u })).toBeVisible();
 });
 
+test("opens and saves a cover letter on first use offline", async ({ context, page }) => {
+	await page.goto("/");
+	await expect(page.getByText("Pahina is ready to use offline.")).toBeVisible();
+	await context.setOffline(true);
+	await page.getByRole("button", { name: /^Resume switcher:/u }).click();
+	await page.getByRole("menuitem", { name: "Cover letter", exact: true }).click();
+	await page.getByRole("button", { name: "New letter" }).click();
+	await page.getByRole("textbox", { name: "Letter text" }).fill("An offline cover letter.");
+	await expect(page.getByText("Saved locally", { exact: true })).toBeVisible();
+	await page.reload();
+	await expect(page.getByRole("textbox", { name: "Letter text" })).toHaveValue(
+		"An offline cover letter.",
+	);
+});
+
 test("downloads PDF on demand and reuses the downloaded renderer offline", async ({
 	context,
 	page,

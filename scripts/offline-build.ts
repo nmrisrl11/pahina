@@ -3,9 +3,12 @@ import { readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import type { Plugin } from "vite";
 
+const editorEntry = "/src/features/workspace/workspace-editor.tsx";
 const offlineEntries = [
+	"/src/features/editor/cover-letter.tsx",
 	"/src/features/library/library-downloads.ts",
-	"/src/features/workspace/workspace-editor.tsx",
+	editorEntry,
+	"/src/features/workspace/resume-snapshots.tsx",
 	"/src/features/workspace/workspace-dialogs.tsx",
 	"/src/lib/exporters/text-exporter.ts",
 	"/src/lib/exporters/markdown-exporter.ts",
@@ -26,6 +29,44 @@ export function offlineBuild(): Plugin {
 	return {
 		name: "pahina-offline",
 		apply: "build",
+		transformIndexHtml: {
+			order: "post",
+			handler(html, { path, bundle }) {
+				if (path !== "/index.html" || !bundle) return;
+				const editor = Object.values(bundle).find(
+					(chunk) =>
+						chunk.type === "chunk" &&
+						chunk.facadeModuleId?.replaceAll("\\", "/").endsWith(editorEntry),
+				);
+				if (!editor || editor.type !== "chunk") return;
+				const files = [editor.fileName, ...editor.imports]
+					.map((file) => `/${file}`)
+					.filter((file) => !html.includes(`"${file}"`));
+				return [
+					{
+						tag: "script",
+						injectTo: "head",
+						children: `(() => {
+							const hash = location.hash;
+							let firstVisit = false;
+							// The theme mirror is written after workspace initialization. It is only a preload hint.
+							if (!hash || hash === "#/") {
+								try { firstVisit = localStorage.getItem("pahina:theme:v1") === null; } catch {}
+							}
+							if (!firstVisit && !hash.startsWith("#/resume/")) return;
+							for (const href of ${JSON.stringify(files)}) {
+								const link = document.createElement("link");
+								link.rel = "modulepreload";
+								link.crossOrigin = "anonymous";
+								link.fetchPriority = "low";
+								link.href = href;
+								document.head.append(link);
+							}
+						})();`,
+					},
+				];
+			},
+		},
 		writeBundle: {
 			order: "post",
 			handler({ dir }, bundle) {

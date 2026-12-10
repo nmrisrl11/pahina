@@ -14,7 +14,7 @@ import {
 	Trash2Icon,
 	Undo2Icon,
 } from "lucide-react";
-import { memo, useRef } from "react";
+import { lazy, memo, Suspense, useRef } from "react";
 import { useNavigate } from "react-router";
 import { useStore } from "zustand";
 import { Button } from "@/components/ui/button";
@@ -36,9 +36,9 @@ import { LibraryLink } from "@/features/library/library-link";
 import { LayoutControls } from "@/features/settings/layout-controls";
 import { ThemeMenu } from "@/features/settings/theme-menu";
 import { ExportMenu } from "@/features/workspace/export-menu";
-import { ResumeSnapshots } from "@/features/workspace/resume-snapshots";
 import { BackupMenu } from "@/features/workspace/workspace-controls";
 import type { WorkspaceContext } from "@/features/workspace/workspace-navigation";
+import { loadAppFeature } from "@/lib/load-app-feature";
 import { displayResumeTitle } from "@/lib/resume-text";
 import { cn } from "@/lib/utils";
 import { editorStore } from "@/stores/editor-store";
@@ -49,6 +49,12 @@ type ToolbarActions = Pick<WorkspaceContext, "onError" | "openDialog"> & {
 	onOpenCoverLetter: () => void;
 };
 const switcherResumeLimit = 60;
+const ResumeSnapshots = lazy(() =>
+	loadAppFeature(async () => {
+		const { ResumeSnapshots } = await import("@/features/workspace/resume-snapshots");
+		return { default: ResumeSnapshots };
+	}),
+);
 
 const readSwitcherSummaries = () => resumeRepository.listSummaries().catch(() => []);
 
@@ -291,6 +297,7 @@ export const WorkspaceToolbar = memo(function WorkspaceToolbar({
 	}) {
 	const busy = useStore(editorStore, (state) => state.isTransitioning);
 	const resumeId = useStore(editorStore, (state) => state.metadata?.id);
+	const snapshotsOpen = useStore(uiStore, (state) => state.overlay?.type === "snapshots");
 	return (
 		<header className="workspace-toolbar border-b bg-surface" data-print-hide="true">
 			<div className="workspace-toolbar-inner grid gap-x-4 gap-y-2 lg:flex lg:flex-wrap lg:items-center lg:justify-between">
@@ -332,8 +339,10 @@ export const WorkspaceToolbar = memo(function WorkspaceToolbar({
 					/>
 				</div>
 			</div>
-			{canPrint && resumeId && (
-				<ResumeSnapshots key={resumeId} resumeId={resumeId} showNotice={showNotice} />
+			{canPrint && resumeId && snapshotsOpen && (
+				<Suspense fallback={null}>
+					<ResumeSnapshots key={resumeId} resumeId={resumeId} showNotice={showNotice} />
+				</Suspense>
 			)}
 		</header>
 	);

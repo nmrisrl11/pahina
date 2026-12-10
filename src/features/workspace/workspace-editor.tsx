@@ -1,12 +1,12 @@
 import { InfoIcon, XIcon } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
-import { useLocation, useNavigate, useOutletContext, useParams } from "react-router";
+import { useLoaderData, useNavigate, useOutletContext, useParams } from "react-router";
 import { useStore } from "zustand";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { useEditorFocus } from "@/features/editor/editor-controls";
-import { CoverLetterWorkspace } from "@/features/editor/cover-letter";
 import { printActiveResume } from "@/features/workspace/workspace-commands";
+import type { loadResume } from "@/features/workspace/workspace-loaders";
 import { resumePath, type WorkspaceContext } from "@/features/workspace/workspace-navigation";
 import { WorkspacePanes } from "@/features/workspace/workspace-panes";
 import { WorkspaceToolbar } from "@/features/workspace/workspace-toolbar";
@@ -51,8 +51,9 @@ export function Component() {
 		useOutletContext<WorkspaceContext>();
 	const activeId = useStore(editorStore, (state) => state.metadata?.id);
 	const canPrint = activeId === id;
-	const { search } = useLocation();
-	const coverLetter = new URLSearchParams(search).get("document") === "cover-letter";
+	const CoverLetterWorkspace =
+		useLoaderData<Awaited<ReturnType<typeof loadResume>>>()?.CoverLetterWorkspace;
+	const coverLetter = Boolean(CoverLetterWorkspace);
 	const navigate = useNavigate();
 	const focusEditor = useEditorFocus();
 	const openResume = useCallback(
@@ -75,7 +76,7 @@ export function Component() {
 		if (!isInitialLocation) focusEditor("resume-heading");
 	}, [canPrint, coverLetter, id, isInitialLocation, focusEditor]);
 
-	if (coverLetter && canPrint && activeId) {
+	if (CoverLetterWorkspace && canPrint && activeId) {
 		return (
 			<CoverLetterWorkspace
 				key={activeId}
