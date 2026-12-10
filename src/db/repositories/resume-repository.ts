@@ -9,6 +9,7 @@ import {
 	type ResumeContent,
 	type ResumeDocument,
 } from "@/schemas/resume-schema";
+import type { ResumeSnapshot } from "@/schemas/resume-snapshot-schema";
 
 export class ResumeSaveConflictError extends Error {
 	constructor() {
@@ -25,6 +26,30 @@ export class ResumeUnavailableError extends Error {
 }
 
 export type { ResumeSummary } from "@/db/db";
+
+// Called inside the transaction that imports the parent resumes.
+export async function addImportedSnapshots(
+	snapshots: readonly ResumeSnapshot[],
+	remappedResumeIds: ReadonlyMap<string, string>,
+) {
+	if (!snapshots.length) return;
+	const ids = snapshots.map(({ id }) => id);
+	const usedIds = new Set(ids);
+	const collisions = new Set(await db.resumeSnapshots.where("id").anyOf(ids).primaryKeys());
+	const records = [];
+	for (const snapshot of snapshots) {
+		let { id } = snapshot;
+		if (collisions.has(id)) {
+			do {
+				id = crypto.randomUUID();
+			} while (usedIds.has(id) || (await db.resumeSnapshots.get(id)));
+			usedIds.add(id);
+		}
+		const resumeId = remappedResumeIds.get(snapshot.resumeId) ?? snapshot.resumeId;
+		records.push({ ...snapshot, id, resumeId, resume: { ...snapshot.resume, id: resumeId } });
+	}
+	await db.resumeSnapshots.bulkAdd(records);
+}
 
 export const resumeRepository = {
 	async list(): Promise<ResumeDocument[]> {
@@ -227,29 +252,7 @@ export const resumeRepository = {
 			await db.resumes.bulkAdd(resumes);
 			await db.resumeSummaries.bulkAdd(resumes.map(toResumeSummary));
 
-			if (snapshots.length) {
-				const snapshotIds = snapshots.map(({ id }) => id);
-				const usedSnapshotIds = new Set(snapshotIds);
-				const collisions = new Set(
-					await db.resumeSnapshots.where("id").anyOf(snapshotIds).primaryKeys(),
-				);
-				for (const snapshot of snapshots) {
-					if (collisions.has(snapshot.id)) {
-						let newId = crypto.randomUUID();
-						while (usedSnapshotIds.has(newId) || (await db.resumeSnapshots.get(newId))) {
-							newId = crypto.randomUUID();
-						}
-						snapshot.id = newId;
-						usedSnapshotIds.add(newId);
-					}
-					const parentId = remappedResumeIds.get(snapshot.resumeId);
-					if (parentId) {
-						snapshot.resumeId = parentId;
-						snapshot.resume.id = parentId;
-					}
-				}
-				await db.resumeSnapshots.bulkAdd(snapshots);
-			}
+			await addImportedSnapshots(snapshots, remappedResumeIds);
 			return resumes;
 		});
 	},

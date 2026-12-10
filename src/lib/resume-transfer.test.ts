@@ -1,5 +1,6 @@
 import { expect, it } from "vitest";
 import { createSampleResume } from "@/data/sample-resume";
+import { parseBackupJson } from "@/schemas/backup-schema";
 import {
 	createTransferPairing,
 	decodeResumeTransfer,
@@ -34,8 +35,29 @@ it("preserves complete resumes and rejects oversized, invalid or duplicated data
 	resume.basics.fullName = "Léa Nguyễn";
 	resume.experience[0].bullets[0].visible = false;
 	const payload = encodeResumeTransfer([resume]);
-	expect(decodeResumeTransfer(payload)).toEqual([resume]);
+	expect(decodeResumeTransfer(payload)).toEqual({ resumes: [resume], snapshots: [] });
 	expect(() => encodeResumeTransfer([resume, resume])).toThrow("duplicate resume IDs");
 	expect(() => decodeResumeTransfer("invalid")).toThrow("valid Pahina resumes");
 	expect(() => decodeResumeTransfer("é".repeat(600_000))).toThrow("too large");
+});
+
+it("validates snapshot ownership and retains the legacy payload for older receivers", () => {
+	const resume = createSampleResume("developer");
+	const snapshot = {
+		id: crypto.randomUUID(),
+		resumeId: resume.id,
+		name: "Saved application",
+		createdAt: 123,
+		resume,
+	};
+	const payload = encodeResumeTransfer([resume], [snapshot]);
+	expect(decodeResumeTransfer(payload)).toEqual({ resumes: [resume], snapshots: [snapshot] });
+	expect(parseBackupJson(encodeResumeTransfer([resume]))).toEqual({
+		success: true,
+		data: [resume],
+	});
+	expect(() => encodeResumeTransfer([resume], [snapshot, snapshot])).toThrow("unique");
+	const malformed = JSON.parse(payload);
+	malformed.snapshots[0].resume.id = crypto.randomUUID();
+	expect(() => decodeResumeTransfer(JSON.stringify(malformed))).toThrow("valid Pahina resumes");
 });

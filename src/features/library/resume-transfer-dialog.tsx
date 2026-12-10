@@ -118,7 +118,7 @@ export function ResumeTransferDialog({
 	resumeIds?: readonly string[];
 	onClose: () => void;
 	restoreFocus: (event: Event) => void;
-	onImported: (count: number) => void;
+	onImported: (count: number, snapshots: number) => void;
 }) {
 	const [busy, setBusy] = useState(false);
 	const [view, setView] = useState<keyof typeof transferViews>(resumeIds ? "send" : "choose");

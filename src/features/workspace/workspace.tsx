@@ -275,10 +275,13 @@ export default function Workspace() {
 									: "The selected resumes were already deleted.",
 							});
 						}}
-						onImported={(count) => {
-							showNotice({
-								message: `${count.toLocaleString()} ${count === 1 ? "resume" : "resumes"} imported.`,
-							});
+						onImported={(count, snapshots = 0) => {
+							const items = [
+								count > 0 && `${count.toLocaleString()} ${count === 1 ? "resume" : "resumes"}`,
+								snapshots > 0 &&
+									`${snapshots.toLocaleString()} ${snapshots === 1 ? "snapshot" : "snapshots"}`,
+							].filter(Boolean);
+							showNotice({ message: `${items.join(" and ")} imported.` });
 							const activeId = editorStore.getState().metadata?.id;
 							if (editorId && activeId !== editorId) {
 								void navigate(activeId ? resumePath(activeId) : "/", { replace: true });

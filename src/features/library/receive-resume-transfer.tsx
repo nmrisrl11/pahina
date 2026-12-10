@@ -24,6 +24,7 @@ import {
 } from "@/lib/resume-transfer";
 import { joinResumeTransfer, type ReceiveTransferState } from "@/lib/resume-transfer-session";
 import type { ResumeDocument } from "@/schemas/resume-schema";
+import type { ResumeSnapshot } from "@/schemas/resume-snapshot-schema";
 
 const editedDate = new Intl.DateTimeFormat(undefined, { dateStyle: "medium", timeStyle: "short" });
 const decisions = new Map<string, TransferDecision>([
@@ -95,12 +96,12 @@ function ReviewTransfer({
 			<p className="text-sm text-muted-foreground">
 				{review.some(({ kind }) => kind === "conflict")
 					? "Choose which version to keep for each conflict."
-					: review.some(({ kind }) => kind === "new")
-						? "Import these resumes to add them to your Library."
+					: review.some(({ kind, newSnapshots }) => kind === "new" || newSnapshots.length)
+						? "Review what will be added to your Library."
 						: "Your Library already has these versions."}
 			</p>
 			<ul className="divide-y rounded-md border" aria-label="Received resumes">
-				{review.map(({ incoming, local, kind }) => (
+				{review.map(({ incoming, local, kind, snapshots, newSnapshots }) => (
 					<li key={incoming.id} className="grid gap-2 p-3">
 						<p dir="auto" className="font-medium wrap-anywhere">
 							{displayResumeTitle(incoming.title)}
@@ -156,10 +157,61 @@ function ReviewTransfer({
 								{kind === "new" ? "New resume" : "Already in this Library"}
 							</p>
 						)}
+						{snapshots.length > 0 && (
+							<SnapshotTransferDetails
+								snapshots={snapshots}
+								newSnapshots={newSnapshots}
+								choice={
+									choices.get(incoming.id) ?? (kind === "conflict" ? undefined : "keep-incoming")
+								}
+							/>
+						)}
 					</li>
 				))}
 			</ul>
 		</div>
+	);
+}
+
+function SnapshotTransferDetails({
+	snapshots,
+	newSnapshots,
+	choice,
+}: {
+	snapshots: ResumeSnapshot[];
+	newSnapshots: ResumeSnapshot[];
+	choice?: TransferDecision;
+}) {
+	if (choice === "keep-local") {
+		return <p className="text-xs text-muted-foreground">Incoming snapshots will be skipped.</p>;
+	}
+	const history = choice === "keep-incoming" ? newSnapshots : snapshots;
+	if (history.length === 0) {
+		return <p className="text-xs text-muted-foreground">These snapshots are already saved here.</p>;
+	}
+	return (
+		<details>
+			<summary className="cursor-pointer text-sm underline-offset-4 hover:underline">
+				{choice ? "Snapshots to import" : "Incoming snapshots"} ({history.length})
+			</summary>
+			<ul className="mt-2 grid gap-2 rounded-md bg-surface p-2.5">
+				{[...history]
+					.sort((a, b) => b.createdAt - a.createdAt)
+					.map(({ id, name, createdAt }) => {
+						const saved = new Date(createdAt);
+						return (
+							<li key={id} className="grid gap-0.5">
+								<span dir="auto" className="text-sm wrap-anywhere">
+									{name}
+								</span>
+								<span className="text-xs text-muted-foreground">
+									{Number.isNaN(saved.getTime()) ? "Unknown save date" : editedDate.format(saved)}
+								</span>
+							</li>
+						);
+					})}
+			</ul>
+		</details>
 	);
 }
 
@@ -172,7 +224,7 @@ export function ReceiveResumeTransfer({
 	busy: boolean;
 	setBusy: (value: boolean) => void;
 	onClose: () => void;
-	onImported: (count: number) => void;
+	onImported: (count: number, snapshots: number) => void;
 }) {
 	const connection = useRef<AbortController>(undefined);
 	const importing = useRef(false);
@@ -204,8 +256,8 @@ export function ReceiveResumeTransfer({
 					setState(next);
 				}
 			},
-			onReceived: async (resumes) => {
-				const rows = await reviewResumeTransfer(resumes);
+			onReceived: async ({ resumes, snapshots }) => {
+				const rows = await reviewResumeTransfer(resumes, snapshots);
 				if (!controller.signal.aborted) setReview(rows);
 			},
 		});
@@ -227,13 +279,18 @@ export function ReceiveResumeTransfer({
 		setError(undefined);
 		setBusy(true);
 		try {
-			const count = await importResumeTransfer(review, choices);
-			if (count > 0) onImported(count);
+			const { resumes, snapshots } = await importResumeTransfer(review, choices);
+			if (resumes > 0 || snapshots > 0) onImported(resumes, snapshots);
 			onClose();
 		} catch (cause) {
 			if (cause instanceof TransferReviewChangedError) {
 				try {
-					setReview(await reviewResumeTransfer(review.map(({ incoming }) => incoming)));
+					setReview(
+						await reviewResumeTransfer(
+							review.map(({ incoming }) => incoming),
+							review.flatMap(({ snapshots }) => snapshots),
+						),
+					);
 					setChoices(new Map());
 				} catch {
 					setError("The updated Library could not be read. Close the dialog and try again.");
@@ -252,8 +309,9 @@ export function ReceiveResumeTransfer({
 			({ incoming, kind }) => kind === "conflict" && !choices.has(incoming.id),
 		);
 		const imports = review.some(
-			({ incoming, kind }) =>
+			({ incoming, kind, newSnapshots }) =>
 				kind === "new" ||
+				(kind === "identical" && newSnapshots.length > 0) ||
 				(kind === "conflict" &&
 					["keep-incoming", "keep-both"].includes(choices.get(incoming.id) ?? "")),
 		);

@@ -110,10 +110,10 @@ test("scans one pairing QR for a batch and reviews conflicts before importing", 
 		const snapshots = sender.getByRole("dialog");
 		await snapshots.getByRole("textbox", { name: "Snapshot name" }).fill("Application history");
 		await snapshots.getByRole("button", { name: "Save snapshot" }).click();
-		await snapshots.getByRole("button", { name: /^Application history/u }).click();
-		await snapshots.getByRole("button", { name: "Restore as copy" }).click();
+		await expect(snapshots.getByRole("button", { name: /^Application history/u })).toBeVisible();
+		await sender.keyboard.press("Escape");
 		await sender.getByRole("link", { name: "Library", exact: true }).click();
-		for (const title of [incoming.title, newResume.title, "Shared resume (Application history)"]) {
+		for (const title of [incoming.title, newResume.title]) {
 			await sender
 				.getByRole("link")
 				.filter({ has: sender.getByText(title, { exact: true }) })
@@ -171,9 +171,14 @@ test("scans one pairing QR for a batch and reviews conflicts before importing", 
 		await expect(receive.getByLabel("Incoming cover letters")).toContainText(
 			"Letter for the research job.",
 		);
-		await receive
-			.getByRole("combobox", { name: "Choose a version for Shared resume" })
-			.selectOption("keep-both");
+		await receive.getByText("Incoming snapshots (1)", { exact: true }).click();
+		await expect(receive.getByText("Application history", { exact: true })).toBeVisible();
+		const choice = receive.getByRole("combobox", { name: "Choose a version for Shared resume" });
+		await choice.selectOption("keep-local");
+		await expect(receive.getByText("Incoming snapshots will be skipped.")).toBeVisible();
+		await choice.selectOption("keep-both");
+		await receive.getByText("Snapshots to import (1)", { exact: true }).click();
+		await expect(receive.getByText("Application history", { exact: true })).toBeVisible();
 		await importButton.click();
 		await expect(receive).toBeHidden();
 		await expect(
@@ -182,14 +187,17 @@ test("scans one pairing QR for a batch and reviews conflicts before importing", 
 		await expect(receiver.getByRole("link", { name: /^Shared resume (?!\()/u })).toBeVisible();
 		await expect(receiver.getByRole("link", { name: /^New resume /u })).toBeVisible();
 		await expect(receiver.getByRole("link", { name: /^Unselected resume/u })).toHaveCount(0);
-		await expect(
-			receiver.getByRole("link", { name: /^Shared resume \(Application history\)/u }),
-		).toBeVisible();
+		await receiver.getByRole("link", { name: /^Shared resume (?!\()/u }).click();
+		await receiver.getByRole("button", { name: /^Resume switcher/ }).click();
+		await receiver.getByRole("menuitem", { name: "Snapshots", exact: true }).click();
+		await expect(receiver.getByText("No snapshots yet.")).toBeVisible();
+		await receiver.keyboard.press("Escape");
+		await receiver.getByRole("link", { name: "Library", exact: true }).click();
 		await receiver.getByRole("link", { name: /^Shared resume \(Received\)/u }).click();
 		const switcher = receiver.getByRole("button", { name: /^Resume switcher/ });
 		await switcher.click();
 		await receiver.getByRole("menuitem", { name: "Snapshots", exact: true }).click();
-		await expect(receiver.getByText("No snapshots yet.")).toBeVisible();
+		await expect(receiver.getByRole("button", { name: /^Application history/u })).toBeVisible();
 		await receiver.keyboard.press("Escape");
 		await switcher.click();
 		await receiver.getByRole("menuitem", { name: "Cover letter", exact: true }).click();

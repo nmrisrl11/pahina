@@ -382,7 +382,7 @@ export default function WorkspaceDialogs({
 	onDeletedMany,
 }: DialogProps & {
 	dialog: WorkspaceDialog;
-	onImported: (count: number) => void;
+	onImported: (count: number, snapshots?: number) => void;
 	onDeleted: (id: string) => void;
 	onDeletedMany: (count: number) => void;
 }) {

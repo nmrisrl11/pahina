@@ -25,6 +25,7 @@ export function SendResumeTransfer({
 	const [state, setState] = useState<SendTransferState>({ status: "starting" });
 	const [pairingCode, setPairingCode] = useState("");
 	const [qrImage, setQrImage] = useState<string>();
+	const [snapshotCount, setSnapshotCount] = useState(0);
 	const [attempt, setAttempt] = useState(0);
 	const deliveredHeading = useRef<HTMLHeadingElement>(null);
 
@@ -35,14 +36,14 @@ export function SendResumeTransfer({
 			try {
 				if (resumeIds.length > transferResumeLimit)
 					throw new Error(`Select up to ${transferResumeLimit} resumes per transfer.`);
-				const stored = await resumeRepository.getByIds(resumeIds);
-				const resumes = stored.filter((resume) => resume !== undefined);
+				const { resumes, snapshots } = await resumeRepository.readBackup(resumeIds);
 				if (resumes.length !== resumeIds.length)
 					throw new Error("One of the selected resumes is no longer in the Library.");
 				if (signal.aborted) return;
 
 				const payload = encodeResumeTransfer(resumes);
 				const pairing = createTransferPairing();
+				setSnapshotCount(snapshots.length);
 				setPairingCode(pairing.code);
 				void loadAppFeature(() => import("qrcode"))
 					.then(({ toDataURL }) => toDataURL(pairing.qr, { scale: 8, margin: 4 }))
@@ -52,7 +53,15 @@ export function SendResumeTransfer({
 					.catch(() => {
 						// The typed code still works if the QR renderer cannot load.
 					});
-				await hostResumeTransfer({ pairing, payload, signal, onState: setState });
+				await hostResumeTransfer({
+					pairing,
+					getPayload: (includeSnapshots) =>
+						includeSnapshots && snapshots.length
+							? encodeResumeTransfer(resumes, snapshots)
+							: payload,
+					signal,
+					onState: setState,
+				});
 			} catch (cause) {
 				if (!signal.aborted) {
 					setState({
@@ -157,6 +166,12 @@ export function SendResumeTransfer({
 			<p className="text-xs text-muted-foreground">
 				Keep this screen open. The code expires after 3 minutes.
 			</p>
+			{snapshotCount > 0 && (
+				<p className="text-xs text-muted-foreground">
+					Includes {snapshotCount} saved {snapshotCount === 1 ? "snapshot" : "snapshots"} when the
+					receiving device supports snapshot history.
+				</p>
+			)}
 		</div>
 	);
 }

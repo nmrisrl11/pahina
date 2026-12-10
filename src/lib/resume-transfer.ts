@@ -2,6 +2,7 @@ import { z } from "zod";
 import { serializeJsonBackup } from "@/lib/exporters/json-exporter";
 import { parseBackupJson } from "@/schemas/backup-schema";
 import type { ResumeDocument } from "@/schemas/resume-schema";
+import type { ResumeSnapshot } from "@/schemas/resume-snapshot-schema";
 import { transferResumesSchema } from "@/schemas/resume-transfer-schema";
 
 const alphabet = "23456789ABCDEFGHJKLMNPQRSTUVWXYZ";
@@ -79,8 +80,11 @@ export function createTransferVerification() {
 	return (value % 1_000_000).toString().padStart(6, "0");
 }
 
-export function encodeResumeTransfer(resumes: ResumeDocument[]) {
-	const payload = serializeJsonBackup(transferResumesSchema.parse(resumes));
+export function encodeResumeTransfer(
+	resumes: readonly ResumeDocument[],
+	snapshots: readonly ResumeSnapshot[] = [],
+) {
+	const payload = serializeJsonBackup(transferResumesSchema.parse(resumes), undefined, snapshots);
 	if (new Blob([payload]).size > maxPayloadBytes) throw new Error(tooLarge);
 	return payload;
 }
@@ -89,9 +93,9 @@ export function decodeResumeTransfer(payload: string) {
 	if (payload.length > maxPayloadBytes || new Blob([payload]).size > maxPayloadBytes)
 		throw new Error(tooLarge);
 
-	const parsed = parseBackupJson(payload);
+	const parsed = parseBackupJson(payload, { includeSnapshots: true });
 	if (!parsed.success) throw new Error("This transfer does not contain valid Pahina resumes.");
 	const result = transferResumesSchema.safeParse(parsed.data);
 	if (!result.success) throw new Error("This transfer contains an invalid selection of resumes.");
-	return result.data;
+	return { resumes: result.data, snapshots: parsed.snapshots ?? [] };
 }

@@ -9,7 +9,6 @@ import {
 	transferResponseSchema,
 	type TransferPairing,
 } from "@/lib/resume-transfer";
-import type { ResumeDocument } from "@/schemas/resume-schema";
 
 type TransferFailure = { status: "error"; message: string };
 export type SendTransferState =
@@ -83,12 +82,12 @@ async function openTransferPeer(
 
 export async function hostResumeTransfer({
 	pairing,
-	payload,
+	getPayload,
 	signal,
 	onState,
 }: {
 	pairing: Required<TransferPairing>;
-	payload: string;
+	getPayload: (includeSnapshots: boolean) => string;
 	signal: AbortSignal;
 	onState: (state: SendTransferState) => void;
 }) {
@@ -129,6 +128,13 @@ export async function hostResumeTransfer({
 
 			const send = () => {
 				if (session.isClosed() || connection !== candidate || !candidate.open || approved) return;
+				let payload: string;
+				try {
+					payload = getPayload(candidate.metadata?.snapshotHistory === true);
+				} catch (cause) {
+					session.fail(transferMessage(cause));
+					return;
+				}
 				approved = true;
 				clearRequestTimer();
 				onState({ status: "sending" });
@@ -183,7 +189,7 @@ export async function joinResumeTransfer({
 	pairing: TransferPairing;
 	signal: AbortSignal;
 	onState: (state: ReceiveTransferState) => void;
-	onReceived: (resumes: ResumeDocument[]) => Promise<void>;
+	onReceived: (transfer: ReturnType<typeof decodeResumeTransfer>) => Promise<void>;
 }) {
 	try {
 		const hostId = await transferPeerId(pairing.code);
@@ -191,7 +197,11 @@ export async function joinResumeTransfer({
 		if (!session || session.isClosed()) return;
 
 		session.peer.on("open", () => {
-			const connection = session.peer.connect(hostId, { reliable: true });
+			const connection = session.peer.connect(hostId, {
+				reliable: true,
+				// Older senders still receive the same strict v1 request.
+				metadata: { snapshotHistory: true },
+			});
 			let checking = false;
 			let received = false;
 			connection.on("open", () => {
