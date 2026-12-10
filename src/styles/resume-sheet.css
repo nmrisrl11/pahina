@@ -84,6 +84,18 @@
 	font-weight: 700;
 }
 
+.resume-sheet[data-sheet-template="classic"] .resume-header {
+	text-align: center;
+}
+
+.resume-sheet[data-sheet-template="classic"] h1 {
+	font-size: 24pt;
+}
+
+.resume-sheet[data-sheet-template="classic"] h2 {
+	border-bottom-color: var(--sheet-ink-muted);
+}
+
 .resume-sheet h3 {
 	font-size: 1em;
 	font-weight: 600;

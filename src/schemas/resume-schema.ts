@@ -96,6 +96,7 @@ const resumeAppearanceSchema = z.strictObject({
 	preset: z.enum(["modern-sans", "editorial-serif", "classic-clean"]),
 	density: z.enum(["compact", "balanced", "airy"]),
 	margin: z.enum(["narrow", "standard", "wide"]),
+	template: z.literal("classic").optional(),
 });
 
 export const coverLetterTitleLimit = 120;

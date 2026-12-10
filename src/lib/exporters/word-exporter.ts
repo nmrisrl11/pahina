@@ -1,4 +1,6 @@
 import {
+	AlignmentType,
+	BorderStyle,
 	Document,
 	ExternalHyperlink,
 	HeadingLevel,
@@ -88,6 +90,8 @@ export function createWordDocument(resume: ResumeContent, coverLetter?: string) 
 			? buildResumeDocument(resume)
 			: { ...documentHeader(resume.basics), sections: [] };
 	const appearance = resume.appearance;
+	const classic = appearance.template === "classic";
+	const alignment = classic ? AlignmentType.CENTER : undefined;
 	const settings = density[appearance.density];
 	const headingFont = appearance.preset === "editorial-serif" ? "Georgia" : "Arial";
 	const [vertical, horizontal] = margins[appearance.margin].map((value) =>
@@ -95,15 +99,17 @@ export function createWordDocument(resume: ResumeContent, coverLetter?: string) 
 	);
 	const paragraphs: Paragraph[] = [];
 	if (content.name)
-		paragraphs.push(copy(content.name, { heading: HeadingLevel.TITLE, keepNext: true }));
+		paragraphs.push(copy(content.name, { heading: HeadingLevel.TITLE, keepNext: true, alignment }));
 	if (content.headline)
-		paragraphs.push(new Paragraph({ children: runs(content.headline, true), keepNext: true }));
+		paragraphs.push(
+			new Paragraph({ children: runs(content.headline, true), keepNext: true, alignment }),
+		);
 	if (content.contact.length) {
 		const children = content.contact.flatMap<ParagraphChild>(({ text, href }, index) => [
 			...(index ? runs(" · ") : []),
 			...(href ? [hyperlink({ text, href })] : runs(text)),
 		]);
-		paragraphs.push(new Paragraph({ children, keepLines: true }));
+		paragraphs.push(new Paragraph({ children, keepLines: true, alignment }));
 	}
 	if (coverLetter) {
 		const hasHeader = paragraphs.length > 0;
@@ -163,6 +169,9 @@ export function createWordDocument(resume: ResumeContent, coverLetter?: string) 
 						keepNext: true,
 						keepLines: true,
 						spacing: { before: settings.sectionGap, after: 60 },
+						border: classic
+							? { bottom: { style: BorderStyle.SINGLE, color: "52525B", size: 6, space: 2 } }
+							: undefined,
 					},
 				},
 				heading2: {

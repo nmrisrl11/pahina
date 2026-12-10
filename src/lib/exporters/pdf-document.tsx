@@ -94,6 +94,8 @@ export function createPdfDocument(
 	fallbackFamilies: string[],
 ) {
 	const { name, headline, contact, sections } = content;
+	const classic = appearance.template === "classic";
+	const headerAlignment = classic ? { textAlign: "center" as const } : {};
 	const { fontSize, lineHeight, sectionGap, entryGap } = density[appearance.density];
 	const [y, x] = margins[appearance.margin].map((mm) => mm * pointsPerMillimeter);
 	const letter = appearance.paperSize === "letter";
@@ -143,10 +145,14 @@ export function createPdfDocument(
 				key="header"
 				wrap={!canStayOnPage(name, headline, contact.map(({ text }) => text).join(" · "))}
 			>
-				{name && <H1 style={{ ...heading, fontSize: 25 }}>{name}</H1>}
-				{headline && <Text style={{ fontWeight: 700, marginTop: 2 }}>{headline}</Text>}
+				{name && (
+					<H1 style={{ ...heading, ...headerAlignment, fontSize: classic ? 24 : 25 }}>{name}</H1>
+				)}
+				{headline && (
+					<Text style={{ ...headerAlignment, fontWeight: 700, marginTop: 2 }}>{headline}</Text>
+				)}
 				{contact.length > 0 && (
-					<Text style={{ ...metadata, marginTop: 4 }}>
+					<Text style={{ ...metadata, ...headerAlignment, marginTop: 4 }}>
 						{contact.flatMap(({ key, text, href }, i) => [
 							i ? " · " : "",
 							href ? (
@@ -233,7 +239,7 @@ export function createPdfDocument(
 									marginBottom: 4,
 									paddingBottom: 2.5,
 									borderBottomWidth: 0.75,
-									borderColor: "#e4e4e7",
+									borderColor: classic ? "#52525b" : "#e4e4e7",
 								}}
 							>
 								<H2 style={{ ...heading, fontSize: 11 }}>{section.title}</H2>

@@ -16,6 +16,7 @@ import { editorStore } from "@/stores/editor-store";
 import { uiStore } from "@/stores/ui-store";
 
 const layoutOptions = {
+	template: { label: "Page style", values: { original: "Original", classic: "Classic" } },
 	paperSize: { label: "Paper size", values: { a4: "A4", letter: "Letter" } },
 	preset: {
 		label: "Font",
@@ -34,9 +35,12 @@ const layoutOptions = {
 		values: { narrow: "Narrow", standard: "Standard", wide: "Wide" },
 	},
 } as const satisfies {
-	[Key in keyof ResumeAppearance]: {
+	[Key in keyof ResumeAppearance]-?: {
 		label: string;
-		values: Record<ResumeAppearance[Key], string>;
+		values: Record<
+			Key extends "template" ? "original" | "classic" : NonNullable<ResumeAppearance[Key]>,
+			string
+		>;
 	};
 };
 
@@ -56,6 +60,17 @@ const pageInsets: Record<string, string> = { narrow: "p-0.5", standard: "p-1", w
 function LayoutSample({ setting, value }: { setting: keyof ResumeAppearance; value: string }) {
 	return (
 		<span aria-hidden="true" className="flex h-7 items-center justify-center">
+			{setting === "template" && (
+				<span className="flex h-7 w-5 flex-col gap-0.5 rounded-xs border border-current p-0.5">
+					<span
+						className={cn("mt-px h-0.5 w-2 bg-current", value === "classic" && "self-center")}
+					/>
+					<span className={cn("h-px w-3 bg-current", value === "classic" && "self-center")} />
+					<span className="mt-0.5 h-px bg-current" />
+					<span className="h-px w-3 bg-current" />
+					<span className="h-px w-2.5 bg-current" />
+				</span>
+			)}
 			{setting === "preset" && (
 				<span className={cn("text-2xl leading-none", typefaces[value])}>Aa</span>
 			)}
@@ -124,14 +139,18 @@ export function LayoutControls({ disabled }: { disabled: boolean }) {
 										variant="segment"
 										spacing={1}
 										aria-label={label}
-										value={appearance[key]}
+										value={appearance[key] ?? "original"}
 										onValueChange={(value) => {
-											if (Object.hasOwn(values, value))
-												editorStore.getState().setAppearance({ [key]: value });
+											if (!Object.hasOwn(values, value)) return;
+											const changes =
+												key === "template"
+													? { template: value === "classic" ? ("classic" as const) : undefined }
+													: { [key]: value };
+											editorStore.getState().setAppearance(changes);
 										}}
 										className={cn(
 											"grid w-full min-w-0 items-stretch",
-											key === "paperSize" ? "grid-cols-2" : "grid-cols-3",
+											key === "paperSize" || key === "template" ? "grid-cols-2" : "grid-cols-3",
 										)}
 									>
 										{Object.entries(values).map(([value, text]) => (

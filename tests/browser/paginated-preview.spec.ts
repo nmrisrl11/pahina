@@ -1,4 +1,6 @@
 import { expect, type Page, test } from "@playwright/test";
+import { readFile } from "node:fs/promises";
+import JSZip from "jszip";
 import { createBlankResume } from "../../src/data/sample-resume";
 import type { ResumeDocument } from "../../src/schemas/resume-schema";
 
@@ -127,6 +129,79 @@ for (const paperSize of ["a4", "letter"] as const) {
 			}
 		});
 	}
+}
+
+for (const paperSize of ["a4", "letter"] as const) {
+	test(`prints and exports the Classic template on ${paperSize}`, async ({ page }, testInfo) => {
+		await page.setViewportSize({ width: 1440, height: 900 });
+		const resume = createBlankResume("Pagination fixture");
+		resume.basics.fullName = "Mara Reyes";
+		resume.basics.headline = "Product Designer";
+		resume.basics.email = "mara@example.com";
+		resume.basics.links = [
+			{ id: "portfolio", label: "Portfolio", url: "https://example.com/mara", visible: true },
+		];
+		resume.appearance.paperSize = paperSize;
+		const pageTwo = paperSize === "a4" ? "Work Experience" : "Second role";
+		if (paperSize === "a4") {
+			resume.summary = Array(38)
+				.fill("Designed accessible forms and reviewed usability findings.")
+				.join("\n");
+			resume.experience = [role("first", "First role", 16)];
+		} else {
+			resume.experience = [role("first", "First role", 29), role("second", "Second role", 25)];
+		}
+		await openResume(page, resume);
+		const preview = page.getByRole("region", { name: "Scrollable resume preview" });
+		const sheet = preview.getByRole("article", { name: "Resume sheet" });
+		await page.getByRole("button", { name: "Layout", exact: true }).click();
+		const styles = page.getByRole("group", { name: "Page style", exact: true });
+		await expect(page.getByRole("radio", { name: "Original", exact: true })).toBeChecked();
+		await styles.getByRole("radio", { name: "Classic", exact: true }).click();
+		await page.keyboard.press("Escape");
+		await expect(sheet).toHaveAttribute("data-sheet-template", "classic");
+		await expect(page.getByText("Saved locally", { exact: true })).toBeVisible();
+		await page.reload();
+		await expect(sheet).toHaveAttribute("data-sheet-template", "classic");
+		await expect(sheet.locator("header")).toHaveCSS("text-align", "center");
+		await expect(sheet.getByRole("link", { name: "Portfolio" })).toHaveAttribute(
+			"href",
+			"https://example.com/mara",
+		);
+		const frames = preview.locator(".resume-preview-page");
+		await expect(frames).toHaveCount(2);
+		const start = sheet.getByRole("heading", { name: pageTwo, exact: true });
+		await expect
+			.poll(async () => {
+				const secondPage = (await frames.nth(1).boundingBox())!;
+				const heading = (await start.boundingBox())!;
+				const scale = secondPage.width / (paperSize === "a4" ? (210 * 96) / 25.4 : 8.5 * 96);
+				return Math.abs((heading.y - secondPage.y) / scale - (15 * 96) / 25.4);
+			})
+			.toBeLessThan(1);
+
+		const downloading = page.waitForEvent("download");
+		await openExport(page, "Download PDF");
+		await (await downloading).saveAs(testInfo.outputPath("classic-direct.pdf"));
+		await printPdf(page, testInfo.outputPath("classic-print.pdf"), pageTwo);
+
+		if (paperSize === "a4") {
+			const downloadingWord = page.waitForEvent("download");
+			await openExport(page, "Word (.docx)");
+			const word = await JSZip.loadAsync(await readFile(await (await downloadingWord).path()));
+			const document = await word.file("word/document.xml")!.async("string");
+			const wordStyles = await word.file("word/styles.xml")!.async("string");
+			const relationships = await word.file("word/_rels/document.xml.rels")!.async("string");
+			expect(document).toMatch(/w:jc w:val="center"/u);
+			expect(document).toMatch(/Mara Reyes[\s\S]*Summary[\s\S]*Work Experience/u);
+			expect(wordStyles).toContain('w:color="52525B"');
+			expect(relationships).toContain("https://example.com/mara");
+
+			await page.getByRole("button", { name: "Layout", exact: true }).click();
+			await styles.getByRole("radio", { name: "Original", exact: true }).click();
+			await expect(sheet).not.toHaveAttribute("data-sheet-template");
+		}
+	});
 }
 
 test("keeps a continuous, printable preview when an entry has to split", async ({

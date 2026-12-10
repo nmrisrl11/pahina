@@ -15,7 +15,7 @@ export function DocumentSheet({
 	ref?: Ref<HTMLElement>;
 	children: ReactNode;
 }) {
-	const { paperSize, margin, density, preset } = appearance;
+	const { paperSize, margin, density, preset, template } = appearance;
 	return (
 		<article
 			ref={ref}
@@ -25,6 +25,7 @@ export function DocumentSheet({
 			data-sheet-margin={margin}
 			data-sheet-density={density}
 			data-sheet-preset={preset}
+			data-sheet-template={template}
 			aria-label={label}
 		>
 			<SheetHeader basics={basics} />
