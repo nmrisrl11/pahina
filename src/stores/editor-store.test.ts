@@ -413,9 +413,7 @@ describe("editor store", () => {
 		expect(reopened.getActiveResume()).toBeNull();
 
 		random.mockReturnValue(0.3);
-		await Promise.all([actions.createSampleResume(), reopened.createSampleResume()]);
-
-		const sample = reopened.getActiveResume();
+		const sample = await actions.createSampleResume();
 		expect(sample).toMatchObject({
 			title: "Sample resume",
 			isSample: true,
@@ -425,6 +423,13 @@ describe("editor store", () => {
 		expect(actions.getActiveResume()).toEqual(sample);
 		expect(await resumeRepository.list()).toEqual([sample]);
 		expect((await initializedEditor()).getState().getActiveResume()).toEqual(sample);
+
+		const another = await reopened.createSampleResume();
+		expect(another.id).not.toBe(sample.id);
+		expect(reopened.getActiveResume()).toEqual(another);
+		const resumes = await resumeRepository.list();
+		expect(resumes).toHaveLength(2);
+		expect(resumes).toEqual(expect.arrayContaining([another, sample]));
 	});
 
 	it("can retry sample creation after the active selection fails to save", async () => {

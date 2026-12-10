@@ -8,7 +8,6 @@ import {
 	FileTextIcon,
 	MinusIcon,
 	PencilIcon,
-	PlusIcon,
 	SearchIcon,
 	Trash2Icon,
 } from "lucide-react";
@@ -47,6 +46,7 @@ import { Field, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { resumeRepository, type ResumeSummary } from "@/db/repositories/resume-repository";
 import { downloadSelectedId, LibrarySelectionBar } from "@/features/library/library-selection-bar";
+import { ResumeStarterPicker } from "@/features/library/resume-starter-picker";
 import { ThemeMenu } from "@/features/settings/theme-menu";
 import { BackupMenu, WorkspaceBrand } from "@/features/workspace/workspace-controls";
 import { WorkspaceStorageError } from "@/features/workspace/workspace-loaders";
@@ -358,8 +358,8 @@ export function ResumeLibrary() {
 	}, [focusLibrary, loading]);
 
 	const openCreated = useCallback(
-		(resume: { id: string } | null) => {
-			if (resume) void navigate(resumePath(resume.id));
+		({ id }: { id: string }) => {
+			void navigate(resumePath(id));
 		},
 		[navigate],
 	);
@@ -370,9 +370,20 @@ export function ResumeLibrary() {
 		[onError, openCreated],
 	);
 
-	function createBlank() {
-		void editorStore.getState().createResume().then(openCreated).catch(onError);
-	}
+	const createAction = (
+		<ResumeStarterPicker
+			disabled={busy}
+			onCreate={async (kind) => {
+				const editor = editorStore.getState();
+				const create = {
+					original: editor.createResume,
+					"early-career": editor.createEarlyCareerResume,
+					sample: editor.createSampleResume,
+				};
+				openCreated(await create[kind]());
+			}}
+		/>
+	);
 
 	function updateSearch(value: string) {
 		setSelectedIds(emptySelection);
@@ -465,25 +476,9 @@ export function ResumeLibrary() {
 					>
 						Library
 					</h1>
-					{resumes.length > 0 && (
-						<Button
-							type="button"
-							className="min-h-11 rounded-md px-3.5"
-							disabled={busy}
-							onClick={createBlank}
-						>
-							<PlusIcon data-icon="inline-start" /> New blank
-						</Button>
-					)}
+					{resumes.length > 0 && createAction}
 				</div>
-				{!loading && resumes.length === 0 && (
-					<EmptyWorkspace
-						onCreateBlank={createBlank}
-						onCreateSample={() => {
-							void editorStore.getState().createSampleResume().then(openCreated).catch(onError);
-						}}
-					/>
-				)}
+				{!loading && resumes.length === 0 && <EmptyWorkspace createAction={createAction} />}
 				{resumes.length > 0 && (
 					<div className="flex min-w-0 flex-wrap items-center gap-2">
 						<Field className="min-w-0 flex-1 basis-36 sm:max-w-xs">

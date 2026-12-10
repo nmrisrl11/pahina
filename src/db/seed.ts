@@ -6,15 +6,9 @@ import { resumeDocumentSchema, type ResumeDocument } from "@/schemas/resume-sche
 export async function seedInitialResume(): Promise<ResumeDocument | undefined> {
 	if ((await settingsRepository.get()).hasInitializedWorkspace) return undefined;
 
-	return createSampleInEmptyWorkspace({ firstRunOnly: true });
-}
-
-export function createSampleInEmptyWorkspace({ firstRunOnly = false } = {}): Promise<
-	ResumeDocument | undefined
-> {
 	return db.transaction("rw", db.resumes, db.resumeSummaries, db.settings, async () => {
 		const settings = await settingsRepository.get();
-		if (firstRunOnly && settings.hasInitializedWorkspace) return undefined;
+		if (settings.hasInitializedWorkspace) return undefined;
 
 		if ((await db.resumes.count()) > 0) {
 			if (!settings.hasInitializedWorkspace) {
@@ -23,13 +17,21 @@ export function createSampleInEmptyWorkspace({ firstRunOnly = false } = {}): Pro
 			return undefined;
 		}
 
-		const sample = resumeDocumentSchema.parse(createSampleResume());
-		await db.resumes.add(sample);
-		await db.resumeSummaries.add(toResumeSummary(sample));
-		await settingsRepository.update({
-			hasInitializedWorkspace: true,
-			lastActiveResumeId: sample.id,
-		});
-		return sample;
+		return writeSample();
 	});
+}
+
+export function addSampleResume(): Promise<ResumeDocument> {
+	return db.transaction("rw", db.resumes, db.resumeSummaries, db.settings, writeSample);
+}
+
+async function writeSample() {
+	const sample = resumeDocumentSchema.parse(createSampleResume());
+	await db.resumes.add(sample);
+	await db.resumeSummaries.add(toResumeSummary(sample));
+	await settingsRepository.update({
+		hasInitializedWorkspace: true,
+		lastActiveResumeId: sample.id,
+	});
+	return sample;
 }

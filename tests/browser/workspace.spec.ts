@@ -59,7 +59,11 @@ test("shows export progress for a slow PDF and reports the browser handoff", asy
 	try {
 		await page.goto("/");
 		await page.getByRole("link", { name: "Library", exact: true }).click();
-		await page.getByRole("button", { name: "New blank" }).click();
+		await page.getByRole("button", { name: "New resume" }).click();
+		await page
+			.getByRole("dialog", { name: "New resume" })
+			.getByRole("button", { name: "Original", exact: true })
+			.click();
 		await expect(page.getByRole("heading", { name: "Untitled resume" })).toBeVisible();
 		expect(pdfRequests).toEqual([]);
 
@@ -102,6 +106,91 @@ test("shows export progress for a slow PDF and reports the browser handoff", asy
 		exporter.release();
 		worker.release();
 	}
+});
+
+test("creates a blank or Early Career resume and switches its page style independently", async ({
+	page,
+}) => {
+	await page.setViewportSize({ width: 390, height: 844 });
+	await page.goto("/");
+	const library = page.getByRole("link", { name: "Library", exact: true });
+	await library.click();
+	const starter = page.getByRole("button", { name: "New resume", exact: true });
+	await starter.click();
+	const picker = page.getByRole("dialog", { name: "New resume" });
+	await expect(picker.getByRole("button", { name: "Early Career", exact: true })).toBeVisible();
+	await page.keyboard.press("Escape");
+	await expect(picker).toBeHidden();
+	await expect(starter).toBeFocused();
+
+	const layout = page.getByRole("button", { name: "Layout", exact: true });
+	const styles = page.getByRole("group", { name: "Page style", exact: true });
+	await page.getByRole("button", { name: "New resume", exact: true }).click();
+	await page
+		.getByRole("dialog", { name: "New resume" })
+		.getByRole("button", { name: "Original", exact: true })
+		.click();
+	await expect(page.getByRole("heading", { name: "Untitled resume", exact: true })).toBeVisible();
+	await expect(picker).toHaveCount(0);
+	await layout.click();
+	await expect(styles.getByRole("radio", { name: "Original", exact: true })).toBeChecked();
+	await page.keyboard.press("Escape");
+
+	await library.click();
+	await starter.click();
+	await picker.getByRole("button", { name: "Early Career", exact: true }).click();
+	const title = page.getByRole("heading", { name: "Early Career resume", exact: true });
+	await expect(title).toBeFocused();
+	const name = page.getByRole("textbox", { name: "Full name", exact: true });
+	await expect(name).not.toBeEmpty();
+	const sampleName = await name.inputValue();
+	await expect(page.getByRole("textbox", { name: "Email", exact: true })).toHaveValue(
+		/@example\.com$/u,
+	);
+	await expect(page.getByRole("note")).toContainText("Replace the sample contact details");
+	await page.getByRole("tab", { name: "Preview", exact: true }).click();
+	await expect(
+		page
+			.getByRole("article", { name: "Resume sheet" })
+			.getByRole("heading", { name: sampleName, exact: true }),
+	).toBeVisible();
+	await page.reload();
+	await expect(title).toBeVisible();
+	await expect(name).toHaveValue(sampleName);
+	await expect(page.getByRole("note")).toContainText("Replace the sample contact details");
+	const sections = page.locator('[data-slot="accordion-trigger"]').filter({
+		hasText: /^(Education|Work Experience|Leadership|Skills|Interests)$/u,
+	});
+	await expect(sections).toHaveText([
+		"Education",
+		"Work Experience",
+		"Leadership",
+		"Skills",
+		"Interests",
+	]);
+	await layout.click();
+	await expect(styles.getByRole("radio", { name: "Classic", exact: true })).toBeChecked();
+	await styles.getByRole("radio", { name: "Original", exact: true }).click();
+	await page.keyboard.press("Escape");
+	await expect(sections).toHaveText([
+		"Education",
+		"Work Experience",
+		"Leadership",
+		"Skills",
+		"Interests",
+	]);
+
+	await library.click();
+	await starter.click();
+	await picker.getByRole("button", { name: "Try a sample", exact: true }).click();
+	await expect(page.getByRole("heading", { name: "Sample resume", exact: true })).toBeVisible();
+	await expect(name).not.toBeEmpty();
+	await library.click();
+	await expect(
+		page
+			.getByRole("list", { name: "Saved resumes" })
+			.getByRole("link", { name: /^Sample resume/u }),
+	).toHaveCount(2);
 });
 
 test("guards an unsaved edit and flushes it on pagehide", async ({ page }) => {
@@ -388,7 +477,11 @@ test("searches and sorts resumes without losing the Library view on return", asy
 	await page.getByRole("button", { name: "Save title" }).click();
 	await expect(rows.first()).toContainText("Alpha application");
 
-	await page.getByRole("button", { name: "New blank" }).click();
+	await page.getByRole("button", { name: "New resume" }).click();
+	await page
+		.getByRole("dialog", { name: "New resume" })
+		.getByRole("button", { name: "Original", exact: true })
+		.click();
 	await library.click();
 	await expect(rows.first()).toContainText("Untitled resume");
 	await page.getByRole("button", { name: "Sort resumes, Last edited" }).press("Enter");
@@ -452,7 +545,7 @@ for (const width of [320, 820, 1440]) {
 		const theme = topBar.getByRole("button", { name: /^Theme:/u });
 		const newResume = page
 			.getByRole("main")
-			.getByRole("button", { name: "New blank", exact: true });
+			.getByRole("button", { name: "New resume", exact: true });
 		await expect(transfer).toBeInViewport();
 		await expect(backup).toHaveText("Backup");
 		await expect(theme).toHaveText("Theme");

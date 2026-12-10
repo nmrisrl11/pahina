@@ -2,6 +2,7 @@ import { memo } from "react";
 import { useStore } from "zustand";
 import { useShallow } from "zustand/react/shallow";
 import { FieldGroup } from "@/components/ui/field";
+import { hasEarlyCareerSampleContact } from "@/data/resume-starters";
 import { editorId, EditorField, EditorPanel } from "@/features/editor/editor-controls";
 import { EditorList, type EditItem, type ItemFieldsProps } from "@/features/editor/editor-list";
 import { getResumeLinkHref } from "@/lib/resume-link";
@@ -120,9 +121,17 @@ function ContactLinks() {
 }
 
 export function ContactSection() {
+	const hasSampleContact = useStore(editorStore, ({ draft }) =>
+		draft ? hasEarlyCareerSampleContact(draft.basics) : false,
+	);
 	return (
 		<EditorPanel sectionId={contactPanelId} title="Header & Contact">
 			<div className="flex flex-col gap-5">
+				{hasSampleContact && (
+					<p role="note" className="text-sm text-muted-foreground">
+						Replace the sample contact details with your own before sending this resume.
+					</p>
+				)}
 				<ContactDetails />
 				<ContactLinks />
 			</div>

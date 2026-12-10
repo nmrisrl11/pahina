@@ -1,6 +1,5 @@
-import { CircleAlertIcon, PlusIcon } from "lucide-react";
+import { CircleAlertIcon } from "lucide-react";
 import { type ReactNode, useEffect, useRef } from "react";
-import { Button } from "@/components/ui/button";
 import {
 	Empty,
 	EmptyContent,
@@ -8,16 +7,7 @@ import {
 	EmptyHeader,
 	EmptyMedia,
 } from "@/components/ui/empty";
-import { useStore } from "zustand";
-import { editorStore } from "@/stores/editor-store";
-
-type EmptyWorkspaceProps = {
-	onCreateBlank: () => void;
-	onCreateSample: () => void;
-};
-
-export function EmptyWorkspace({ onCreateBlank, onCreateSample }: EmptyWorkspaceProps) {
-	const busy = useStore(editorStore, (state) => state.isTransitioning);
+export function EmptyWorkspace({ createAction }: { createAction: ReactNode }) {
 	return (
 		<Empty className="page-state min-h-0 overflow-y-auto" data-print-hide="true">
 			<EmptyMedia className="page-state-art mb-0" aria-hidden="true">
@@ -27,23 +17,10 @@ export function EmptyWorkspace({ onCreateBlank, onCreateSample }: EmptyWorkspace
 			<EmptyHeader className="page-state-copy">
 				<h2 className="page-state-heading">No resumes yet</h2>
 				<EmptyDescription className="page-state-description">
-					Have a backup? Import it from the Backup menu.
+					Start a resume or restore one from the Backup menu.
 				</EmptyDescription>
 			</EmptyHeader>
-			<EmptyContent className="flex-row flex-wrap justify-center gap-2">
-				<Button type="button" className="page-state-action" disabled={busy} onClick={onCreateBlank}>
-					<PlusIcon data-icon="inline-start" /> New blank
-				</Button>
-				<Button
-					type="button"
-					variant="ghost"
-					className="page-state-action"
-					disabled={busy}
-					onClick={onCreateSample}
-				>
-					Try a sample
-				</Button>
-			</EmptyContent>
+			<EmptyContent>{createAction}</EmptyContent>
 		</Empty>
 	);
 }

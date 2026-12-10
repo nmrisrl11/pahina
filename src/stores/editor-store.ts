@@ -2,10 +2,11 @@ import { shallow } from "zustand/shallow";
 import { createStore } from "zustand/vanilla";
 import { temporal } from "zundo";
 import { createBlankResume } from "@/data/sample-resume";
+import { createEarlyCareerResume } from "@/data/resume-starters";
 import { resumeRepository, ResumeUnavailableError } from "@/db/repositories/resume-repository";
 import { resumeSnapshotRepository } from "@/db/repositories/resume-snapshot-repository";
 import { settingsRepository } from "@/db/repositories/settings-repository";
-import { createSampleInEmptyWorkspace, seedInitialResume } from "@/db/seed";
+import { addSampleResume, seedInitialResume } from "@/db/seed";
 import { readCoverLetters } from "@/lib/cover-letters";
 import {
 	coreSectionTitles,
@@ -48,7 +49,8 @@ interface EditorState {
 	initialize(options?: { restoreActive?: boolean }): Promise<string | undefined>;
 	openResume(id: string, signal?: AbortSignal): Promise<ResumeDocument>;
 	createResume(title?: string): Promise<ResumeDocument>;
-	createSampleResume(): Promise<ResumeDocument | null>;
+	createEarlyCareerResume(): Promise<ResumeDocument>;
+	createSampleResume(): Promise<ResumeDocument>;
 	duplicateResume(id: string, title?: string): Promise<ResumeDocument>;
 	saveSnapshot(id: string, name: string): Promise<void>;
 	renameResume(id: string, title: string): Promise<void>;
@@ -161,23 +163,14 @@ export function createEditorStore() {
 						return resume;
 					}),
 				createResume: (title) =>
-					runWorkspace(async () => {
-						const resume = await resumeRepository.create(
-							createBlankResume(title?.trim() || undefined),
-						);
-						await activate(resume);
-						return resume;
-					}),
+					runWorkspace(() => createAndActivate(createBlankResume(title?.trim() || undefined))),
+				createEarlyCareerResume: () =>
+					runWorkspace(() => createAndActivate(createEarlyCareerResume())),
 				createSampleResume: () =>
 					runWorkspace(async () => {
-						const sample = await createSampleInEmptyWorkspace();
-						if (sample) {
-							resetDraft(sample);
-						} else {
-							const settings = await settingsRepository.get();
-							await selectFallback(settings.lastActiveResumeId, true);
-						}
-						return get().getActiveResume();
+						const sample = await addSampleResume();
+						resetDraft(sample);
+						return sample;
 					}),
 				duplicateResume: (id, title) =>
 					runWorkspace(async () => {
@@ -503,6 +496,12 @@ export function createEditorStore() {
 		} finally {
 			history.resume();
 		}
+	}
+
+	async function createAndActivate(content: ResumeContent) {
+		const resume = await resumeRepository.create(content);
+		await activate(resume);
+		return resume;
 	}
 
 	async function activate(resume: ResumeDocument | null, signal?: AbortSignal) {

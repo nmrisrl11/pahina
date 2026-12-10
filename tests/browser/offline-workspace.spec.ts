@@ -130,7 +130,11 @@ test("downloads PDF on demand and reuses the downloaded renderer offline", async
 	await page.goto("/");
 	await expect(page.getByText("Pahina is ready to use offline.")).toBeVisible();
 	await page.getByRole("link", { name: "Library", exact: true }).click();
-	await page.getByRole("button", { name: "New blank", exact: true }).click();
+	await page.getByRole("button", { name: "New resume", exact: true }).click();
+	await page
+		.getByRole("dialog", { name: "New resume" })
+		.getByRole("button", { name: "Original", exact: true })
+		.click();
 	await page.getByRole("textbox", { name: "Full name" }).fill("Mara Reyes");
 	await expect(page.getByText("Saved locally", { exact: true })).toBeVisible();
 	const openPdf = async () => {

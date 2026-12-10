@@ -80,7 +80,11 @@ test("reveals selection next to the menu without moving the resume on mouse-firs
 	await page.goto("/");
 	const library = page.getByRole("link", { name: "Library", exact: true });
 	await library.click();
-	await page.getByRole("button", { name: "New blank" }).click();
+	await page.getByRole("button", { name: "New resume" }).click();
+	await page
+		.getByRole("dialog", { name: "New resume" })
+		.getByRole("button", { name: "Original", exact: true })
+		.click();
 	await library.click();
 
 	const heading = page.getByRole("heading", { name: "Library" });
@@ -264,7 +268,11 @@ test.describe("Library selection on a touch viewport", () => {
 		await expect(library).toBeVisible();
 		const sampleUrl = page.url();
 		await library.tap();
-		await page.getByRole("button", { name: "New blank" }).tap();
+		await page.getByRole("button", { name: "New resume" }).tap();
+		await page
+			.getByRole("dialog", { name: "New resume" })
+			.getByRole("button", { name: "Original", exact: true })
+			.tap();
 		await library.tap();
 		const sampleControl = page.locator("label").filter({
 			has: page.getByRole("checkbox", { name: "Select Sample resume", exact: true }),
@@ -326,6 +334,14 @@ test.describe("Library selection on a touch viewport", () => {
 		await editor.clock.resume();
 		await expect(page.getByRole("heading", { name: "No resumes yet" })).toBeVisible();
 		await expect(page.getByRole("heading", { name: "Library" })).toBeFocused();
+		const newResume = page.getByRole("button", { name: "New resume", exact: true });
+		await newResume.click();
+		const starterPicker = page.getByRole("dialog", { name: "New resume", exact: true });
+		await expect(
+			starterPicker.getByRole("button", { name: "Try a sample", exact: true }),
+		).toBeVisible();
+		await page.keyboard.press("Escape");
+		await expect(newResume).toBeFocused();
 		await expect(editor.getByText("Changes are unsaved", { exact: true })).toBeVisible();
 		await expect(name).toHaveValue("Draft from the other tab");
 		const draft = await exportBackup(editor, "Export draft");

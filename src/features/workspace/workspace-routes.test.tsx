@@ -101,9 +101,7 @@ it("distinguishes an unknown route from an empty resume library", async () => {
 	const { EmptyWorkspace } = await import("@/features/workspace/workspace-states");
 	const instance = await open("/unknown-route");
 	const unknown = markup(instance);
-	const empty = renderToStaticMarkup(
-		<EmptyWorkspace onCreateBlank={vi.fn()} onCreateSample={vi.fn()} />,
-	);
+	const empty = renderToStaticMarkup(<EmptyWorkspace createAction={<button>New resume</button>} />);
 
 	expect(unknown).toContain("Page not found");
 	expect(unknown).not.toContain("No resumes yet");
