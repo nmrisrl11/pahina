@@ -74,12 +74,12 @@ export function BackupMenu({
 					{includeCurrent && (
 						<DropdownMenuItem
 							onSelect={() => {
-								try {
-									if (exportActiveResume())
-										showNotice({ message: "Backup download started", download: true });
-								} catch (error) {
-									onError(error);
-								}
+								void exportActiveResume()
+									.then((exported) => {
+										if (exported)
+											showNotice({ message: "Backup download started", download: true });
+									})
+									.catch(onError);
 							}}
 						>
 							<DownloadIcon />

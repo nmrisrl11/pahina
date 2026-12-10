@@ -85,6 +85,13 @@ test("exports and imports a selected JSON backup on first use offline", async ({
 	await expect(page.getByText("Pahina is ready to use offline.")).toBeVisible();
 	await context.setOffline(true);
 	await page.reload();
+	await page.getByRole("button", { name: /^Resume switcher:/u }).click();
+	await page.getByRole("menuitem", { name: "Snapshots", exact: true }).click();
+	const snapshots = page.getByRole("dialog", { name: "Resume snapshots" });
+	await snapshots.getByRole("textbox", { name: "Snapshot name" }).fill("Saved offline");
+	await snapshots.getByRole("button", { name: "Save snapshot" }).click();
+	await expect(snapshots.getByText("Snapshot saved")).toBeVisible();
+	await page.keyboard.press("Escape");
 	await page.getByRole("link", { name: "Library", exact: true }).click();
 	await page.getByRole("link", { name: /^Sample resume/u }).hover();
 	await page
@@ -119,8 +126,12 @@ test("exports and imports a selected JSON backup on first use offline", async ({
 		mimeType: "application/json",
 		buffer: await readFile(await backup.path()),
 	});
+	await expect(page.getByRole("dialog").getByRole("status")).toContainText("Includes 1 snapshot.");
 	await page.getByRole("button", { name: "Merge resumes" }).click();
-	await expect(page.getByRole("link", { name: /^Sample resume \(Imported\)/u })).toBeVisible();
+	await page.getByRole("link", { name: /^Sample resume \(Imported\)/u }).click();
+	await page.getByRole("button", { name: /^Resume switcher:/u }).click();
+	await page.getByRole("menuitem", { name: "Snapshots", exact: true }).click();
+	await expect(page.getByRole("button", { name: /^Saved offline /u })).toBeVisible();
 });
 
 test("downloads PDF on demand and reuses the downloaded renderer offline", async ({

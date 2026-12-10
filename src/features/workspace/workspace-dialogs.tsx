@@ -174,7 +174,9 @@ function ImportDialog({
 		setError(undefined);
 		setBusy(true);
 		try {
-			const resumes = await editorStore.getState().importResumes(parsed.data, mode);
+			const resumes = await editorStore
+				.getState()
+				.importResumes(parsed.data, mode, parsed.snapshots);
 			onImported(resumes.length);
 			onClose();
 		} catch (cause) {
@@ -189,6 +191,7 @@ function ImportDialog({
 	const remainingIssues = Math.max(0, issues.length - visibleIssueLimit);
 	const valid = parsed?.success === true;
 	const count = valid ? parsed.data.length : 0;
+	const snapshotCount = valid ? (parsed.snapshots?.length ?? 0) : 0;
 	const backupError = issues.length === 1 && issues[0].path === "" ? issues[0].message : null;
 
 	return (
@@ -206,7 +209,7 @@ function ImportDialog({
 				<DialogHeader className="pr-8">
 					<DialogTitle className="text-lg">Import JSON</DialogTitle>
 					<DialogDescription>
-						Open a Pahina backup to bring its resumes into this browser.
+						Open a Pahina backup to bring its resumes and saved snapshots into this browser.
 					</DialogDescription>
 				</DialogHeader>
 				<div className="grid min-w-0 gap-3">
@@ -259,6 +262,11 @@ function ImportDialog({
 									{count === 0
 										? "This backup contains no resumes."
 										: `${count} ${count === 1 ? "resume" : "resumes"} ready to import.`}
+								</p>
+							)}
+							{snapshotCount > 0 && (
+								<p className="mt-1 ps-6 text-muted-foreground">
+									Includes {snapshotCount} {snapshotCount === 1 ? "snapshot" : "snapshots"}.
 								</p>
 							)}
 						</div>
@@ -341,7 +349,8 @@ function ImportDialog({
 						<AlertDialogHeader>
 							<AlertDialogTitle>Replace all local resumes?</AlertDialogTitle>
 							<AlertDialogDescription>
-								The backup will replace the resumes and remove their snapshots from this browser.
+								This removes the current resumes and snapshots from this browser, then restores the
+								resumes and any snapshots saved in the backup.
 							</AlertDialogDescription>
 						</AlertDialogHeader>
 						<AlertDialogFooter>

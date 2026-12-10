@@ -5,13 +5,25 @@ import { createBlankResume } from "../../src/data/sample-resume";
 import type { BackupEnvelope } from "../../src/schemas/backup-schema";
 import type { ResumeDocument } from "../../src/schemas/resume-schema";
 
-async function importResumes(page: Page, resumes: ResumeDocument[]) {
-	const envelope: BackupEnvelope = {
-		app: "pahina",
-		exportVersion: 1,
+async function importResumes(page: Page, resumes: ResumeDocument[], withSnapshots = false) {
+	const metadata = {
+		app: "pahina" as const,
 		exportedAt: new Date().toISOString(),
 		resumes,
 	};
+	const envelope: BackupEnvelope = withSnapshots
+		? {
+				...metadata,
+				exportVersion: 2,
+				snapshots: resumes.map((resume) => ({
+					id: crypto.randomUUID(),
+					resumeId: resume.id,
+					name: `${resume.title} history`,
+					createdAt: 123,
+					resume,
+				})),
+			}
+		: { ...metadata, exportVersion: 1 };
 	await importBackup(page, Buffer.from(JSON.stringify(envelope)));
 }
 
@@ -150,7 +162,7 @@ test.describe("batch downloads on touch", () => {
 		first.sectionOrder[0].visible = false;
 		const second = resumeWithName("Second draft");
 		const unselected = resumeWithName("Unselected draft");
-		await importResumes(page, [first, second, unselected]);
+		await importResumes(page, [first, second, unselected], true);
 		for (const resume of [first, second]) {
 			await page
 				.locator("label")
@@ -190,6 +202,9 @@ test.describe("batch downloads on touch", () => {
 		expect(backup.filename).toMatch(/^Pahina Selected Backup - .*\.json$/u);
 		const envelope = JSON.parse(backup.bytes.toString()) as BackupEnvelope;
 		expect(envelope.resumes.map(({ id }) => id)).toEqual([first.id, second.id]);
+		expect(
+			envelope.exportVersion === 2 && envelope.snapshots.map(({ resumeId }) => resumeId).sort(),
+		).toEqual([first.id, second.id].sort());
 		expect(envelope.resumes[0].summary).toBe("Private draft text.");
 		expect(envelope.resumes[0].sectionOrder[0].visible).toBe(false);
 		await backupDialog.getByRole("button", { name: "Done", exact: true }).tap();

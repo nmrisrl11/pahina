@@ -10,7 +10,7 @@ import {
 import { useStore } from "zustand";
 import { Button } from "@/components/ui/button";
 import { LibraryLink } from "@/features/library/library-link";
-import { exportActiveResume } from "@/features/workspace/workspace-backup";
+import { exportActiveDraft } from "@/features/workspace/workspace-backup";
 import { WorkspaceStorageError } from "@/features/workspace/workspace-loaders";
 import { WorkspaceRecovery } from "@/features/workspace/workspace-states";
 import { AppFeatureLoadError } from "@/lib/load-app-feature";
@@ -80,7 +80,7 @@ function RetryRoute({
 						className="page-state-action touch-manipulation"
 						onClick={() => {
 							try {
-								exportActiveResume();
+								exportActiveDraft();
 								setExportFailed(false);
 							} catch {
 								setExportFailed(true);

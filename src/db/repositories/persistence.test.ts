@@ -76,6 +76,24 @@ describe("resume snapshots", () => {
 		expect(await resumeSnapshotRepository.list(copy.id)).toEqual([]);
 	});
 
+	it("rejects invalid snapshot associations before replacing the workspace", async () => {
+		const first = await resumeRepository.create(createBlankResume("First"));
+		const second = await resumeRepository.create(createBlankResume("Second"));
+		const snapshot = await resumeSnapshotRepository.create("Saved version", first);
+		await expect(
+			resumeRepository.importMany([first], "replace", [{ ...snapshot, resume: second }]),
+		).rejects.toThrow("This snapshot must belong to a resume in the backup.");
+		await expect(resumeRepository.importMany([second], "replace", [snapshot])).rejects.toThrow(
+			"This snapshot must belong to a resume in the backup.",
+		);
+		await expect(
+			resumeRepository.importMany([first], "replace", [snapshot, snapshot]),
+		).rejects.toThrow("Snapshot IDs in this backup must be unique.");
+
+		expect(await resumeRepository.getById(second.id)).toEqual(second);
+		expect(await resumeSnapshotRepository.list(first.id)).toEqual([snapshot]);
+	});
+
 	it("rejects stale revisions and removes history on source deletion or workspace replacement", async () => {
 		const first = await resumeRepository.create(createBlankResume("First"));
 		const second = await resumeRepository.create(createBlankResume("Second"));

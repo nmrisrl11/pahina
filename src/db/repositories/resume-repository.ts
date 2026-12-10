@@ -1,5 +1,6 @@
 import { db, toResumeSummary, type ResumeSummary } from "@/db/db";
 import { settingsRepository } from "@/db/repositories/settings-repository";
+import { snapshotBackupContentsSchema } from "@/schemas/backup-schema";
 import {
 	resumeDocumentSchema,
 	resumeTitleLimit,
@@ -29,6 +30,25 @@ export const resumeRepository = {
 	async list(): Promise<ResumeDocument[]> {
 		// Read the index in one batch, including on engines without reverse getAll().
 		return (await db.resumes.orderBy("updatedAt").toArray()).reverse();
+	},
+
+	async readBackup(ids?: readonly string[]) {
+		return db.transaction("r", db.resumes, db.resumeSnapshots, async () => {
+			if (!ids) {
+				const resumes = await resumeRepository.list();
+				const snapshots = await db.resumeSnapshots.toArray();
+				return { resumes, snapshots };
+			}
+
+			const resumes = (await resumeRepository.getByIds(ids)).filter(
+				(resume) => resume !== undefined,
+			);
+			const snapshots = await db.resumeSnapshots
+				.where("resumeId")
+				.anyOf(resumes.map(({ id }) => id))
+				.toArray();
+			return { resumes, snapshots };
+		});
 	},
 
 	async listSummaries(): Promise<ResumeSummary[]> {
@@ -146,8 +166,11 @@ export const resumeRepository = {
 	async importMany(
 		inputs: readonly unknown[],
 		mode: "merge" | "replace",
+		snapshotInputs?: readonly unknown[],
 	): Promise<ResumeDocument[]> {
-		const resumes = resumeDocumentSchema.array().parse(inputs);
+		const { resumes, snapshots } = snapshotInputs
+			? snapshotBackupContentsSchema.parse({ resumes: inputs, snapshots: snapshotInputs })
+			: { resumes: resumeDocumentSchema.array().parse(inputs), snapshots: [] };
 
 		if (mode === "replace") {
 			return db.transaction(
@@ -162,6 +185,7 @@ export const resumeRepository = {
 					await db.resumeSnapshots.clear();
 					await db.resumes.bulkAdd(resumes);
 					await db.resumeSummaries.bulkAdd(resumes.map(toResumeSummary));
+					await db.resumeSnapshots.bulkAdd(snapshots);
 
 					const settings = await settingsRepository.get();
 					const lastActiveResumeId = resumes.some(({ id }) => id === settings.lastActiveResumeId)
@@ -175,13 +199,17 @@ export const resumeRepository = {
 
 		if (resumes.length === 0) return resumes;
 
-		return db.transaction("rw", db.resumes, db.resumeSummaries, async () => {
+		const tables = snapshots.length
+			? [db.resumes, db.resumeSummaries, db.resumeSnapshots]
+			: [db.resumes, db.resumeSummaries];
+		return db.transaction("rw", tables, async () => {
 			const incomingIds = new Set(resumes.map(({ id }) => id));
 			const existingIds = await db.resumes
 				.where("id")
 				.anyOf([...incomingIds])
 				.primaryKeys();
 			const usedIds = new Set(existingIds);
+			const remappedResumeIds = new Map<string, string>();
 
 			for (const resume of resumes) {
 				if (usedIds.has(resume.id)) {
@@ -189,6 +217,7 @@ export const resumeRepository = {
 					while (incomingIds.has(newId) || usedIds.has(newId)) {
 						newId = crypto.randomUUID();
 					}
+					remappedResumeIds.set(resume.id, newId);
 					resume.id = newId;
 					resume.title += " (Imported)";
 				}
@@ -197,6 +226,30 @@ export const resumeRepository = {
 
 			await db.resumes.bulkAdd(resumes);
 			await db.resumeSummaries.bulkAdd(resumes.map(toResumeSummary));
+
+			if (snapshots.length) {
+				const snapshotIds = snapshots.map(({ id }) => id);
+				const usedSnapshotIds = new Set(snapshotIds);
+				const collisions = new Set(
+					await db.resumeSnapshots.where("id").anyOf(snapshotIds).primaryKeys(),
+				);
+				for (const snapshot of snapshots) {
+					if (collisions.has(snapshot.id)) {
+						let newId = crypto.randomUUID();
+						while (usedSnapshotIds.has(newId) || (await db.resumeSnapshots.get(newId))) {
+							newId = crypto.randomUUID();
+						}
+						snapshot.id = newId;
+						usedSnapshotIds.add(newId);
+					}
+					const parentId = remappedResumeIds.get(snapshot.resumeId);
+					if (parentId) {
+						snapshot.resumeId = parentId;
+						snapshot.resume.id = parentId;
+					}
+				}
+				await db.resumeSnapshots.bulkAdd(snapshots);
+			}
 			return resumes;
 		});
 	},

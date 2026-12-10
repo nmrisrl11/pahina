@@ -304,13 +304,16 @@ describe("editor store", () => {
 		actions.setSummary("First");
 		const saving = actions.flush();
 		actions.setSummary("Second");
-		const backup = actions.getWorkspaceBackupResumes();
+		const backup = actions.getWorkspaceBackup();
 		expect(spy).toHaveBeenCalledTimes(1);
 		expect(editor.getState().saveStatus).toBe("saving");
 		release();
 		await saving;
 
-		await expect(backup).resolves.toEqual([expect.objectContaining({ summary: "Second" })]);
+		await expect(backup).resolves.toEqual({
+			resumes: [expect.objectContaining({ summary: "Second" })],
+			snapshots: [],
+		});
 		expect(spy).toHaveBeenCalledTimes(2);
 		expect(editor.getState().saveStatus).toBe("saved");
 	});

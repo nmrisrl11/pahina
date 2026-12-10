@@ -14,7 +14,7 @@ import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { ResumeSaveConflictError } from "@/db/repositories/resume-repository";
-import { exportActiveResume } from "@/features/workspace/workspace-backup";
+import { exportActiveDraft } from "@/features/workspace/workspace-backup";
 import { InstallPahina } from "@/features/workspace/install-pahina";
 import {
 	resumePath,
@@ -64,7 +64,7 @@ function SaveError({ onError }: { onError: (error: unknown) => void }) {
 					size="sm"
 					onClick={() => {
 						try {
-							exportActiveResume();
+							exportActiveDraft();
 						} catch (cause) {
 							onError(cause);
 						}

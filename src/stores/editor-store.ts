@@ -14,6 +14,7 @@ import {
 	resumeTitleSchema,
 	type CoreSectionType,
 } from "@/schemas/resume-schema";
+import type { ResumeSnapshot } from "@/schemas/resume-snapshot-schema";
 import type {
 	BulletItem,
 	CoverLetter,
@@ -59,8 +60,9 @@ interface EditorState {
 	importResumes(
 		resumes: readonly ResumeDocument[],
 		mode: "merge" | "replace",
+		snapshots?: readonly ResumeSnapshot[],
 	): Promise<ResumeDocument[]>;
-	getWorkspaceBackupResumes(): Promise<ResumeDocument[]>;
+	getWorkspaceBackup(): ReturnType<typeof resumeRepository.readBackup>;
 	flush(): Promise<void>;
 	undo(): void;
 	redo(): void;
@@ -208,17 +210,17 @@ export function createEditorStore() {
 						if (activeId && ids.includes(activeId)) resetDraft(null);
 						return count;
 					}),
-				importResumes: (resumes, mode) =>
+				importResumes: (resumes, mode, snapshots) =>
 					runWorkspace(async () => {
 						const previousId = get().metadata?.id ?? null;
-						const imported = await resumeRepository.importMany(resumes, mode);
+						const imported = await resumeRepository.importMany(resumes, mode, snapshots);
 						if (mode === "replace") resetDraft(null);
 						if (mode === "replace" || !previousId) {
 							await selectFallback(previousId ?? imported[0]?.id ?? null);
 						}
 						return imported;
 					}),
-				getWorkspaceBackupResumes: () => runWorkspace(() => resumeRepository.list()),
+				getWorkspaceBackup: () => runWorkspace(() => resumeRepository.readBackup()),
 				flush,
 				undo: () => replay("undo"),
 				redo: () => replay("redo"),

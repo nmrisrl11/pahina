@@ -41,12 +41,13 @@ export async function startBatch(
 ): Promise<BatchResult> {
 	signal.throwIfAborted();
 	const date = new Date();
-	const resumes = await resumeRepository.getByIds(selection.map(({ id }) => id));
-	signal.throwIfAborted();
+	const ids = selection.map(({ id }) => id);
 	if (format === "json") {
-		const available = resumes.filter((resume) => resume !== undefined);
-		const missing = selection.flatMap(({ title }, index) =>
-			resumes[index] ? [] : [displayResumeTitle(title)],
+		const { resumes, snapshots } = await resumeRepository.readBackup(ids);
+		signal.throwIfAborted();
+		const availableIds = new Set(resumes.map(({ id }) => id));
+		const missing = selection.flatMap(({ id, title }) =>
+			availableIds.has(id) ? [] : [displayResumeTitle(title)],
 		);
 		return {
 			format,
@@ -59,10 +60,12 @@ export async function startBatch(
 							"Pahina Backup",
 							"Pahina Selected Backup",
 						),
-						blob: createJsonBackupBlob(available, date),
+						blob: createJsonBackupBlob(resumes, date, snapshots),
 					},
 		};
 	}
+	const resumes = await resumeRepository.getByIds(ids);
+	signal.throwIfAborted();
 	const used = new Set<string>();
 	const items = selection.map(({ id, title }, index): BatchItem => {
 		const resume = resumes[index];
