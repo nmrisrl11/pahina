@@ -212,7 +212,9 @@ export default function Workspace() {
 					className="workspace-footer grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2 border-t bg-surface px-3 py-2.5 text-xs text-muted-foreground sm:px-6"
 					data-print-hide="true"
 				>
-					<p className="min-w-0 wrap-anywhere">Local-first · Your resumes stay in this browser.</p>
+					<p className="min-w-0 wrap-anywhere">
+						A free ATS-friendly resume builder. Your resumes stay in this browser.
+					</p>
 					<div className="flex items-center gap-1.5">
 						<InstallPahina onError={onError} />
 						<Tooltip>

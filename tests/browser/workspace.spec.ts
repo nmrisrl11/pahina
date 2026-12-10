@@ -9,6 +9,53 @@ function holdRequest() {
 	return { ready, release };
 }
 
+test.describe("homepage HTML without JavaScript", () => {
+	test.use({ javaScriptEnabled: false, viewport: { width: 320, height: 640 } });
+
+	test("shows product copy and describes the site and app on the canonical homepage", async ({
+		page,
+	}) => {
+		const response = await page.goto("/");
+		expect(response?.status()).toBe(200);
+		await expect(page).toHaveTitle("Pahina — ATS-Friendly Resume Builder");
+		const intro = page.getByRole("main");
+		await expect(intro.getByRole("heading", { name: "Pahina" })).toBeVisible();
+		await expect(intro.getByText(/free ATS-friendly resume builder/u)).toBeVisible();
+		await expect(intro.getByText(/download your resume as PDF/u)).toBeVisible();
+		await expect(page.locator("#startup-screen")).toBeHidden();
+
+		const canonical = "https://pahina-app.vercel.app/";
+		await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", canonical);
+		const metadata = JSON.parse(
+			(await page.locator('script[type="application/ld+json"]').textContent()) ?? "",
+		);
+		expect(metadata).toMatchObject({
+			"@context": "https://schema.org",
+			"@graph": [
+				{ "@type": "WebSite", name: "Pahina", url: canonical },
+				{ "@type": "WebApplication", name: "Pahina", url: canonical, offers: { price: 0 } },
+			],
+		});
+	});
+});
+
+test("keeps homepage product copy visible when opening the sample and Library", async ({
+	page,
+}) => {
+	await page.goto("/");
+	await expect(page.getByRole("heading", { name: "Sample resume", exact: true })).toBeVisible();
+	const productCopy = page.getByRole("contentinfo").getByText(/free ATS-friendly resume builder/u);
+	await expect(productCopy).toBeVisible();
+	await expect(page.locator(".startup-intro")).toHaveCount(0);
+
+	const sampleUrl = page.url();
+	await page.goto("/");
+	await expect(page.getByRole("heading", { name: "Library", exact: true })).toBeVisible();
+	await expect(productCopy).toBeVisible();
+	await page.goto(sampleUrl);
+	await expect(page.getByRole("textbox", { name: "Full name", exact: true })).toBeVisible();
+});
+
 test("reloads the editor when a lazy chunk is missing", async ({ page }) => {
 	const chunk = "**/assets/workspace-editor-*.js";
 	await page.route(chunk, (route) => route.fulfill({ status: 404, body: "Asset unavailable" }));

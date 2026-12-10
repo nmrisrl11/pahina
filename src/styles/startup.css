@@ -39,8 +39,7 @@
 	fill: #71717a;
 }
 
-.startup-status,
-.startup-noscript {
+.startup-status {
 	margin: 0;
 	font:
 		400 0.875rem/1.5 system-ui,
@@ -104,10 +103,32 @@
 	animation-play-state: paused;
 }
 
-.startup-noscript {
-	position: relative;
-	margin: 1rem;
-	text-align: center;
+.startup-intro {
+	box-sizing: border-box;
+	max-inline-size: 32rem;
+	margin: 3rem auto;
+	padding: 0 1.25rem;
+	color: var(--foreground, #0a0a0a);
+	font:
+		1rem / 1.5 system-ui,
+		sans-serif;
+}
+
+.dark .startup-intro {
+	color: var(--foreground, #fafafa);
+}
+
+.startup-intro h1 {
+	margin: 0;
+	font:
+		500 2.75rem / 1.1 Georgia,
+		serif;
+}
+
+@media (scripting: none) {
+	.startup-screen {
+		display: none;
+	}
 }
 
 @keyframes startup-progress {

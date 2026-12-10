@@ -45,17 +45,13 @@
 			name="description"
 			content="Build and tailor an ATS-friendly resume. Preview A4 or Letter and export PDF, Word, plain text, or Markdown. Save your work in your browser."
 		/>
-		<meta
-			name="keywords"
-			content="local-first resume builder, ATS-friendly resume, PDF resume, CV builder"
-		/>
 		<link rel="canonical" href="https://pahina-app.vercel.app/" />
 		<meta name="author" content="Nomer Israel" />
 		<meta name="google-site-verification" content="wiH5cVCaWj7CVP8HtnVAvwJdvIz6EP0dWlZj1M1GQBY" />
 		<meta property="og:type" content="website" />
 		<meta property="og:site_name" content="Pahina" />
 		<meta property="og:url" content="https://pahina-app.vercel.app/" />
-		<meta property="og:title" content="Pahina — Your career, cleanly typeset." />
+		<meta property="og:title" content="Pahina — ATS-Friendly Resume Builder" />
 		<meta
 			property="og:description"
 			content="A local-first resume builder with live A4 and Letter preview and direct PDF export."
@@ -69,7 +65,7 @@
 			content="Pahina wordmark and a single-column resume preview on a dark background"
 		/>
 		<meta name="twitter:card" content="summary_large_image" />
-		<meta name="twitter:title" content="Pahina — Your career, cleanly typeset." />
+		<meta name="twitter:title" content="Pahina — ATS-Friendly Resume Builder" />
 		<meta
 			name="twitter:description"
 			content="A local-first resume builder with live A4 and Letter preview and direct PDF export."
@@ -101,11 +97,47 @@
 			crossorigin
 		/>
 		<link rel="stylesheet" href="/src/styles/startup.css" />
-		<title>Pahina — Your career, cleanly typeset.</title>
+		<title>Pahina — ATS-Friendly Resume Builder</title>
+		<script type="application/ld+json">
+			{
+				"@context": "https://schema.org",
+				"@graph": [
+					{
+						"@type": "WebSite",
+						"@id": "https://pahina-app.vercel.app/#website",
+						"url": "https://pahina-app.vercel.app/",
+						"name": "Pahina",
+						"inLanguage": "en",
+						"about": { "@id": "https://pahina-app.vercel.app/#app" }
+					},
+					{
+						"@type": "WebApplication",
+						"@id": "https://pahina-app.vercel.app/#app",
+						"url": "https://pahina-app.vercel.app/",
+						"name": "Pahina",
+						"description": "A free ATS-friendly resume builder. Preview A4 or Letter, download PDF, Word, plain text, or Markdown, and save your work in your browser.",
+						"applicationCategory": "BusinessApplication",
+						"browserRequirements": "Requires JavaScript",
+						"operatingSystem": "Any operating system with a compatible web browser",
+						"offers": { "@type": "Offer", "price": 0, "priceCurrency": "USD" }
+					}
+				]
+			}
+		</script>
 	</head>
 	<body>
 		<div class="ios-status-bar" aria-hidden="true"></div>
-		<div id="root"></div>
+		<div id="root">
+			<main class="startup-intro">
+				<h1>Pahina</h1>
+				<p>A free ATS-friendly resume builder. Your resumes stay in this browser.</p>
+				<p>
+					Start with a blank resume, an Early Career starter, or a fictional sample. Preview A4 or
+					Letter and download your resume as PDF, Word, plain text, or Markdown.
+				</p>
+				<noscript><p>Enable JavaScript to open the resume editor.</p></noscript>
+			</main>
+		</div>
 		<div id="startup-screen" class="startup-screen" data-print-hide="true">
 			<div class="startup-brand" aria-hidden="true">
 				<svg viewBox="0 0 64 64" width="68" height="68" fill="currentColor" focusable="false">
@@ -123,7 +155,6 @@
 			<p class="startup-status" role="status"></p>
 			<div class="startup-progress" aria-hidden="true"></div>
 		</div>
-		<noscript><p class="startup-noscript">Enable JavaScript to open Pahina.</p></noscript>
 		<script>
 			(() => {
 				const root = document.getElementById("root");
