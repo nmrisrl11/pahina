@@ -27,7 +27,7 @@ Inspired by the proven local-first patterns in **Sulok** and **DayBook**:
 ### 2.2 One-time device transfer (implemented)
 
 - Start from **Transfer** in the Library or **Send to another device** for an existing selection. Scan one QR or enter the short pairing code. PeerJS Cloud sets up a one-time WebRTC connection, and the receiver waits for review before writing to IndexedDB. Use JSON backup when the devices are offline.
-- Match resumes by ID and compare their content. If versions differ, offer **Keep this device’s version**, **Use incoming version**, and **Keep both versions**. Identical content is skipped.
+- Match resumes by ID and compare their content. If versions differ, offer **Keep this device’s version**, **Use incoming version**, and **Keep both versions**. Supported devices show the saved snapshots that will be imported. Identical resumes can receive missing snapshots, and **Keep both versions** attaches incoming history to the new copy. Older versions still exchange resumes.
 
 ---
 

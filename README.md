@@ -25,7 +25,7 @@ _Pahina_ (pa-HI-na) means “page” in Filipino. The name reflects the app’s 
 | Local autosave and history | Save drafts in IndexedDB and undo or redo edits in the active resume.                                                                                                                     |
 | Resume snapshots           | Save named versions, compare content and page breaks, restore as a copy, and keep history in JSON backups.                                                                                |
 | Export and backup          | Download PDF, Word, plain text, or Markdown, or print from the Export menu. Save and restore JSON backups from the Backup menu.                                                           |
-| Device transfer            | Pair two devices with one QR scan or a short code, then review incoming resumes and any conflicts before importing.                                                                       |
+| Device transfer            | Pair two devices with a QR scan or short code, then review incoming resumes, snapshots, and conflicts before importing.                                                                   |
 | Responsive workspace       | Edit beside the preview on desktop and switch between Edit and Preview on smaller screens. The workspace supports light, dark, and system themes.                                         |
 
 ## Use Pahina
@@ -56,7 +56,7 @@ Open the resume title menu and choose **Cover letter**. Choose **New letter**, g
 
 Both devices need internet access. PeerJS Cloud connects the devices, and an encrypted WebRTC channel sends the full resumes, including hidden content. A TURN server can relay the encrypted traffic if a direct connection fails. Keep the pairing screen open for the recipient. The code expires after three minutes.
 
-Each transferred resume includes its saved cover letters. Snapshot history stays on the sender. To send a saved version, restore it as a copy first, then select that copy for transfer.
+Transferred resumes include their saved cover letters. When both devices support snapshot history, the review lists incoming snapshots by name and date. **Use incoming version** adds missing snapshots to the existing history. **Keep both versions** attaches the incoming history to the received copy. You can also import missing snapshots for a resume that already matches. Transfers still work with older versions that do not support snapshot history.
 
 For offline transfers, use **Backup selected (.json)** on the sender and **Backup → Import JSON** on the receiver. The JSON backup includes saved cover letters and snapshot history.
 

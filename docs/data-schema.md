@@ -133,7 +133,7 @@ export interface ResumeDocument {
 
 Workspace titles require 1–120 characters after trimming whitespace. The limit counts user-perceived characters, including combined accents and emoji. Existing documents and JSON backups preserve longer titles. Resume content fields have no character cap.
 
-The optional `coverLetters` collection belongs to the resume and carries through duplication, snapshots, JSON backups, and device transfer. A legacy `coverLetter` string appears as a single named letter and moves into the collection on the first letter edit. Older app versions may reject backups and transfers that include the collection. The separate snapshot history table stays on the sender during transfer.
+The optional `coverLetters` collection belongs to the resume and carries through duplication, snapshots, JSON backups, and device transfer. A legacy `coverLetter` string appears as a single named letter and moves into the collection on the first letter edit. Older app versions may reject backups and transfers that include the collection.
 
 The optional `appearance.template` setting is stored with the resume. Existing records without it use Original. Backups and transfers containing Classic require a version that supports the template.
 
@@ -200,7 +200,7 @@ The editor can export one resume, the Library can back up a selection, and **Exp
 
 ### Device Transfer Review
 
-One-time transfers use the version 1 envelope with a limit of 60 resumes and no duplicate resume IDs. The receiving browser matches documents by ID and compares editable content, including hidden sections and layout. Identical content is skipped. A conflict lets the user keep the local version, use the incoming version, or retain both. The repository rechecks the local records before writing the approved changes and Library summaries in one transaction.
+One-time transfers accept the version 1 and version 2 envelopes with a limit of 60 resumes and 1 MiB per payload. Version 2 is sent when snapshot history is present and the receiver advertises support. The pairing request remains compatible with older senders. The receiver matches documents by ID and compares editable content, including hidden sections and layout. An identical resume can still receive missing snapshots. For conflicts, keeping the local version skips incoming history, using the incoming version adds missing snapshots alongside local history, and keeping both attaches incoming snapshots to the received copy. The repository rechecks the reviewed state and writes approved resumes, Library summaries, and snapshots in one transaction. Snapshot IDs are remapped on collision.
 
 ---
 
