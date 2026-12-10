@@ -152,7 +152,7 @@
    - Center/Right: `Undo` / `Redo` icon buttons with shortcut tooltips, `ATS Check` status pill, `Layout` popover (`A4`/`Letter`, 3 font presets, 3 densities, 3 margins), `Backup` menu (`Export JSON`, `Export All`, `Import JSON`), App UI Theme toggle (`Light`/`Dark`/`System`), and primary **`Export`** menu.
 3. **Sample Data Banner & Privacy Footer:**
    - Dismissible sample banner using exact brand copy from `docs/brand.md`.
-   - Quiet local-first privacy cue (`Local-first · Your resumes stay in this browser.`) with a GitHub repository icon on the right. The privacy text can wrap beside the icon on narrow screens.
+   - Brief product and privacy copy with a GitHub repository icon on the right. The footer copy can wrap beside the icon on narrow screens.
 4. **Responsive Split-Pane & Shortcuts:**
    - Desktop (`>= 1024px`): Left editor (`44–48%`) + Right live preview (`52–56%`).
    - Tablet/Mobile (`< 1024px`): Segmented `Edit` | `Preview` switcher in the top bar.
@@ -257,7 +257,8 @@
 1. **Zero FOUC & Document Metadata (`index.html`):**
    - Inline tiny pre-paint script in `<head>` to apply `.dark` from lightweight `localStorage` theme mirror before first paint (synced with Dexie `settingsRepository`).
    - Complete icon links (`favicon.svg`, `favicon.ico`, `favicon-16x16.png`, `favicon-32x32.png`, `apple-touch-icon.png`, `site.webmanifest`).
-   - Static SEO metadata includes the title, description, canonical URL, social cards, and Google Search Console verification tag.
+   - Static SEO metadata includes the title, description, canonical URL, social cards, Google Search Console verification tag, and `WebSite` and `WebApplication` JSON-LD.
+   - The initial HTML describes the resume builder. The editor and Library keep the short product description in the footer after startup.
    - The standalone `404.html` uses the same centered layout and paper illustration style as the empty workspace. Its browser title follows the main page’s brand-first format.
 2. **SEO & Web Manifest Files (`public/`):**
    - `site.webmanifest` pointing to `icons/icon-192.png`, `icons/icon-512.png`, and `icons/icon-maskable-512.png`.

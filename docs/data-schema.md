@@ -150,9 +150,9 @@ Section IDs are unique, and each section type can appear once except custom sect
 | `resumeSnapshots` | Named versions of complete resume records      | `id`, `resumeId`                        |
 | `settings`        | Workspace preferences and initialization state | `id`                                    |
 
-Database version 2 creates and backfills `resumeSummaries` from version 1 records. The upgrade preserves the original documents and settings. Resume creation, edits, deletes, sample seeding, and imports maintain both tables in the same transaction. JSON backups serialize the original documents.
+Database version 2 creates and backfills `resumeSummaries` from version 1 records. The upgrade preserves the original documents and settings. Resume creation, edits, deletes, sample seeding, and imports maintain both tables in the same transaction. JSON backups serialize full documents and their saved snapshots.
 
-Version 3 adds `resumeSnapshots`. Each record contains a name, its save time, the source resume ID, and the complete saved document, including hidden content, cover letters, and appearance. New names must contain 3–80 characters after trimming. Previously saved shorter names remain readable and restorable. Deleting a single snapshot removes its record. Restoring creates a new resume and Library summary. Deleting source resumes or replacing the workspace removes their snapshots in the same transaction. Restore a snapshot as a copy to include that version in a JSON backup.
+Version 3 adds `resumeSnapshots`. Each record contains a name, its save time, the source resume ID, and the complete saved document, including hidden content, cover letters, and appearance. New names must contain 3–80 characters after trimming. Previously saved shorter names remain readable and restorable. Deleting a single snapshot removes its record. Restoring creates a new resume and Library summary. Deleting source resumes removes their snapshots in the same transaction. Workspace replacement clears the current history and restores the history in the imported file.
 
 Settings store the theme, active resume ID, preview zoom, sample banner dismissal, and workspace initialization state. The boolean `isSample` lives on each resume record.
 
@@ -166,13 +166,14 @@ Settings store the theme, active resume ID, preview zoom, sample banner dismissa
 - `save(resume, expected?)` — validates via Zod, updates `updatedAt`, clears the sample designation, and upserts. Autosave passes the last saved snapshot to detect concurrent changes or deletion in the same transaction.
 - `duplicate(id, newTitle?)` — deep-clones with new UUID, sets `isSample: false`, appends `" (Copy)"` if no title given
 - `remove(id)` — deletes resume by ID
-- `importMany(resumes, mode: "merge" | "replace")` — Zod-validates every item before writing in a single Dexie transaction
+- `readBackup(ids?)` reads all or selected resumes and their snapshots in one read transaction.
+- `importMany(resumes, mode, snapshots?)` validates all inputs before writing resumes, summaries, and snapshots in one Dexie transaction.
 
 ---
 
 ## 3. JSON Backup & Import Format
 
-The editor can export one resume, the Library can back up a selection, and **Export all** backs up every resume. Each option uses the same human-readable JSON envelope.
+The editor can export one resume, the Library can back up a selection, and **Export all** backs up every resume. Each option includes snapshots belonging to the exported resumes. Files with snapshots use `exportVersion: 2` and a top-level `snapshots` array of complete `ResumeSnapshot` records. Files without snapshots use version 1:
 
 ```json
 {
@@ -192,14 +193,14 @@ The editor can export one resume, the Library can back up a selection, and **Exp
 
 ### Import Safety Rules
 
-1. Parse JSON safely inside `try/catch` and validate with `backupEnvelopeSchema.safeParse(...)`.
-2. Also accept a bare single `ResumeDocument` JSON object (wrapping it into `[doc]`) for convenience.
-3. On ID collision during `"merge"` import, generate a fresh UUID and append `" (Imported)"` so existing local resumes are never silently overwritten.
-4. Surface clear, field-level validation error messages if an imported file is malformed.
+1. Validate version 1 and 2 envelopes and bare `ResumeDocument` JSON objects. Version 2 requires unique resume and snapshot IDs. Each snapshot's `resumeId` and embedded document ID must match a resume in the file.
+2. Merge creates a copy on resume ID collision and assigns fresh IDs to any colliding snapshot records. When a resume ID changes, update its imported snapshots to reference the copy.
+3. Replace restores the backup's resumes and snapshots together. A version 1 file or bare resume restores without snapshot history.
+4. Surface field-level validation messages for malformed files.
 
 ### Device Transfer Review
 
-One-time transfers use the same backup envelope with a limit of 60 resumes and no duplicate resume IDs. The receiving browser matches documents by ID and compares editable content, including hidden sections and layout. Identical content is skipped. A conflict lets the user keep the local version, use the incoming version, or retain both. The repository rechecks the local records before writing the approved changes and Library summaries in one transaction.
+One-time transfers use the version 1 envelope with a limit of 60 resumes and no duplicate resume IDs. The receiving browser matches documents by ID and compares editable content, including hidden sections and layout. Identical content is skipped. A conflict lets the user keep the local version, use the incoming version, or retain both. The repository rechecks the local records before writing the approved changes and Library summaries in one transaction.
 
 ---
 

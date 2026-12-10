@@ -19,11 +19,11 @@ _Pahina_ (pa-HI-na) means “page” in Filipino. The name reflects the app’s 
 | Library                    | Search and sort saved resumes, rename or duplicate a resume, and select multiple resumes to delete together.                                                                              |
 | Tailoring controls         | Reorder sections, entries, and bullets with a mouse, touch, or keyboard. Hide sections, entries, and bullets you want to keep for another application.                                    |
 | Live paper preview         | Choose A4 or Letter, a typography preset, density, and margins. Review the result at Fit, 75%, or 100% zoom.                                                                              |
-| Cover letter               | Write and print a single-page companion that matches your active resume’s header and layout.                                                                                              |
+| Cover letter               | Save multiple named letters per resume and export the selected letter with matching header and layout.                                                                                    |
 | ATS Health Checker         | Review missing contact information, invalid links, nonstandard headings, long summaries and bullets, and estimated page overflow. Findings can take you to the relevant field or preview. |
 | Job keyword matching       | Compare a pasted job description with the visible content in your resume. Review terms that appear and terms that are missing.                                                            |
 | Local autosave and history | Save drafts in IndexedDB and undo or redo edits in the active resume.                                                                                                                     |
-| Resume snapshots           | Save named versions, compare content and page breaks, and restore any version as a new Library resume.                                                                                    |
+| Resume snapshots           | Save named versions, compare content and page breaks, restore as a copy, and keep history in JSON backups.                                                                                |
 | Export and backup          | Download PDF, Word, plain text, or Markdown, or print from the Export menu. Save and restore JSON backups from the Backup menu.                                                           |
 | Device transfer            | Pair two devices with one QR scan or a short code, then review incoming resumes and any conflicts before importing.                                                                       |
 | Responsive workspace       | Edit beside the preview on desktop and switch between Edit and Preview on smaller screens. The workspace supports light, dark, and system themes.                                         |
@@ -38,7 +38,7 @@ On your first visit, Pahina opens an editable sample in the resume editor. It pi
 4. Open **Export → Download PDF** to save a PDF directly. Both PDF options use the preview’s page starts when its breaks fall between document blocks. Use **Print / save as PDF** for a break inside a long block, a download that can’t match the preview, or unsupported text. Choose **Word (.docx)**, **Plain text (.txt)**, or **Markdown (.md)** to edit a copy outside Pahina. Markdown keeps visible section order, headings, bullets, and links.
 5. Use **Backup → Export JSON** in the editor for the active resume or **Backup → Export all** for every resume in the workspace.
 
-In the Library, select resumes and open **Export & send** in the selection toolbar to export PDF, Word, plain text, or Markdown. A single resume downloads as a file. Multiple selections produce one ZIP. You can save the files that finished and retry recoverable failures. Choose **Backup selected (.json)** in the same menu to save a restorable backup of the selected resumes, including hidden content and layout settings. **Clear** deselects the resumes.
+In the Library, select resumes and open **Export & send** in the selection toolbar to export PDF, Word, plain text, or Markdown. A single resume downloads as a file. Multiple selections produce one ZIP. You can save the files that finished and retry recoverable failures. Choose **Backup selected (.json)** in the same menu to save a restorable backup of the selected resumes, including hidden content, layout settings, cover letters, and saved snapshots. **Clear** deselects the resumes.
 
 ### Start from a template
 
@@ -58,7 +58,7 @@ Both devices need internet access. PeerJS Cloud connects the devices, and an enc
 
 Each transferred resume includes its saved cover letters. Snapshot history stays on the sender. To send a saved version, restore it as a copy first, then select that copy for transfer.
 
-For offline transfers, use **Backup selected (.json)** on the sender and **Backup → Import JSON** on the receiver. The JSON backup also includes saved cover letters.
+For offline transfers, use **Backup selected (.json)** on the sender and **Backup → Import JSON** on the receiver. The JSON backup includes saved cover letters and snapshot history.
 
 ### Save a named version
 
@@ -66,7 +66,7 @@ Open the resume title menu and choose **Snapshots**. Enter a name of 3–80 char
 
 In comparison, the desktop previews scroll together and share a zoom control for inspecting paper layouts and page breaks. On narrow screens, switch between **Before** and **After**. Expand **Content changes** to review section and bullet edits.
 
-A restored copy starts with an empty snapshot history. Deleting a resume removes the snapshots saved from it, and replacing the workspace clears all snapshot history. Copies already restored from those snapshots stay in the Library. To include a saved version in a JSON backup, restore it as a copy first.
+A restored copy starts with an empty snapshot history. Deleting a resume also removes its snapshot history. Copies already restored from those snapshots stay in the Library. JSON backups save snapshot history with each backed-up resume.
 
 ### Work offline
 
@@ -95,7 +95,7 @@ Pahina has no account or server-side resume storage. Saved data belongs to the c
 
 The production site uses cookieless Vercel Web Analytics to count public homepage openings. It records one page view per eligible load and strips query strings and fragments. Editor and recovery routes, previews, and development builds are excluded. Pahina never sends resume content, resume IDs, pasted job descriptions, or editing events to Analytics.
 
-**Backup → Import JSON** checks the file and shows how many resumes are ready before you make changes. If the file fails validation, the dialog explains how to choose a Pahina backup and offers technical details for schema errors. **Merge resumes** adds imported resumes alongside existing ones, including a copy when IDs match. **Replace workspace** replaces the stored resumes after confirmation. JSON backups contain the full resume data, including hidden content. Keep them somewhere you trust.
+**Backup → Import JSON** checks the file and shows how many resumes and snapshots are ready before you make changes. If the file fails validation, the dialog offers technical details. **Merge resumes** adds imported resumes and their histories alongside existing records. When resume IDs match, the imported copy gets its own history. **Replace workspace** replaces the stored resumes and snapshots with the contents of the backup after confirmation. Older backups still import. JSON backups contain hidden resume content and any saved snapshot content. Keep them somewhere you trust.
 
 Document exports are generated in the browser. The first use of an exporter can fetch its code or fonts from the app’s host. If you choose to transfer resumes, the app sends them over the encrypted connection described in [Transfer resumes between devices](#transfer-resumes-between-devices).
 

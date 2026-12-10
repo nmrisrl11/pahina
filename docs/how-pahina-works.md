@@ -32,7 +32,7 @@ The editor waits about 350 ms after an edit to save. It serializes saves and wor
 
 The workspace also starts a save when the page becomes hidden or receives `pagehide`. While the draft is unsaved, the app registers a `beforeunload` guard so supporting browsers can prompt before leaving. The guard comes off after saving. Browser shutdown can still interrupt IndexedDB writes.
 
-The document and its Library summary update in the same transaction. Database version 2 backfills summaries for existing version 1 workspaces. JSON backup format version 1 continues to contain full documents and hidden fields. Merge and replace import modes validate the backup and update the stored summaries alongside the documents.
+The document and its Library summary update in the same transaction. Database version 2 backfills summaries for existing version 1 workspaces. JSON backups contain full documents and hidden fields. Files with snapshot history use version 2, while version 1 files and standalone resume JSON remain importable. Merge and replace save resumes, summaries, and the corresponding snapshots together.
 
 ## How preview and export work
 
@@ -44,7 +44,7 @@ The document and its Library summary update in the same transaction. Database ve
 
 ## How resumes move between devices
 
-Use **Transfer** in the Library to share selected resumes and their cover letters over WebRTC. PeerJS Cloud connects the two browsers, and the receiver validates the encrypted transfer before showing the selected resumes and any conflicts. The receiving Library changes only after the user approves the import. Snapshot history stays on its original device. To send a saved version, restore it as a copy and send that resume. For an offline transfer, export **Backup selected (.json)** and import the file from the other browser’s **Backup** menu.
+Use **Transfer** in the Library to share selected resumes and their cover letters over WebRTC. PeerJS Cloud connects the two browsers, and the receiver validates the encrypted transfer before showing the selected resumes and any conflicts. The receiving Library changes only after the user approves the import. Snapshot history stays on its original device. To send a saved version, restore it as a copy and send that resume. To move resumes and their snapshot histories offline, export **Backup selected (.json)** and import the file from the other browser’s **Backup** menu.
 
 ## How deployments and caching work
 

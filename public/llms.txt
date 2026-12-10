@@ -4,8 +4,7 @@
 
 Your career, cleanly typeset.
 
-- [Resume builder](https://pahina-app.vercel.app/): Start from a sample or blank resume. Preview its layout and download PDF, Word, plain text, or Markdown.
-- Save named snapshots, compare versions, and restore a snapshot as a separate Library copy.
+- [Resume builder](https://pahina-app.vercel.app/): Start with a blank resume, an Early Career starter, or a fictional sample. Switch between Original and Classic, preview A4 or Letter, and download PDF, Word, plain text, or Markdown.
+- Save named snapshots, compare versions, and restore a snapshot as a separate Library copy. JSON backups keep the histories with their resumes.
 - Write multiple named cover letters per resume and export the selected letter as PDF, Word, plain text, or Markdown.
-- Start with a blank resume, an Early Career starter, or a fictional sample. Switch between the Original and Classic page styles in the editor.
 - Resumes are stored in the current browser. Send selected resumes to another device with a one-time QR or pairing code, or use a JSON backup to move or restore your work offline.
