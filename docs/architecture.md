@@ -186,6 +186,8 @@ Vite groups React, workspace data dependencies, and editor drag-and-drop separat
 
 Vercel revalidates both HTML entry points and `/sw.js`, caches content-hashed assets for one year, and uses shorter lifetimes for icons, font notices, and public metadata. GitHub Actions caches npm downloads by lockfile and uses `npm ci` for installs. The build job caches generated Noto Sans SC subsets by lockfile and preparation script. Vite hashes the resulting bytes independently of the build cache.
 
+The editor keeps Radix keyboard navigation for section and workspace toggles. Their panels render without animation measurements during the first editor commit. The preview stays mounted so browser print can use the document from the mobile Edit tab. The workspace measures pagination synchronously when the preview is visible.
+
 Vite builds the standalone `404.html` alongside `index.html`. Both pages reference content-hashed stylesheets under `/assets/`. Vercel serves the custom 404 for unmatched page requests. The 404 renders with JavaScript disabled.
 
 The cache rules run in Vercel’s `hit` routing phase. Successful static files get the configured cache lifetime. Missing paths, including missing assets, use Vercel’s error-response cache policy.

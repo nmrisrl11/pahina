@@ -139,6 +139,8 @@ With the development server running, open `/dev/ui-audit.html` on the same origi
 
 Inside a Git checkout, `npm ci` installs the Lefthook hooks through the `prepare` script. Pre-commit checks staged files. Pre-push runs type checking and tests in parallel. If you change the editor or print styles, also check that the exported PDF preserves readable text, clickable links, and the intended section order.
 
+When checking cold mobile startup, compare blocking time and transfer size in fresh browser contexts under the same throttling. Check offline editing and first-use PDF transfer separately with the service worker enabled. [Startup and caching architecture](docs/architecture.md#build-and-browser-caching)
+
 ### CI and production deployment
 
 The [CI workflow](.github/workflows/ci.yml) runs lint, formatting, and type checks in one job, with separate test and build jobs. On a push to `main`, the workflow builds for Vercel and deploys the prebuilt output after all three jobs pass. Pull requests and manual runs verify the build. Connected Vercel projects can still build branch previews through the Git integration.
