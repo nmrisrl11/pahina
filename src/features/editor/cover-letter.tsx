@@ -21,6 +21,7 @@ import { printExporter } from "@/lib/exporters/print-exporter";
 import type { ResumeDownloadFormat } from "@/lib/exporters/resume-download";
 import { sanitizeExportStem } from "@/lib/filename";
 import { AppFeatureLoadError } from "@/lib/load-app-feature";
+import { trackDownload, trackPrint } from "@/lib/web-analytics";
 import { coverLetterTitleLimit, type CoverLetter } from "@/schemas/resume-schema";
 import { editorStore } from "@/stores/editor-store";
 
@@ -116,6 +117,7 @@ export function CoverLetterWorkspace({
 			await printExporter.export(resume, {
 				filename: filenameFor(active, resume.basics.fullName || resume.title),
 			});
+			trackPrint("cover_letter");
 		} catch (error) {
 			setPrintError(error instanceof Error ? error.message : "Could not print the cover letter.");
 		} finally {
@@ -140,6 +142,7 @@ export function CoverLetterWorkspace({
 				filenameFor(active, resume.basics.fullName || resume.title, format),
 				controller.signal,
 			);
+			trackDownload(format, "cover_letter");
 			showNotice({ message: "Download started", detail: formatLabels[format], download: true });
 		} catch (error) {
 			if (controller.signal.aborted) return;

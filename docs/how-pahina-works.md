@@ -52,6 +52,8 @@ GitHub Actions runs checks and builds a static Vite deployment. On `main`, it se
 
 An already open tab can ask for an older lazy-loaded file after a deployment. **Reload Pahina** flushes the draft before reloading. If saving fails, export the draft before reloading manually.
 
-Install Pahina from the Library or editor footer. On Android, the footer gives you a way to try again if you cancel the final home-screen confirmation. The production service worker caches the Library, editor, and screen fonts after an online visit. Once setup finishes, the Library and editor can reopen offline. When a new build is ready, it waits for open Pahina tabs and installed windows to close. Vercel Analytics can count an eligible opening of the public homepage without collecting resume IDs, resume data, or editing events.
+Install Pahina from the Library or editor footer. On Android, the footer gives you a way to try again if you cancel the final home-screen confirmation. The production service worker caches the Library, editor, and screen fonts after an online visit. Once setup finishes, the Library and editor can reopen offline. When a new build is ready, it waits for open Pahina tabs and installed windows to close.
+
+Vercel Web Analytics counts eligible public homepage openings. When PostHog is configured, it counts online production download starts and print requests. The event data uses fixed export categories. Resume and cover letter contents, filenames, and editing activity stay local. Read [Privacy and backups](../README.md#privacy-and-backups) for the browser controls and storage details.
 
 For file-by-file details, see [Architecture](architecture.md), [Data schema](data-schema.md), and [Release verification](implementation-plan.md#release-candidate-verification).

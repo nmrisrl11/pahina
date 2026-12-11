@@ -3,6 +3,7 @@ import { loadResumeFonts } from "@/features/preview/resume-fonts";
 import { printExporter } from "@/lib/exporters/print-exporter";
 import { loadResumeExporter, type ResumeDownloadFormat } from "@/lib/exporters/resume-download";
 import { resumeExportFilename } from "@/lib/filename";
+import { trackDownload, trackPrint } from "@/lib/web-analytics";
 import { editorStore } from "@/stores/editor-store";
 
 let printPending = false;
@@ -45,6 +46,7 @@ export async function downloadActiveResume(format: ResumeDownloadFormat, onCreat
 	const pageBreaks = format === "pdf" ? await readPageBreaks(editor) : undefined;
 	onCreating();
 	await exporter.export(resume, { filename: resumeExportFilename(resume, format), pageBreaks });
+	trackDownload(format, "resume_editor");
 	return true;
 }
 
@@ -60,6 +62,7 @@ export async function printActiveResume() {
 			filename: resumeExportFilename(resume, "pdf"),
 			pageBreaks,
 		});
+		trackPrint("resume_editor");
 	} finally {
 		printPending = false;
 	}

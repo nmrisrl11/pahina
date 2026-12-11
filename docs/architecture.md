@@ -176,6 +176,8 @@ The inline script in `index.html` applies the saved theme or current system pref
 
 After a successful workspace startup from the production homepage, the app loads Vercel Web Analytics and queues a single page view for `/`. That public opening counts even when onboarding opens a sample. The initial URL determines eligibility, so a direct resume link or a later navigation back to the Library generates no page view. Automatic route tracking is disabled. Page views use the canonical homepage URL and require an empty or origin-only referrer. Resume identifiers, content, job descriptions, and editing activity stay in the browser.
 
+The export commands send explicit PostHog events directly to the configured ingest region. Both events include `app = pahina` so reports can filter a shared PostHog project. `download_started` carries `format` (`pdf`, `docx`, `txt`, `md`, or `json`), `source` (`resume_editor`, `cover_letter`, `library`, or `workspace_backup`), and `container` (`file` or `zip`). Library exports count once per Save action, including partial ZIPs. `print_requested` also carries the document source. Draft recovery downloads stay outside telemetry. Requests run only on the canonical production site with a configured token. They skip offline use and browser privacy opt-outs, and use a fresh random ID with person processing and GeoIP disabled.
+
 If startup is still pending after 500 ms, the page shows the animated Pahina splash. A flag in `sessionStorage` limits it to once per tab session. Later loads in that tab show a short text status when startup takes longer than the threshold. The editor becomes interactive as soon as it is ready. Reduced-motion mode shows the brand and status without animation.
 
 ### Build and browser caching

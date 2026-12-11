@@ -95,6 +95,8 @@ Pahina has no account or server-side resume storage. Saved data belongs to the c
 
 The production site uses cookieless Vercel Web Analytics to count public homepage openings. It records one page view per eligible load and strips query strings and fragments. Editor and recovery routes, previews, and development builds are excluded. Pahina never sends resume content, resume IDs, pasted job descriptions, or editing events to Analytics.
 
+When configured on the production site, PostHog counts download starts by format, export source, and whether the result is a single file or a ZIP. It also counts requests to open the print dialog. A download count marks the browser handoff. A print count includes dialogs that may be canceled. Pahina sends a fresh random ID with each event and omits cookies and referrers. The PostHog project discards client IP addresses before storing events. Resume and cover letter contents, titles, filenames, and workspace identifiers stay on your device. PostHog export counts respect Global Privacy Control and Do Not Track.
+
 **Backup → Import JSON** checks the file and shows how many resumes and snapshots are ready before you make changes. If the file fails validation, the dialog offers technical details. **Merge resumes** adds imported resumes and their histories alongside existing records. When resume IDs match, the imported copy gets its own history. **Replace workspace** replaces the stored resumes and snapshots with the contents of the backup after confirmation. Older backups still import. JSON backups contain hidden resume content and any saved snapshot content. Keep them somewhere you trust.
 
 Document exports are generated in the browser. The first use of an exporter can fetch its code or fonts from the app’s host. If you choose to transfer resumes, the app sends them over the encrypted connection described in [Transfer resumes between devices](#transfer-resumes-between-devices).
@@ -146,6 +148,8 @@ When checking cold mobile startup, compare blocking time and transfer size in fr
 The [CI workflow](.github/workflows/ci.yml) runs lint, formatting, and type checks in one job, with separate test and build jobs. On a push to `main`, the workflow builds for Vercel and deploys the prebuilt output after all three jobs pass. Pull requests and manual runs verify the build. Connected Vercel projects can still build branch previews through the Git integration.
 
 When setting up a replacement Vercel project, run `vercel project web-analytics enable` from the linked workspace before deploying. The client accepts only Pahina’s canonical production origin, so a domain change also needs an update in [the Analytics entry point](src/lib/web-analytics.ts).
+
+For PostHog configuration and production verification, see the [analytics release guide](docs/analytics.md).
 
 The [environment template](.env.example) lists the Vercel settings. Before pushing to `main`, add these **repository secrets** under **Settings → Secrets and variables → Actions** in GitHub.
 

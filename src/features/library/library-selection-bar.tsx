@@ -24,6 +24,7 @@ import { resumePath, type WorkspaceContext } from "@/features/workspace/workspac
 import type { WorkspaceSuccess } from "@/features/workspace/workspace-notices";
 import { downloadBlob } from "@/lib/exporters/download";
 import { AppFeatureLoadError, loadAppFeature } from "@/lib/load-app-feature";
+import { trackDownload } from "@/lib/web-analytics";
 import { uiStore } from "@/stores/ui-store";
 
 const formats = [
@@ -142,6 +143,7 @@ export function LibrarySelectionBar({
 	}
 
 	const result = job?.result;
+	const zip = job?.file?.filename.endsWith(".zip");
 	const backup = result?.format === "json";
 	const documentResult = result && result.format !== "json" ? result : undefined;
 	const failures = documentResult?.items.filter((item) => item.status !== "ready") ?? [];
@@ -320,9 +322,10 @@ export function LibrarySelectionBar({
 								onClick={() => {
 									if (!job.file) return;
 									downloadBlob(job.file.blob, job.file.filename);
+									trackDownload(job.format, "library", zip ? "zip" : "file");
 									savedNotice.current = {
 										message: backup ? "Backup download started" : "Download started",
-										detail: job.file.filename.endsWith(".zip")
+										detail: zip
 											? `${ready.toLocaleString()} ${ready === 1 ? "file" : "files"} in one ZIP`
 											: undefined,
 										download: true,
@@ -330,11 +333,7 @@ export function LibrarySelectionBar({
 									setJob({ ...job, saved: true });
 								}}
 							>
-								{backup
-									? "Save JSON backup"
-									: job.file.filename.endsWith(".zip")
-										? "Save ZIP"
-										: "Save file"}
+								{backup ? "Save JSON backup" : zip ? "Save ZIP" : "Save file"}
 							</Button>
 						)}
 					</DialogFooter>
